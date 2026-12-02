@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import api from '../api/axios';
+import api, { revokeRefreshToken } from '../api/axios';
 import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
 
@@ -28,13 +28,16 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   /**
-   * Cierra la sesión del usuario y limpia el localStorage
+   * Cierra la sesión: limpia el localStorage y pide al backend que revoque el
+   * refresh token, para que no sirva aunque alguien lo haya copiado.
    */
   const logout = useCallback(() => {
+    const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     setUser(null);
     setIsAuthenticated(false);
+    revokeRefreshToken(refresh);
   }, []);
 
   /**
