@@ -1,6 +1,6 @@
 /**
  * Página de confirmación de reseteo de contraseña
- * Permite a usuarios resetear su contraseña usando un token
+ * Se abre desde el enlace del correo: /reset-password?uid=...&token=...
  * @module pages/ResetPassword
  */
 
@@ -21,7 +21,10 @@ const ResetPassword = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // El enlace del correo trae el usuario codificado (uid) y el token.
+  const uid = searchParams.get('uid');
   const token = searchParams.get('token');
+  const hasLink = Boolean(uid && token);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -37,12 +40,12 @@ const ResetPassword = () => {
     confirm_password: '',
   });
 
-  // Verificar que hay token en la URL
+  // Verificar que el enlace trae uid y token
   useEffect(() => {
-    if (!token) {
+    if (!hasLink) {
       setError(t('resetPassword.noToken'));
     }
-  }, [token, t]);
+  }, [hasLink, t]);
 
   /**
    * Verifica la fortaleza de la contraseña
@@ -115,6 +118,7 @@ const ResetPassword = () => {
 
     try {
       await confirmPasswordReset({
+        uid,
         token,
         new_password: formData.new_password,
         confirm_password: formData.confirm_password,
@@ -131,9 +135,10 @@ const ResetPassword = () => {
       // Manejar errores específicos
       if (err.response?.data) {
         const errors = err.response.data;
-        
+
         if (errors.detail) {
-          setError(errors.detail);
+          // 400 con detail = enlace inválido, ya usado o vencido: mensaje traducido.
+          setError(err.response.status === 400 ? t('resetPassword.noToken') : errors.detail);
         }
         if (errors.new_password) {
           setFieldErrors({ new_password: Array.isArray(errors.new_password) ? errors.new_password[0] : errors.new_password });
@@ -152,7 +157,7 @@ const ResetPassword = () => {
     } finally {
       setLoading(false);
     }
-  }, [formData, token, navigate, t]);
+  }, [formData, uid, token, navigate, t]);
 
   return (
     <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4 relative">
@@ -242,7 +247,7 @@ const ResetPassword = () => {
                     }`}
                     minLength="8"
                     required
-                    disabled={loading || !token}
+                    disabled={loading || !hasLink}
                   />
                   <button
                     type="button"
@@ -296,7 +301,7 @@ const ResetPassword = () => {
                       fieldErrors.confirm_password ? 'border-red-500' : 'border-neutral-dark/20'
                     }`}
                     required
-                    disabled={loading || !token}
+                    disabled={loading || !hasLink}
                   />
                   <button
                     type="button"
@@ -319,7 +324,7 @@ const ResetPassword = () => {
 
               <button
                 type="submit"
-                disabled={loading || !token}
+                disabled={loading || !hasLink}
                 className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
               >
                 {loading ? (

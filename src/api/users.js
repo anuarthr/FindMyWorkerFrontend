@@ -54,10 +54,11 @@ export const changePassword = async ({ old_password, new_password, confirm_passw
 };
 
 /**
- * Solicita un token de recuperación de contraseña
- * Envía instrucciones al email si existe (siempre retorna 200 por seguridad)
+ * Pide el correo de recuperación de contraseña
+ * Si el email existe, el backend envía el enlace /reset-password?uid=...&token=...
+ * (siempre responde 200 y nunca devuelve el token)
  * @param {string} email - Email del usuario
- * @returns {Promise<Object>} Mensaje genérico y token dev (en desarrollo)
+ * @returns {Promise<Object>} Mensaje genérico
  */
 export const requestPasswordReset = async (email) => {
   const response = await api.post('auth/password-reset/', { email });
@@ -65,16 +66,18 @@ export const requestPasswordReset = async (email) => {
 };
 
 /**
- * Confirma el reseteo de contraseña con el token recibido
+ * Confirma el reseteo de contraseña con los datos del enlace del correo
  * @param {Object} resetData - Datos de reseteo
- * @param {string} resetData.token - Token recibido por email o dev
+ * @param {string} resetData.uid - Usuario codificado (parámetro uid del enlace)
+ * @param {string} resetData.token - Token (parámetro token del enlace)
  * @param {string} resetData.new_password - Nueva contraseña
  * @param {string} resetData.confirm_password - Confirmación de nueva contraseña
  * @returns {Promise<Object>} Mensaje de éxito
- * @throws {Error} Si el token es inválido o expirado
+ * @throws {Error} Si el enlace es inválido o expiró
  */
-export const confirmPasswordReset = async ({ token, new_password, confirm_password }) => {
+export const confirmPasswordReset = async ({ uid, token, new_password, confirm_password }) => {
   const response = await api.post('auth/password-reset-confirm/', {
+    uid,
     token,
     new_password,
     confirm_password,
