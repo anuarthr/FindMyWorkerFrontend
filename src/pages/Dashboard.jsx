@@ -11,6 +11,7 @@ import ClientHome from '../components/dashboard/ClientHome';
 import WorkerHome from '../components/dashboard/WorkerHome';
 import { useTranslation } from 'react-i18next';
 import AppNavbar from '../components/common/AppNavbar';
+import { isPlatformAdmin } from '../utils/roles';
 
 const AISearchBanner = ({ onClick, t }) => (
   <div
@@ -41,13 +42,15 @@ const Dashboard = () => {
   // Admin tiene su propio panel en /admin (con navbar y métricas). Si
   // un admin aterriza aquí (p.ej. tras login), lo redirigimos para que
   // no se renderice un navbar duplicado encima de AdminDashboard.
+  const isAdmin = isPlatformAdmin(user);
+
   useEffect(() => {
-    if (user?.role === 'ADMIN' || user?.is_superuser) {
+    if (isAdmin) {
       navigate('/admin', { replace: true });
     }
-  }, [user, navigate]);
+  }, [isAdmin, navigate]);
 
-  if (user?.role === 'ADMIN' || user?.is_superuser) return null;
+  if (isAdmin) return null;
 
   return (
     <div className="min-h-screen bg-neutral-light">

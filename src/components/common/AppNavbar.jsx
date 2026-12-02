@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, User, Lock, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { isPlatformAdmin } from '../../utils/roles';
 import LanguageSwitcher from './LanguageSwitcher';
 
 /**
@@ -94,10 +95,9 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const roleLabel = (() => {
-    if (user?.is_superuser) return t('common.role_ADMIN');
-    return t(`common.role_${user?.role}`);
-  })();
+  const roleLabel = isPlatformAdmin(user)
+    ? t('common.role_ADMIN')
+    : t(`common.role_${user?.role}`);
 
   const handleLogout = useCallback(() => {
     logout();
