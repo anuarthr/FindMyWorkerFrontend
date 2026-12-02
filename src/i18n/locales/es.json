@@ -521,6 +521,15 @@
     "admin": "Admin"
   },
   "reviews": {
+    "errors": {
+      "tooMany_one": "Has creado muchas evaluaciones. Intenta de nuevo en {{count}} minuto.",
+      "tooMany_other": "Has creado muchas evaluaciones. Intenta de nuevo en {{count}} minutos.",
+      "onlyClient": "Solo el cliente de esta orden puede crear una evaluación.",
+      "orderNotFound": "No encontramos esta orden.",
+      "generic": "No se pudo crear la evaluación. Intenta de nuevo.",
+      "workerNotFound": "Trabajador no encontrado.",
+      "loadFailed": "No se pudieron cargar las evaluaciones."
+    },
     "title": "Evaluaciones",
     "writeReview": "Escribir evaluación",
     "evaluateWorker": "Evaluar Trabajador",

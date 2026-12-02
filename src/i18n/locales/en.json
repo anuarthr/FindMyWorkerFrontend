@@ -519,6 +519,15 @@
     "admin": "Admin"
   },
   "reviews": {
+    "errors": {
+      "tooMany_one": "You have created many reviews. Try again in {{count}} minute.",
+      "tooMany_other": "You have created many reviews. Try again in {{count}} minutes.",
+      "onlyClient": "Only the client of this order can review it.",
+      "orderNotFound": "We could not find this order.",
+      "generic": "The review could not be created. Try again.",
+      "workerNotFound": "Worker not found.",
+      "loadFailed": "The reviews could not be loaded."
+    },
     "title": "Reviews",
     "writeReview": "Write Review",
     "evaluateWorker": "Evaluate Worker",

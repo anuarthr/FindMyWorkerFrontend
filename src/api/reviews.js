@@ -4,6 +4,7 @@
  */
 
 import api from './axios';
+import i18n from '../i18n';
 
 /**
  * Crear una evaluación para una orden completada
@@ -33,15 +34,17 @@ export const createReview = async (orderId, reviewData) => {
     const { data } = await api.post(`/orders/${orderId}/review/`, payload);
     return data;
   } catch (error) {
-    if (error.response?.status === 429) {
+    const status = error.response?.status;
+
+    if (status === 429) {
       const retryAfter = parseInt(error.response.headers['retry-after']) || 60;
       const minutes = Math.ceil(retryAfter / 60);
-      throw new Error(
-        `Has creado muchas evaluaciones. Intenta de nuevo en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`
-      );
+      throw new Error(i18n.t('reviews.errors.tooMany', { count: minutes }));
     }
 
-    if (error.response?.status === 400) {
+    if (status === 400) {
+      // Reglas del backend (orden no completada, reseña repetida...): su
+      // mensaje es el que explica qué pasó.
       const errors = error.response.data;
       if (errors.non_field_errors) {
         throw new Error(errors.non_field_errors[0]);
@@ -49,11 +52,17 @@ export const createReview = async (orderId, reviewData) => {
       throw error;
     }
 
-    if (error.response?.status === 403) {
-      throw new Error('Solo el cliente de esta orden puede crear una evaluación.');
+    if (status === 403) {
+      // Con la ruta del backend corregida, un 403 solo significa que quien
+      // intenta reseñar no es el cliente de la orden.
+      throw new Error(i18n.t('reviews.errors.onlyClient'));
     }
 
-    throw new Error('Error al crear la evaluación. Intenta de nuevo.');
+    if (status === 404) {
+      throw new Error(i18n.t('reviews.errors.orderNotFound'));
+    }
+
+    throw new Error(i18n.t('reviews.errors.generic'));
   }
 };
 
@@ -86,8 +95,8 @@ export const getWorkerReviews = async (workerId, page = 1, pageSize = 10) => {
     };
   } catch (error) {
     if (error.response?.status === 404) {
-      throw new Error('Trabajador no encontrado.');
+      throw new Error(i18n.t('reviews.errors.workerNotFound'));
     }
-    throw new Error('Error al cargar las evaluaciones.');
+    throw new Error(i18n.t('reviews.errors.loadFailed'));
   }
 };
