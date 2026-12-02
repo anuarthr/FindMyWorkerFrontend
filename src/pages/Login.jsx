@@ -13,24 +13,21 @@ import toast from 'react-hot-toast';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
 
 /**
- * Credenciales demo cargadas en el backend para que un reclutador
- * pueda probar la app sin registrarse. Mismo password para todos.
- * El CTA principal usa al cliente; los otros tres permiten probar
- * el flujo de trabajador (con perfiles, órdenes y portafolio reales).
+ * Credenciales demo cargadas en el backend (seed_demo) para que un
+ * reclutador pueda probar la app sin registrarse. Mismo password para
+ * todas: son cuentas marcadas como demo, que no pueden cambiar su
+ * contraseña ni entrar al admin de Django. El admin demo es staff pero
+ * no superusuario. Nunca pongas aquí credenciales de una cuenta real:
+ * todo lo que está en este fichero se publica en el JavaScript.
  */
 const DEMO_PASSWORD = 'Demo1234!';
-// El admin usa una contraseña distinta a los demás demos. Si en el
-// futuro hay más excepciones, basta con añadir el campo `password`.
 const DEMO_USERS = [
   { roleKey: 'client', email: 'demo_cliente@findmyworker.com', emoji: '👤' },
   { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com', emoji: '🔧' },
   { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com', emoji: '⚡' },
   { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com', emoji: '🎨' },
-  { roleKey: 'admin', email: 'admin@findmyworker.com', emoji: '🛡️', password: '123456789' },
+  { roleKey: 'admin', email: 'demo_admin@findmyworker.com', emoji: '🛡️' },
 ];
-
-const passwordFor = (email) =>
-  DEMO_USERS.find(u => u.email === email)?.password || DEMO_PASSWORD;
 
 /**
  * Componente de página de Login
@@ -67,12 +64,11 @@ const Login = () => {
    * que el usuario vea qué email usa) y dispara el login inmediatamente.
    */
   const loginAsDemo = useCallback(async (email) => {
-    const pwd = passwordFor(email);
-    setFormData({ email, password: pwd });
+    setFormData({ email, password: DEMO_PASSWORD });
     setError('');
     setLoading(true);
     try {
-      const res = await login(email, pwd);
+      const res = await login(email, DEMO_PASSWORD);
       if (res.success) {
         navigate('/dashboard');
       } else {
@@ -85,7 +81,7 @@ const Login = () => {
 
   const copyCreds = useCallback(async (email) => {
     try {
-      await navigator.clipboard.writeText(`${email} / ${passwordFor(email)}`);
+      await navigator.clipboard.writeText(`${email} / ${DEMO_PASSWORD}`);
       toast.success(t('auth.demoCopied', 'Credenciales copiadas'));
     } catch {
       toast.error(t('auth.demoCopyFailed', 'No se pudo copiar'));

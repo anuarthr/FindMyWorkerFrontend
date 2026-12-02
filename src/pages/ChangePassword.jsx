@@ -118,7 +118,14 @@ const ChangePassword = () => {
       }, 2000);
     } catch (err) {
       console.error('Error cambiando contraseña:', err);
-      
+
+      // Las cuentas demo comparten una contraseña pública: el backend
+      // responde 403 para que nadie la cambie y deje fuera a los demás.
+      if (err.response?.status === 403) {
+        setError(t('changePassword.demoAccount'));
+        return;
+      }
+
       // Manejar errores específicos por campo
       if (err.response?.data) {
         const errors = err.response.data;
