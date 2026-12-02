@@ -3,7 +3,7 @@
  * Permite a los clientes calificar trabajadores después de completar una orden
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Loader2, Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -34,38 +34,34 @@ const ReviewModal = ({
   onSuccess 
 }) => {
   const { t } = useTranslation();
+  // OrderDetail monta el modal solo mientras está abierto: cada apertura
+  // empieza con el estado inicial, sin efectos que lo reinicien.
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
-  const [showSuccess, setShowSuccess] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const imageInputRef = useRef(null);
 
-  const { 
-    submitReview, 
-    submitting, 
-    error, 
-    fieldErrors, 
+  const {
+    submitReview,
+    submitting,
+    error,
+    fieldErrors,
     success,
     createdReview,
-    reset 
   } = useCreateReview(orderId);
 
-  const { handleBackdropClick } = useModalBehavior(isOpen, handleClose, !submitting);
+  const showSuccess = Boolean(success && createdReview);
 
-  useEffect(() => {
-    if (isOpen) {
-      setRating(0);
-      setComment('');
-      setShowSuccess(false);
-      setImageFile(null);
-      setImagePreview(prev => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      reset();
+  // Declarado antes de useModalBehavior: usarlo antes de su declaración
+  // lanzaba un ReferenceError al montar el modal y dejaba la página en blanco.
+  const handleClose = useCallback(() => {
+    if (!submitting) {
+      onClose();
     }
-  }, [isOpen, reset]);
+  }, [submitting, onClose]);
+
+  const { handleBackdropClick } = useModalBehavior(isOpen, handleClose, !submitting);
 
   useEffect(() => () => {
     if (imagePreview) URL.revokeObjectURL(imagePreview);
@@ -102,8 +98,6 @@ const ReviewModal = ({
 
   useEffect(() => {
     if (success && createdReview) {
-      setShowSuccess(true);
-      
       const timer = setTimeout(() => {
         onSuccess(createdReview);
         onClose();
@@ -116,12 +110,6 @@ const ReviewModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     await submitReview({ rating, comment, image: imageFile });
-  };
-
-  const handleClose = () => {
-    if (!submitting) {
-      onClose();
-    }
   };
 
   if (!isOpen) return null;
