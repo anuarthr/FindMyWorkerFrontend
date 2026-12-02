@@ -481,6 +481,8 @@
     "viewFullImage": "Ver imagen completa"
   },
   "chat": {
+    "loadOlder": "Cargar mensajes anteriores",
+    "errorLoadingOlder": "No se pudieron cargar los mensajes anteriores.",
     "title": "Chat en Vivo",
     "orderNumber": "Orden #{{number}}",
     "connected": "Conectado",

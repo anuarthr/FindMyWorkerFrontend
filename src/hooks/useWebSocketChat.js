@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { buildWebSocketURL, WEBSOCKET_CONFIG, CLOSE_CODES, ERROR_MESSAGES } from '../utils/websocket';
+import { mergeMessagesById } from '../utils/chatMessages';
 
 /**
  * Hook personalizado para manejar la conexión WebSocket del chat
@@ -35,10 +36,11 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
   const isConnectingRef = useRef(false);             // Flag para evitar conexiones múltiples
   const isMountedRef = useRef(true);                 // Flag para evitar actualizaciones después de unmount
 
-  // Cargar mensajes iniciales cuando cambien
+  // Unir el historial con lo recibido en vivo. Antes se reemplazaba la lista:
+  // al cargar mensajes anteriores se habrían perdido los llegados por el socket.
   useEffect(() => {
     if (initialMessages.length > 0) {
-      setMessages(initialMessages);
+      setMessages((current) => mergeMessagesById(initialMessages, current));
     }
   }, [initialMessages]);
 
