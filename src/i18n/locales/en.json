@@ -196,6 +196,7 @@
     "locationMissing": "Pick a point on the map first."
   },
   "changePassword": {
+    "demoAccount": "Demo accounts cannot change their password: every visitor shares it. Create your own account to try this.",
     "title": "Change Password",
     "subtitle": "Update your password securely",
     "currentPassword": "Current Password",

@@ -198,6 +198,7 @@
     "locationMissing": "Selecciona un punto en el mapa primero."
   },
   "changePassword": {
+    "demoAccount": "Las cuentas de demostración no pueden cambiar su contraseña: la comparten todos los visitantes. Crea tu propia cuenta para probarlo.",
     "title": "Cambiar Contraseña",
     "subtitle": "Actualiza tu contraseña de forma segura",
     "currentPassword": "Contraseña Actual",
