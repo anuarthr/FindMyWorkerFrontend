@@ -14,8 +14,11 @@ const FloatingChatManager = () => {
     return null;
   }
 
+  // key: una instancia por orden, para que al cambiar de conversación no se
+  // mezclen los mensajes de la anterior con los de la nueva.
   return (
     <FloatingChat
+      key={activeChat.orderId}
       orderId={activeChat.orderId}
       orderStatus={activeChat.orderStatus}
       currentUser={user}

@@ -1,20 +1,49 @@
-import { useEffect, useRef, useMemo, useCallback } from 'react';
+import { useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import MessageBubble from './MessageBubble';
 
-const MessageList = ({ messages, currentUserId, currentUserRole, loading }) => {
+const MessageList = ({
+  messages,
+  currentUserId,
+  currentUserRole,
+  loading,
+  hasMore = false,
+  loadingOlder = false,
+  onLoadOlder,
+}) => {
   const { t } = useTranslation();
   const messagesEndRef = useRef(null);
   const containerRef = useRef(null);
+  // Último mensaje visto: si cambia, llegó uno nuevo y se baja al final.
+  const lastIdRef = useRef(null);
+  // Altura antes de pedir anteriores: sirve para no mover lo que se está leyendo.
+  const heightBeforeOlderRef = useRef(null);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  useLayoutEffect(() => {
+    const lastId = messages?.length ? messages[messages.length - 1].id : null;
+    const container = containerRef.current;
+
+    if (lastId !== lastIdRef.current) {
+      scrollToBottom();
+    } else if (container && heightBeforeOlderRef.current !== null) {
+      // Se añadieron mensajes arriba: compensar para mantener la vista.
+      container.scrollTop += container.scrollHeight - heightBeforeOlderRef.current;
+    }
+    heightBeforeOlderRef.current = null;
+    lastIdRef.current = lastId;
+  }, [messages, scrollToBottom]);
+
+  const handleLoadOlder = useCallback(() => {
+    if (containerRef.current) {
+      heightBeforeOlderRef.current = containerRef.current.scrollHeight;
+    }
+    onLoadOlder?.();
+  }, [onLoadOlder]);
 
   const hasMessages = useMemo(() => messages && messages.length > 0, [messages]);
 
@@ -46,11 +75,24 @@ const MessageList = ({ messages, currentUserId, currentUserRole, loading }) => {
   }
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="flex-1 overflow-y-auto px-4 py-6 space-y-2"
       style={{ maxHeight: '400px', minHeight: '300px' }}
     >
+      {hasMore && onLoadOlder && (
+        <div className="flex justify-center pb-2">
+          <button
+            type="button"
+            onClick={handleLoadOlder}
+            disabled={loadingOlder}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60 disabled:no-underline"
+          >
+            {loadingOlder && <Loader2 className="animate-spin" size={14} />}
+            {t('chat.loadOlder')}
+          </button>
+        </div>
+      )}
       {messages.map((message) => (
         <MessageBubble
           key={message.id}

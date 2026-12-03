@@ -478,6 +478,8 @@
     "viewFullImage": "View full image"
   },
   "chat": {
+    "loadOlder": "Load earlier messages",
+    "errorLoadingOlder": "Earlier messages could not be loaded.",
     "title": "Live Chat",
     "orderNumber": "Order #{{number}}",
     "connected": "Connected",

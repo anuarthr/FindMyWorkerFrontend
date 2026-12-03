@@ -17,7 +17,10 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
 
   const {
     messages: historyMessages,
-    loading: historyLoading
+    loading: historyLoading,
+    hasMore,
+    loadingOlder,
+    loadOlder,
   } = useChatHistory(orderId);
 
   const token = localStorage.getItem('access_token');
@@ -114,6 +117,9 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
           currentUserId={currentUser?.id}
           currentUserRole={currentUser?.role}
           loading={historyLoading}
+          hasMore={hasMore}
+          loadingOlder={loadingOlder}
+          onLoadOlder={loadOlder}
         />
       </div>
 
