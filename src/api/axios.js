@@ -60,6 +60,27 @@ const rawClient = axios.create({
  */
 const REFRESH_ENDPOINT = 'auth/refresh/';
 
+/**
+ * Endpoint de logout: pone el refresh token en la lista negra del backend.
+ */
+const LOGOUT_ENDPOINT = 'auth/logout/';
+
+/**
+ * Revoca un refresh token en el backend al cerrar sesión. Usa el cliente sin
+ * interceptores (un 401 aquí no debe disparar refresh ni redirecciones) y es
+ * best-effort: la sesión del navegador ya quedó cerrada aunque esto falle
+ * (backend dormido, token ya revocado o caducado).
+ * @param {string|null} refresh - Refresh token a revocar
+ * @returns {Promise<void>}
+ */
+export const revokeRefreshToken = (refresh) => {
+  if (!refresh) return Promise.resolve();
+  return rawClient
+    .post(LOGOUT_ENDPOINT, { refresh })
+    .then(() => undefined)
+    .catch(() => undefined);
+};
+
 // Promesa única en curso de refresh para evitar múltiples llamadas simultáneas
 // cuando varias requests se topan con un 401 al mismo tiempo.
 let refreshInFlight = null;
