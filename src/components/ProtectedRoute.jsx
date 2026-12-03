@@ -9,20 +9,14 @@
  */
 
 import { Navigate } from 'react-router-dom';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 import { useAuth } from '../context/AuthContext';
+import { canAccessRole } from '../utils/roles';
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { t } = useTranslation();
   const { user, isAuthenticated, loading } = useAuth();
-
-  // Verificar si el usuario es administrador
-  const isAdmin = useMemo(() => 
-    user?.role === 'ADMIN' || user?.is_superuser,
-    [user]
-  );
 
   // Estado de carga
   if (loading) {
@@ -41,8 +35,10 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // Verificar rol requerido
-  if (requiredRole === 'ADMIN' && !isAdmin) {
+  // Verificar rol requerido: ADMIN por is_staff; CLIENT y WORKER por el rol de
+  // la cuenta. Antes solo se comprobaba ADMIN, y un cliente que abría
+  // /profile/edit terminaba con un perfil de trabajador creado por el backend.
+  if (!canAccessRole(user, requiredRole)) {
     return <Navigate to="/dashboard" replace />;
   }
 
