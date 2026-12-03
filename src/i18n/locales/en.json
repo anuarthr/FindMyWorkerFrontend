@@ -224,9 +224,7 @@
     "backToLogin": "Back to login",
     "successTitle": "Check your email!",
     "successMessage": "If the email is registered, you'll receive instructions to recover your password.",
-    "checkSpam": "Don't forget to check your spam folder",
-    "devMode": "Development Mode",
-    "useDevToken": "Use this token to reset"
+    "checkSpam": "Don't forget to check your spam folder"
   },
   "resetPassword": {
     "title": "Reset Password",
@@ -239,8 +237,8 @@
     "successMessage": "Your password has been successfully updated. You can now log in.",
     "goToLogin": "Go to login",
     "error": "Error resetting password",
-    "noToken": "Invalid or expired token",
-    "requestNew": "Request new token"
+    "noToken": "This link is invalid or has expired. Request a new one.",
+    "requestNew": "Request a new link"
   },
   "admin": {
     "dashboardTitle": "Control Panel",

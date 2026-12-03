@@ -226,9 +226,7 @@
     "backToLogin": "Volver al inicio de sesión",
     "successTitle": "¡Revisa tu correo!",
     "successMessage": "Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.",
-    "checkSpam": "No olvides revisar tu carpeta de spam",
-    "devMode": "Modo Desarrollo",
-    "useDevToken": "Usar este token para resetear"
+    "checkSpam": "No olvides revisar tu carpeta de spam"
   },
   "resetPassword": {
     "title": "Restablecer Contraseña",
@@ -241,8 +239,8 @@
     "successMessage": "Tu contraseña ha sido actualizada exitosamente. Ya puedes iniciar sesión.",
     "goToLogin": "Ir a iniciar sesión",
     "error": "Error al restablecer la contraseña",
-    "noToken": "Token no válido o expirado",
-    "requestNew": "Solicitar nuevo token"
+    "noToken": "El enlace no es válido o ya venció. Pide uno nuevo.",
+    "requestNew": "Pedir un enlace nuevo"
   },
   "admin": {
     "dashboardTitle": "Panel de Control",

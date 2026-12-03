@@ -22,29 +22,21 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [devInfo, setDevInfo] = useState(null);
 
   /**
-   * Maneja envío del formulario
+   * Maneja envío del formulario. El enlace para elegir la contraseña nueva
+   * llega por correo (en local, el backend lo imprime en su consola); la
+   * respuesta del API nunca trae el token.
    */
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     setSuccess(false);
-    setDevInfo(null);
 
     try {
-      const response = await requestPasswordReset(email);
+      await requestPasswordReset(email);
       setSuccess(true);
-      
-      // En desarrollo, mostrar el token para testing
-      if (response.dev_token) {
-        setDevInfo({
-          token: response.dev_token,
-          uid: response.dev_uid
-        });
-      }
     } catch (err) {
       console.error('Error solicitando reset:', err);
       // Por seguridad, siempre mostramos éxito incluso si hay error
@@ -147,29 +139,6 @@ const ForgotPassword = () => {
             <p className="text-neutral-dark/60 mb-6">
               {t('forgotPassword.successMessage')}
             </p>
-
-            {/* Development Info */}
-            {devInfo && (
-              <div className="mb-6 p-4 bg-secondary/10 border border-secondary/30 rounded-xl text-left">
-                <p className="text-xs font-bold text-secondary mb-2 uppercase">
-                  🔧 {t('forgotPassword.devMode')}
-                </p>
-                <div className="space-y-2">
-                  <div>
-                    <span className="text-xs font-semibold text-neutral-dark">Token:</span>
-                    <p className="text-sm text-neutral-dark font-mono bg-neutral-light p-2 rounded mt-1 break-all">
-                      {devInfo.token}
-                    </p>
-                  </div>
-                  <Link
-                    to={`/reset-password?token=${devInfo.token}`}
-                    className="block w-full text-center bg-secondary hover:bg-primary text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm"
-                  >
-                    {t('forgotPassword.useDevToken')}
-                  </Link>
-                </div>
-              </div>
-            )}
 
             <div className="space-y-3">
               <p className="text-sm text-neutral-dark/60">
