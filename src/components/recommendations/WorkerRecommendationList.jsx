@@ -3,6 +3,7 @@
  * Incluye estados de carga, vacío, y resultados con controles de página
  * 
  * @param {Array} results - Lista de trabajadores recomendados
+ * @param {string|null} logId - log_id de la búsqueda (para registrar clics y contrataciones)
  * @param {boolean} loading - Estado de carga
  * @param {string} query - Query de búsqueda actual
  * @param {Object} pagination - Información de paginación
@@ -15,6 +16,7 @@ import WorkerRecommendationCard from './WorkerRecommendationCard';
 
 const WorkerRecommendationList = ({ 
   results, 
+  logId,
   loading, 
   query, 
   pagination,
@@ -94,7 +96,7 @@ const WorkerRecommendationList = ({
       {/* Grid de resultados */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {results.map((worker) => (
-          <WorkerRecommendationCard key={worker.id} worker={worker} />
+          <WorkerRecommendationCard key={worker.id} worker={worker} logId={logId} />
         ))}
       </div>
 

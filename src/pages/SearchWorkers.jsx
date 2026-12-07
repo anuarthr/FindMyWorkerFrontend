@@ -138,6 +138,7 @@ const SearchWorkers = () => {
   const { user } = useAuth();
   const {
     results,
+    logId,
     loading,
     error,
     modelStatus,
@@ -238,6 +239,7 @@ const SearchWorkers = () => {
         {!isAIUnavailable && hasResults && (
           <WorkerRecommendationList
             results={results}
+            logId={logId}
             loading={loading}
             query={currentQuery}
             pagination={pagination}

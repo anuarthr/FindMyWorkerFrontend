@@ -14,6 +14,7 @@ const HiringModal = ({
   initialDescription = '',
   initialPaymentType = 'HOURLY',
   initialAgreedPrice = '',
+  recommendationLogId = null,
 }) => {
   const { t } = useTranslation();
   const [description, setDescription] = useState('');
@@ -73,6 +74,11 @@ const HiringModal = ({
       // Solo incluir agreed_price si es FIXED
       if (paymentType === 'FIXED') {
         orderData.agreed_price = parseFloat(agreedPrice);
+      }
+
+      // Si el cliente llegó desde una búsqueda, la orden cuenta como contratación de esa búsqueda.
+      if (recommendationLogId) {
+        orderData.recommendation_log_id = recommendationLogId;
       }
       
       const createdOrder = await createServiceOrder(orderData);

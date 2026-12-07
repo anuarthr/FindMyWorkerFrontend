@@ -50,7 +50,9 @@ export const searchWorkers = async ({
       results: response.data.recommendations || [],
       processed_query: response.data.processed_query,
       strategy_used: response.data.strategy_used,
-      performance_ms: response.data.performance_ms
+      performance_ms: response.data.performance_ms,
+      // Identifica la búsqueda: lo usan el clic en un resultado y la orden que salga de ella.
+      log_id: response.data.log_id || null
     };
   } catch (error) {
     const status = error.response?.status;
@@ -82,6 +84,24 @@ export const searchWorkers = async ({
     
     throw error;
   }
+};
+
+/**
+ * Registra que el cliente abrió un trabajador desde los resultados de una búsqueda.
+ * Con estos clics el backend calcula el CTR y el MRR del uso real.
+ * No se espera ni lanza errores: un clic que no llega solo resta una medición
+ * y no debe frenar la navegación al perfil.
+ * @param {string|null} logId - log_id de la búsqueda (viene en su respuesta)
+ * @param {number} workerId - id del trabajador en los resultados
+ */
+export const recordRecommendationClick = (logId, workerId) => {
+  if (!logId || workerId == null) return;
+
+  api
+    .post(`/users/workers/recommend/${logId}/click/`, { worker_id: workerId })
+    .catch((error) => {
+      console.warn('No se pudo registrar el clic en el resultado:', error.response?.status ?? error.message);
+    });
 };
 
 /**

@@ -3,6 +3,7 @@
  * Muestra perfil, calificación, distancia, y palabras clave relevantes
  * 
  * @param {Object} worker - Datos del trabajador recomendado
+ * @param {string|null} logId - log_id de la búsqueda que devolvió este resultado
  */
 
 import { Star, MapPin, Lightbulb, ExternalLink, Sparkles } from 'lucide-react';
@@ -11,8 +12,9 @@ import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { PROFESSION_TRANSLATIONS } from '../../config/constants';
 import { getAvatarUrl } from '../../utils/profileHelpers';
+import { recordRecommendationClick } from '../../api/recommendations';
 
-const WorkerRecommendationCard = ({ worker }) => {
+const WorkerRecommendationCard = ({ worker, logId = null }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   
@@ -52,6 +54,14 @@ const WorkerRecommendationCard = ({ worker }) => {
   const reviewCount = worker.review_count || profile.total_reviews || 0;
   const bio = worker.bio || profile.bio || t('workerCard.defaultBio');
   const distanceKm = worker.distance_km != null ? worker.distance_km.toFixed(1) : null;
+
+  // Abrir el perfil desde un resultado cuenta como clic en la búsqueda, y el
+  // perfil recibe el log_id para que la orden que salga de ahí cuente como
+  // contratación de esa búsqueda.
+  const openProfile = () => {
+    recordRecommendationClick(logId, worker.id);
+    navigate(`/worker/${worker.id}`, logId ? { state: { recommendationLogId: logId } } : undefined);
+  };
 
   // Tint del badge según fuerza del match (verde fuerte ≥70, ámbar 40–70, gris bajo).
   const relevanceClasses = relevancePct == null
@@ -147,14 +157,14 @@ const WorkerRecommendationCard = ({ worker }) => {
         </div>
         <div className="flex gap-2">
           <button 
-            onClick={() => navigate(`/worker/${worker.id}`)}
+            onClick={openProfile}
             className="px-3 py-2 border border-[#4A3B32] text-[#4A3B32] text-xs font-medium rounded-lg hover:bg-[#4A3B32] hover:text-white transition-colors flex items-center gap-1"
           >
             <ExternalLink size={14} />
             {t('workerCard.viewProfile')}
           </button>
           <button 
-            onClick={() => navigate(`/worker/${worker.id}`)}
+            onClick={openProfile}
             className="px-4 py-2 bg-[#C04A3E] text-white text-xs font-bold rounded-lg hover:bg-[#A03A2E] transition-colors"
           >
             {t('recommendations.hire')}

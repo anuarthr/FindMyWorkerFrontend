@@ -27,15 +27,21 @@ const extractErrorMessage = (errorData) => {
  * @param {number} params.worker - ID del trabajador
  * @param {string} params.description - Descripción del servicio
  * @param {number} params.agreed_price - Precio acordado (opcional)
+ * @param {string} params.recommendation_log_id - log_id de la búsqueda desde la que
+ *   el cliente llegó al trabajador (opcional); la orden cuenta como contratación de esa búsqueda
  * @returns {Promise<Object>} Datos de la orden creada
  * @throws {Error} Error con mensaje descriptivo
  */
-export const createServiceOrder = async ({ worker, description, agreed_price }) => {
+export const createServiceOrder = async ({ worker, description, agreed_price, recommendation_log_id }) => {
   try {
     const payload = { worker, description };
     
     if (agreed_price !== null && agreed_price !== undefined && agreed_price > 0) {
       payload.agreed_price = agreed_price;
+    }
+    
+    if (recommendation_log_id) {
+      payload.recommendation_log_id = recommendation_log_id;
     }
     
     const response = await api.post('/orders/', payload);

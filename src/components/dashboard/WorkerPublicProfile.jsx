@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   MapPin, Star, Clock, ArrowLeft, ShieldCheck,
   MessageSquare, CalendarCheck
@@ -22,6 +22,10 @@ import ImageViewerModal from '../portfolio/ImageViewerModal';
 const WorkerPublicProfile = () => {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  // Si se llegó desde un resultado de búsqueda, la orden que salga de aquí
+  // cuenta como contratación de esa búsqueda.
+  const location = useLocation();
+  const recommendationLogId = location.state?.recommendationLogId ?? null;
   const navigate = useNavigate();
   const { user } = useAuth();
   const { openChat } = useChat();
@@ -320,6 +324,7 @@ const WorkerPublicProfile = () => {
         workerProfileId={worker.id}
         workerName={fullName}
         workerHourlyRate={worker.hourly_rate}
+        recommendationLogId={recommendationLogId}
       />
       
       <ImageViewerModal
