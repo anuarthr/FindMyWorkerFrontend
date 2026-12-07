@@ -9,6 +9,7 @@ import { searchWorkers, getRecommendationHealth } from '../api/recommendations';
  * 
  * @returns {Object} Estado y funciones de búsqueda
  * @returns {Array} results - Lista de trabajadores encontrados
+ * @returns {string|null} logId - log_id de la búsqueda mostrada (para clics y contrataciones)
  * @returns {boolean} loading - Estado de carga
  * @returns {string|null} error - Mensaje de error
  * @returns {Object} modelStatus - Estado del modelo de recomendación
@@ -21,6 +22,8 @@ import { searchWorkers, getRecommendationHealth } from '../api/recommendations';
 export const useRecommendationSearch = () => {
   const { i18n } = useTranslation();
   const [results, setResults] = useState([]);
+  // log_id de la búsqueda que muestran los resultados (para registrar clics y contrataciones)
+  const [logId, setLogId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [modelStatus, setModelStatus] = useState({
@@ -98,6 +101,7 @@ export const useRecommendationSearch = () => {
         }));
         // Mostrar resultados vacíos pero sin error crítico
         setResults([]);
+        setLogId(null);
         setPagination({
           count: 0,
           next: null,
@@ -109,6 +113,7 @@ export const useRecommendationSearch = () => {
       }
 
       setResults(response.results || []);
+      setLogId(response.log_id || null);
       setPagination({
         count: response.count || 0,
         next: response.next,
@@ -129,6 +134,7 @@ export const useRecommendationSearch = () => {
     } catch (err) {
       setError(err.message || 'Error al buscar trabajadores');
       setResults([]);
+      setLogId(null);
     } finally {
       setLoading(false);
     }
@@ -139,6 +145,7 @@ export const useRecommendationSearch = () => {
    */
   const clearResults = useCallback(() => {
     setResults([]);
+    setLogId(null);
     setError(null);
     setPagination({
       count: 0,
@@ -155,6 +162,7 @@ export const useRecommendationSearch = () => {
 
   return {
     results,
+    logId,
     loading,
     error,
     modelStatus,
