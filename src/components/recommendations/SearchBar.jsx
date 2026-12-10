@@ -8,6 +8,7 @@ import { Search, MapPin, Navigation, ChevronDown, ChevronUp, Loader2 } from 'luc
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
+import { PROFESSION_CODES } from '../../config/constants';
 // Side effect: garantiza que el pin por defecto cargue (Marker sin icon prop).
 import '../../utils/mapIcons';
 
@@ -248,11 +249,9 @@ const SearchBar = ({ onSearch, loading, modelStatus }) => {
                 className="w-full px-3 py-2 border border-[#4A3B32]/20 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
               >
                 <option value="">{t('search.allCategories')}</option>
-                <option value="plumbing">{t('search.category_plumbing')}</option>
-                <option value="electrical">{t('search.category_electrical')}</option>
-                <option value="construction">{t('search.category_construction')}</option>
-                <option value="cleaning">{t('search.category_cleaning')}</option>
-                <option value="other">{t('search.category_other')}</option>
+                {PROFESSION_CODES.map((code) => (
+                  <option key={code} value={code}>{t(`professions.${code}`)}</option>
+                ))}
               </select>
             </div>
             <div>
