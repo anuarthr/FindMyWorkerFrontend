@@ -3,11 +3,12 @@
  * Incluye búsqueda por texto, ubicación con mapa, y filtros avanzados
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Search, MapPin, Navigation, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
+import { PROFESSION_CODES } from '../../config/constants';
 // Side effect: garantiza que el pin por defecto cargue (Marker sin icon prop).
 import '../../utils/mapIcons';
 
@@ -74,8 +75,9 @@ const ValidationMessage = ({ isValid, loading, modelStatus, query, t }) => {
  * @param {Function} onSearch - Callback para ejecutar búsqueda
  * @param {boolean} loading - Estado de carga
  * @param {Object} modelStatus - Estado del modelo ML
+ * @param {Function} [onContextChange] - Recibe {location, maxDistanceKm} cada vez que cambian
  */
-const SearchBar = ({ onSearch, loading, modelStatus }) => {
+const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
   const { t } = useTranslation();
   
   const [query, setQuery] = useState('');
@@ -91,6 +93,11 @@ const SearchBar = ({ onSearch, loading, modelStatus }) => {
 
   // Estado derivado: validación de búsqueda
   const isValid = query.trim().length >= MIN_QUERY_LENGTH && modelStatus.trained;
+
+  // «Cuéntame qué pasa» busca con la misma ubicación y el mismo radio que se eligen aquí.
+  useEffect(() => {
+    onContextChange?.({ location, maxDistanceKm: filters.maxDistanceKm });
+  }, [location, filters.maxDistanceKm, onContextChange]);
 
   // Obtener ubicación actual del usuario
   const handleGetCurrentLocation = useCallback(() => {
@@ -248,11 +255,9 @@ const SearchBar = ({ onSearch, loading, modelStatus }) => {
                 className="w-full px-3 py-2 border border-[#4A3B32]/20 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
               >
                 <option value="">{t('search.allCategories')}</option>
-                <option value="plumbing">{t('search.category_plumbing')}</option>
-                <option value="electrical">{t('search.category_electrical')}</option>
-                <option value="construction">{t('search.category_construction')}</option>
-                <option value="cleaning">{t('search.category_cleaning')}</option>
-                <option value="other">{t('search.category_other')}</option>
+                {PROFESSION_CODES.map((code) => (
+                  <option key={code} value={code}>{t(`professions.${code}`)}</option>
+                ))}
               </select>
             </div>
             <div>

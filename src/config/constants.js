@@ -79,6 +79,14 @@ export const ORDER_STATUS = {
 export const CHAT_ACTIVE_STATUSES = ['PENDING', 'ACCEPTED', 'IN_ESCROW'];
 
 /**
+ * Oficios que acepta el backend (WorkerProfile.ProfessionChoices): son los únicos
+ * valores válidos del filtro `profession` de POST /users/workers/recommend/, que
+ * responde 400 con cualquier otro. Sus nombres están en `professions.*` de i18n.
+ * @constant {string[]}
+ */
+export const PROFESSION_CODES = ['PLUMBER', 'ELECTRICIAN', 'MASON', 'PAINTER', 'CARPENTER', 'OTHER'];
+
+/**
  * Mapeo de profesiones backend → UI (bilingüe)
  */
 export const PROFESSION_TRANSLATIONS = {

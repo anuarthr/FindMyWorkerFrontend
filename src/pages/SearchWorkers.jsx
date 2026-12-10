@@ -4,13 +4,15 @@
  * @module pages/SearchWorkers
  */
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import ProblemIntake from '../components/recommendations/ProblemIntake';
 import SearchBar from '../components/recommendations/SearchBar';
 import WorkerRecommendationList from '../components/recommendations/WorkerRecommendationList';
+import { useProblemIntake } from '../hooks/useProblemIntake';
 import { useRecommendationSearch } from '../hooks/useRecommendationSearch';
 
 /**
@@ -152,6 +154,13 @@ const SearchWorkers = () => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [currentFilters, setCurrentFilters] = useState({});
 
+  // «Cuéntame qué pasa» (IA-02); solo se muestra si el backend tiene el endpoint.
+  const intake = useProblemIntake();
+  // Ubicación y radio elegidos en el buscador: la búsqueda desde la tarjeta usa los mismos.
+  const [searchContext, setSearchContext] = useState({ location: null, maxDistanceKm: 50 });
+  const resultsRef = useRef(null);
+  const scrollToResultsRef = useRef(false);
+
   // Constantes
   const POLLING_INTERVAL_MS = 30000;
 
@@ -180,6 +189,22 @@ const SearchWorkers = () => {
     setCurrentFilters(filters);
     search(query, location, { ...filters, page: 1 });
   }, [search]);
+
+  const handleIntakeSearch = useCallback((query, profession) => {
+    scrollToResultsRef.current = true;
+    handleSearch(query, searchContext.location, {
+      serviceCategory: profession,
+      maxDistanceKm: searchContext.maxDistanceKm,
+    });
+  }, [handleSearch, searchContext]);
+
+  // Los resultados salen debajo del buscador, fuera de la vista desde la tarjeta: cuando esa
+  // búsqueda empieza (o falla sin empezar) se baja hasta ellos. Antes no hay nada que mostrar.
+  useEffect(() => {
+    if (!scrollToResultsRef.current || !(loading || error)) return;
+    scrollToResultsRef.current = false;
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [loading, error]);
 
   const handlePageChange = useCallback((newPage) => {
     if (!currentQuery || !currentLocation) return;
@@ -221,31 +246,46 @@ const SearchWorkers = () => {
           />
         )}
 
+        {/* «Cuéntame qué pasa»: el cliente describe el problema y la IA arma la búsqueda */}
+        {!isAIUnavailable && intake.status === 'available' && (
+          <ProblemIntake
+            intake={intake}
+            onSearch={handleIntakeSearch}
+            searchDisabled={!modelStatus.trained}
+            searching={loading}
+            hasLocation={Boolean(searchContext.location)}
+          />
+        )}
+
         {/* Mostrar barra de búsqueda solo si el sistema está disponible */}
         {!isAIUnavailable && (
-          <SearchBar 
-            onSearch={handleSearch} 
+          <SearchBar
+            onSearch={handleSearch}
             loading={loading}
             modelStatus={modelStatus}
+            onContextChange={setSearchContext}
           />
         )}
 
-        {/* Mostrar errores (solo si no es el banner de no disponible) */}
-        {!isAIUnavailable && error && (
-          <ErrorAlert error={error} onRetry={handleRetry} t={t} />
-        )}
+        {/* Errores y resultados; la búsqueda desde «Cuéntame qué pasa» se desplaza hasta aquí */}
+        <div ref={resultsRef} className="scroll-mt-20 space-y-8">
+          {/* Mostrar errores (solo si no es el banner de no disponible) */}
+          {!isAIUnavailable && error && (
+            <ErrorAlert error={error} onRetry={handleRetry} t={t} />
+          )}
 
-        {/* Mostrar resultados */}
-        {!isAIUnavailable && hasResults && (
-          <WorkerRecommendationList
-            results={results}
-            logId={logId}
-            loading={loading}
-            query={currentQuery}
-            pagination={pagination}
-            onPageChange={handlePageChange}
-          />
-        )}
+          {/* Mostrar resultados */}
+          {!isAIUnavailable && hasResults && (
+            <WorkerRecommendationList
+              results={results}
+              logId={logId}
+              loading={loading}
+              query={currentQuery}
+              pagination={pagination}
+              onPageChange={handlePageChange}
+            />
+          )}
+        </div>
       </main>
     </div>
   );
