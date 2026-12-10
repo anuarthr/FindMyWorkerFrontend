@@ -3,7 +3,7 @@
  * Incluye búsqueda por texto, ubicación con mapa, y filtros avanzados
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Search, MapPin, Navigation, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import { useTranslation } from 'react-i18next';
@@ -75,8 +75,9 @@ const ValidationMessage = ({ isValid, loading, modelStatus, query, t }) => {
  * @param {Function} onSearch - Callback para ejecutar búsqueda
  * @param {boolean} loading - Estado de carga
  * @param {Object} modelStatus - Estado del modelo ML
+ * @param {Function} [onContextChange] - Recibe {location, maxDistanceKm} cada vez que cambian
  */
-const SearchBar = ({ onSearch, loading, modelStatus }) => {
+const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
   const { t } = useTranslation();
   
   const [query, setQuery] = useState('');
@@ -92,6 +93,11 @@ const SearchBar = ({ onSearch, loading, modelStatus }) => {
 
   // Estado derivado: validación de búsqueda
   const isValid = query.trim().length >= MIN_QUERY_LENGTH && modelStatus.trained;
+
+  // «Cuéntame qué pasa» busca con la misma ubicación y el mismo radio que se eligen aquí.
+  useEffect(() => {
+    onContextChange?.({ location, maxDistanceKm: filters.maxDistanceKm });
+  }, [location, filters.maxDistanceKm, onContextChange]);
 
   // Obtener ubicación actual del usuario
   const handleGetCurrentLocation = useCallback(() => {
