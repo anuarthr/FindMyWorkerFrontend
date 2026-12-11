@@ -169,7 +169,7 @@ const EditProfile = () => {
 
   if (fetching) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
           <p className="text-neutral-dark/60 font-medium">Cargando perfil...</p>
@@ -179,7 +179,7 @@ const EditProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         
         {/* Header */}
@@ -380,7 +380,7 @@ const EditProfile = () => {
           <button
             type="submit"
             disabled={loading || success}
-            className="w-full bg-primary hover:bg-[#a83f34] text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
+            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
           >
             {loading ? (
               <>

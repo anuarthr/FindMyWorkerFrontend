@@ -73,7 +73,7 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
         : 'bg-gray-100 text-gray-700 border-gray-300';
 
   return (
-    <div className="bg-white border border-[#4A3B32]/10 rounded-xl overflow-hidden hover:shadow-xl hover:border-[#C04A3E]/30 transition-all duration-300 flex flex-col h-full relative">
+    <div className="bg-white border border-neutral-dark/10 rounded-xl overflow-hidden hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col h-full relative">
       {relevancePct != null && (
         <div
           className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${relevanceClasses}`}
@@ -88,13 +88,13 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
         <img
           src={avatarUrl}
           alt={fullName}
-          className="w-16 h-16 rounded-full object-cover border-2 border-[#C04A3E] shadow-sm flex-shrink-0"
+          className="w-16 h-16 rounded-full object-cover border-2 border-primary shadow-sm flex-shrink-0"
         />
         <div className="flex-1 min-w-0 pt-1 pr-20">
-          <h3 className="font-bold text-[#4A3B32] truncate text-lg capitalize">
+          <h3 className="font-bold text-neutral-dark truncate text-lg capitalize">
             {fullName}
           </h3>
-          <p className="text-xs uppercase tracking-wider font-bold text-[#C04A3E] mb-1">
+          <p className="text-xs uppercase tracking-wider font-bold text-primary mb-1">
             {profession}
           </p>
           <div className="flex items-center text-gray-500 text-xs gap-3 flex-wrap">
@@ -105,8 +105,8 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
               </div>
             )}
             <div className="flex items-center bg-gray-100 px-2 py-0.5 rounded-md">
-              <Star size={12} className="text-[#E37B5B] fill-current mr-1" />
-              <span className="font-bold text-[#4A3B32]">{rating}</span>
+              <Star size={12} className="text-secondary fill-current mr-1" />
+              <span className="font-bold text-neutral-dark">{rating}</span>
               <span className="text-gray-500 ml-1">({reviewCount})</span>
             </div>
           </div>
@@ -120,8 +120,8 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
       </div>
 
       {explanation && (
-        <div className="mx-5 mb-3 p-3 bg-[#EFE6DD]/60 border-l-4 border-[#C04A3E] rounded-r-md">
-          <p className="text-xs text-[#4A3B32] leading-relaxed">
+        <div className="mx-5 mb-3 p-3 bg-neutral-light/60 border-l-4 border-primary rounded-r-md">
+          <p className="text-xs text-neutral-dark leading-relaxed">
             <span className="font-bold">{t('recommendations.whyMatch', 'Por qué te lo recomendamos:')} </span>
             {explanation}
           </p>
@@ -130,15 +130,15 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
 
       {matchedKeywords.length > 0 && (
         <div className="px-5 pb-4">
-          <p className="text-xs font-bold text-[#4A3B32] mb-2 flex items-center gap-1">
-            <Lightbulb size={12} className="text-[#E37B5B]" />
+          <p className="text-xs font-bold text-neutral-dark mb-2 flex items-center gap-1">
+            <Lightbulb size={12} className="text-secondary" />
             {t('recommendations.matchedKeywords')}
           </p>
           <div className="flex flex-wrap gap-2">
             {matchedKeywords.slice(0, 5).map((keyword, i) => (
               <span
                 key={i}
-                className="px-2 py-1 bg-[#EFE6DD] text-[#4A3B32] text-xs rounded-md font-medium border border-[#C04A3E]/20"
+                className="px-2 py-1 bg-neutral-light text-neutral-dark text-xs rounded-md font-medium border border-primary/20"
                 title={t('recommendations.keywordTooltip', { keyword })}
               >
                 {keyword}
@@ -148,24 +148,24 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
         </div>
       )}
 
-      <div className="p-4 border-t border-[#4A3B32]/10 bg-gray-50 flex items-center justify-between gap-3 mt-auto">
+      <div className="p-4 border-t border-neutral-dark/10 bg-gray-50 flex items-center justify-between gap-3 mt-auto">
         <div>
           <span className="text-xs text-gray-500 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-[#C04A3E]">
+          <span className="text-lg font-bold text-primary">
             ${hourlyRate}
           </span>
         </div>
         <div className="flex gap-2">
           <button 
             onClick={openProfile}
-            className="px-3 py-2 border border-[#4A3B32] text-[#4A3B32] text-xs font-medium rounded-lg hover:bg-[#4A3B32] hover:text-white transition-colors flex items-center gap-1"
+            className="px-3 py-2 border border-neutral-dark text-neutral-dark text-xs font-medium rounded-lg hover:bg-neutral-dark hover:text-white transition-colors flex items-center gap-1"
           >
             <ExternalLink size={14} />
             {t('workerCard.viewProfile')}
           </button>
           <button 
             onClick={openProfile}
-            className="px-4 py-2 bg-[#C04A3E] text-white text-xs font-bold rounded-lg hover:bg-[#A03A2E] transition-colors"
+            className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-hover transition-colors"
           >
             {t('recommendations.hire')}
           </button>

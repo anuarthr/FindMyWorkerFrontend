@@ -146,7 +146,7 @@ const ForgotPassword = () => {
               </p>
               <Link
                 to="/login"
-                className="inline-flex items-center text-primary hover:text-[#a83f34] font-semibold text-sm transition-colors"
+                className="inline-flex items-center text-primary hover:text-primary-hover font-semibold text-sm transition-colors"
               >
                 <ArrowLeft size={16} className="mr-2" />
                 {t('forgotPassword.backToLogin')}

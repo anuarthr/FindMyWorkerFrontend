@@ -48,7 +48,7 @@ const StarRatingInput = ({ value, onChange, disabled = false, error }) => {
         className="flex flex-col gap-3"
         disabled={disabled}
       >
-        <legend className="text-sm font-medium text-[#4A3B32] mb-1">
+        <legend className="text-sm font-medium text-neutral-dark mb-1">
           {t('reviews.selectRating')}
         </legend>
 
@@ -87,7 +87,7 @@ const StarRatingInput = ({ value, onChange, disabled = false, error }) => {
                 <Star
                   className={`w-8 h-8 transition-colors ${
                     shouldFill 
-                      ? 'text-[#C04A3E]' 
+                      ? 'text-primary' 
                       : 'text-gray-300'
                   }`}
                   fill={shouldFill ? 'currentColor' : 'none'}
@@ -100,7 +100,7 @@ const StarRatingInput = ({ value, onChange, disabled = false, error }) => {
         </div>
 
         {value > 0 && (
-          <p className="text-sm text-[#4A3B32]/70" aria-live="polite">
+          <p className="text-sm text-neutral-dark/70" aria-live="polite">
             {t('reviews.starAria', { count: value })}
           </p>
         )}

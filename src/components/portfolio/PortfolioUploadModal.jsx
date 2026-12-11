@@ -161,13 +161,13 @@ const PortfolioUploadModal = ({
       <ModalContent maxWidth="max-w-lg" ref={modalRef}>
         <div className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[#4A3B32]">
+            <h2 className="text-lg font-semibold text-neutral-dark">
               {isEditMode ? t('portfolio.editModalTitle') : t('portfolio.createModalTitle')}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="text-[#4A3B32] hover:text-[#C04A3E] focus:outline-none focus:ring-2 focus:ring-[#C04A3E] rounded"
+              className="text-neutral-dark hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary rounded"
             >
               <X className="h-5 w-5" aria-hidden="true" />
               <span className="sr-only">{t('common.close')}</span>
@@ -187,12 +187,12 @@ const PortfolioUploadModal = ({
             )}
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#4A3B32]">
+              <label className="mb-1 block text-sm font-medium text-neutral-dark">
                 {t('portfolio.fields.title')}
               </label>
               <input
                 type="text"
-                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 disabled={isSubmitting}
@@ -205,11 +205,11 @@ const PortfolioUploadModal = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#4A3B32]">
+              <label className="mb-1 block text-sm font-medium text-neutral-dark">
                 {t('portfolio.fields.description')}
               </label>
               <textarea
-                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -225,7 +225,7 @@ const PortfolioUploadModal = ({
             {/* Cuando sube desde OrderDetail, mostramos un chip informativo
                 en lugar del dropdown de órdenes. */}
             {!isEditMode && lockedOrderId && (
-              <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-[#4A3B32] flex items-center gap-2">
+              <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-neutral-dark flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-primary shrink-0" />
                 <span>
                   {t('portfolio.lockedOrder', 'Esta evidencia se asociará a la orden #{{id}}.', { id: lockedOrderId })}
@@ -236,7 +236,7 @@ const PortfolioUploadModal = ({
             {/* Order Selector - Only in create mode and when no lockedOrderId */}
             {!isEditMode && !lockedOrderId && (
               <div>
-                <label className="mb-1 block text-sm font-medium text-[#4A3B32]">
+                <label className="mb-1 block text-sm font-medium text-neutral-dark">
                   {t('portfolio.fields.relatedOrder')}
                   <span className="ml-1 text-xs font-normal text-gray-500">
                     ({t('common.optional')})
@@ -244,12 +244,12 @@ const PortfolioUploadModal = ({
                 </label>
                 {loadingOrders ? (
                   <div className="flex items-center gap-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-500">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-[#C04A3E]"></div>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-primary"></div>
                     {t('common.loading')}...
                   </div>
                 ) : (
                   <select
-                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     value={selectedOrder || ''}
                     onChange={(e) => setSelectedOrder(e.target.value || null)}
                     disabled={isSubmitting}
@@ -281,7 +281,7 @@ const PortfolioUploadModal = ({
             )}
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#4A3B32]">
+              <label className="mb-1 block text-sm font-medium text-neutral-dark">
                 {isEditMode
                   ? t('portfolio.fields.imageOptional')
                   : t('portfolio.fields.image')}
@@ -302,10 +302,10 @@ const PortfolioUploadModal = ({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isSubmitting}
-                className="w-full rounded-lg border-2 border-dashed border-gray-300 bg-[#EFE6DD] px-4 py-8 text-center transition-colors hover:border-[#C04A3E] hover:bg-[#E37B5B]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border-2 border-dashed border-gray-300 bg-neutral-light px-4 py-8 text-center transition-colors hover:border-primary hover:bg-secondary/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Upload className="mx-auto mb-2 h-8 w-8 text-[#4A3B32]" />
-                <p className="text-sm font-medium text-[#4A3B32]">
+                <Upload className="mx-auto mb-2 h-8 w-8 text-neutral-dark" />
+                <p className="text-sm font-medium text-neutral-dark">
                   {previewUrl
                     ? t('portfolio.fields.changeImage')
                     : t('portfolio.fields.selectImage')}
@@ -339,11 +339,11 @@ const PortfolioUploadModal = ({
               <div className="mt-2">
                 <div className="h-2 w-full rounded bg-gray-200">
                   <div
-                    className="h-2 rounded bg-[#C04A3E]"
+                    className="h-2 rounded bg-primary"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-[#4A3B32]">
+                <p className="mt-1 text-xs text-neutral-dark">
                   {uploadProgress}%
                 </p>
               </div>
@@ -353,14 +353,14 @@ const PortfolioUploadModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded border border-gray-300 px-4 py-2 text-sm text-[#4A3B32] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                className="rounded border border-gray-300 px-4 py-2 text-sm text-neutral-dark hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300"
                 disabled={isSubmitting}
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="submit"
-                className="rounded bg-[#C04A3E] px-4 py-2 text-sm font-medium text-white hover:bg-[#E37B5B] focus:outline-none focus:ring-2 focus:ring-[#C04A3E] disabled:opacity-50"
+                className="rounded bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
                 disabled={isSubmitting}
               >
                 {isEditMode ? t('common.save') : t('common.create')}

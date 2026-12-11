@@ -100,7 +100,7 @@ const ChatInboxLauncher = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed bottom-6 left-6 z-40 bg-primary hover:bg-[#a83f34] text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110"
+        className="fixed bottom-6 left-6 z-40 bg-primary hover:bg-primary-hover text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110"
         aria-label={t('chat.openInbox', 'Abrir bandeja de chats')}
         title={t('chat.openInbox', 'Abrir bandeja de chats')}
       >
@@ -129,7 +129,7 @@ const ChatInboxLauncher = () => {
           className="fixed bottom-24 left-6 z-40 w-[360px] max-w-[calc(100vw-3rem)] max-h-[calc(100vh-9rem)] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5"
           style={{ maxHeight: 'min(70dvh, calc(100dvh - 8rem))' }}
         >
-          <div className="bg-gradient-to-r from-primary to-[#a83f34] text-white px-4 py-3 flex items-center gap-2 shrink-0">
+          <div className="bg-neutral-dark text-white px-4 py-3 flex items-center gap-2 shrink-0">
             <MessageSquare size={20} />
             <h3 className="font-bold text-sm flex-1">
               {t('chat.inboxTitle', 'Tus conversaciones')}

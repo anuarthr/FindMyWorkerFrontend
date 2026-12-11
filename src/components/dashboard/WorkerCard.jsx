@@ -37,8 +37,8 @@ const WorkerCard = ({ worker }) => {
   // El backend ya los manda al final del listado (-is_verified), aquí sólo
   // los marcamos para que el cliente vea la diferencia.
   const cardClasses = isVerified
-    ? "bg-white border border-[#4A3B32]/10 rounded-xl overflow-hidden hover:shadow-lg hover:border-[#C04A3E]/30 transition-all duration-300 group flex flex-col h-full"
-    : "bg-white/70 border border-[#4A3B32]/10 rounded-xl overflow-hidden hover:shadow-md transition-all duration-300 group flex flex-col h-full opacity-80";
+    ? "bg-white border border-neutral-dark/10 rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 group flex flex-col h-full"
+    : "bg-white/70 border border-neutral-dark/10 rounded-xl overflow-hidden hover:shadow-md transition-all duration-300 group flex flex-col h-full opacity-80";
 
   return (
     <div className={cardClasses}>
@@ -48,11 +48,11 @@ const WorkerCard = ({ worker }) => {
         <img
           src={avatarUrl}
           alt={fullName}
-          className="w-14 h-14 rounded-full object-cover border-2 border-[#C04A3E] shadow-sm flex-shrink-0"
+          className="w-14 h-14 rounded-full object-cover border-2 border-primary shadow-sm flex-shrink-0"
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-[#4A3B32] truncate text-lg capitalize">
+            <h3 className="font-bold text-neutral-dark truncate text-lg capitalize">
               {fullName}
             </h3>
             {isVerified ? (
@@ -73,13 +73,13 @@ const WorkerCard = ({ worker }) => {
               </span>
             )}
           </div>
-          <p className="text-xs uppercase tracking-wider font-bold text-[#C04A3E] mb-1 mt-0.5">
+          <p className="text-xs uppercase tracking-wider font-bold text-primary mb-1 mt-0.5">
             {profession}
           </p>
         </div>
         <div className="flex items-center bg-gray-100 px-2 py-1 rounded-md flex-shrink-0">
-          <Star size={14} className="text-[#E37B5B] fill-current mr-1" />
-          <span className="font-bold text-[#4A3B32] text-sm">{rating}</span>
+          <Star size={14} className="text-secondary fill-current mr-1" />
+          <span className="font-bold text-neutral-dark text-sm">{rating}</span>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ const WorkerCard = ({ worker }) => {
         </p>
         <div className="flex flex-wrap gap-2">
           {worker.skills?.slice(0, 3).map((skill, i) => (
-            <span key={i} className="px-2 py-1 bg-[#EFE6DD] text-[#4A3B32] text-xs rounded-md font-medium">
+            <span key={i} className="px-2 py-1 bg-neutral-light text-neutral-dark text-xs rounded-md font-medium">
               {skill.name}
             </span>
           ))}
@@ -98,10 +98,10 @@ const WorkerCard = ({ worker }) => {
       </div>
 
       {/* Footer */}
-      <div className="p-4 border-t border-[#4A3B32]/10 bg-gray-50 flex items-center justify-between mt-auto gap-2">
+      <div className="p-4 border-t border-neutral-dark/10 bg-gray-50 flex items-center justify-between mt-auto gap-2">
         <div className="flex flex-col gap-1">
           <span className="text-xs text-gray-500 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-[#C04A3E]">
+          <span className="text-lg font-bold text-primary">
             ${hourlyRate}
           </span>
           {matchPct != null && (
@@ -114,7 +114,7 @@ const WorkerCard = ({ worker }) => {
             </span>
           )}
         </div>
-        <button className="px-4 py-2 bg-[#4A3B32] text-white text-sm font-medium rounded-lg hover:bg-[#2A211C] transition-colors cursor-pointer shrink-0"
+        <button className="px-4 py-2 bg-neutral-dark text-white text-sm font-medium rounded-lg hover:bg-[#2A211C] transition-colors cursor-pointer shrink-0"
             onClick={() => navigate(`/worker/${worker.id}`)}>
           {t('workerCard.viewProfile')}
         </button>

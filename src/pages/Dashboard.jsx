@@ -16,7 +16,7 @@ import { isPlatformAdmin } from '../utils/roles';
 const AISearchBanner = ({ onClick, t }) => (
   <div
     onClick={onClick}
-    className="bg-gradient-to-r from-[#C04A3E] to-[#E37B5B] rounded-xl p-6 mb-6 cursor-pointer hover:shadow-xl transition-all duration-300 group"
+    className="bg-gradient-to-r from-primary to-secondary rounded-xl p-6 mb-6 cursor-pointer hover:shadow-xl transition-all duration-300 group"
   >
     <div className="flex items-center justify-between">
       <div>

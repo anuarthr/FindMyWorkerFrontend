@@ -194,7 +194,7 @@ const UserProfile = () => {
 
   if (fetching) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
           <p className="text-neutral-dark/60 font-medium">{t('common.loading')}</p>
@@ -204,7 +204,7 @@ const UserProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         
         {/* Header */}

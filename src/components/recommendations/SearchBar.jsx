@@ -38,15 +38,15 @@ const ModelReadyAlert = ({ t }) => (
 );
 
 const LocationDisplay = ({ location, showMap, setShowMap, t }) => (
-  <div className="flex items-center gap-2 text-sm text-gray-600 bg-[#EFE6DD] px-3 py-2 rounded-md">
-    <MapPin size={16} className="text-[#C04A3E]" />
+  <div className="flex items-center gap-2 text-sm text-gray-600 bg-neutral-light px-3 py-2 rounded-md">
+    <MapPin size={16} className="text-primary" />
     <span>
       {location.lat.toFixed(6)}, {location.lon.toFixed(6)}
     </span>
     <button
       type="button"
       onClick={() => setShowMap(!showMap)}
-      className="ml-auto text-xs font-bold text-[#C04A3E] hover:underline"
+      className="ml-auto text-xs font-bold text-primary hover:underline"
     >
       {showMap ? t('search.hideMap') : t('search.showMap')}
     </button>
@@ -150,13 +150,13 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
   }, [mapPosition]);
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-[#4A3B32]/10 p-6 space-y-4">
+    <div className="bg-white rounded-xl shadow-md border border-neutral-dark/10 p-6 space-y-4">
       {/* Alertas de estado */}
       {!modelStatus.trained && <ModelTrainingAlert t={t} />}
       {modelStatus.trained && <ModelReadyAlert t={t} />}
       
       <div>
-        <label className="block text-sm font-bold text-[#4A3B32] mb-2">
+        <label className="block text-sm font-bold text-neutral-dark mb-2">
           {t('search.queryLabel')}
         </label>
         <div className="relative">
@@ -167,10 +167,10 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
             placeholder={t('search.placeholder')}
             disabled={!modelStatus.trained}
             rows={3}
-            className="w-full px-4 py-3 pr-12 border border-[#4A3B32]/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C04A3E] focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+            className="w-full px-4 py-3 pr-12 border border-neutral-dark/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
           />
           <Search 
-            className="absolute right-4 top-3 text-[#4A3B32]/40" 
+            className="absolute right-4 top-3 text-neutral-dark/40" 
             size={20} 
           />
         </div>
@@ -180,14 +180,14 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
       </div>
       <div>
         <div className="flex justify-between items-center mb-2">
-          <label className="block text-sm font-bold text-[#4A3B32]">
+          <label className="block text-sm font-bold text-neutral-dark">
             {t('search.locationLabel')} <span className="text-gray-400 font-normal text-xs">({t('common.optional')})</span>
           </label>
           <button
             type="button"
             onClick={handleGetCurrentLocation}
             disabled={gettingLocation || !modelStatus.trained}
-            className="flex items-center gap-2 text-xs font-bold text-[#C04A3E] hover:text-[#E37B5B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {gettingLocation ? (
               <Loader2 className="animate-spin" size={14} />
@@ -207,7 +207,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
           />
         )}
         {showMap && (
-          <div className="mt-3 h-64 w-full rounded-lg overflow-hidden border border-[#4A3B32]/20 shadow-inner">
+          <div className="mt-3 h-64 w-full rounded-lg overflow-hidden border border-neutral-dark/20 shadow-inner">
             <MapContainer 
               center={mapPosition || DEFAULT_CENTER} 
               zoom={13} 
@@ -227,7 +227,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
             type="button"
             onClick={() => setShowMap(true)}
             disabled={!modelStatus.trained}
-            className="w-full mt-2 py-2 border-2 border-dashed border-[#4A3B32]/20 rounded-lg text-sm text-[#4A3B32]/60 hover:border-[#C04A3E] hover:text-[#C04A3E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full mt-2 py-2 border-2 border-dashed border-neutral-dark/20 rounded-lg text-sm text-neutral-dark/60 hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('search.selectOnMap')}
           </button>
@@ -237,22 +237,22 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center justify-between w-full text-sm font-bold text-[#4A3B32] hover:text-[#C04A3E] transition-colors"
+          className="flex items-center justify-between w-full text-sm font-bold text-neutral-dark hover:text-primary transition-colors"
         >
           <span>{t('search.advancedFilters')}</span>
           {showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
 
         {showFilters && (
-          <div className="mt-4 space-y-4 pl-2 border-l-2 border-[#EFE6DD]">
+          <div className="mt-4 space-y-4 pl-2 border-l-2 border-neutral-light">
             <div>
-              <label className="block text-xs font-bold text-[#4A3B32] mb-1">
+              <label className="block text-xs font-bold text-neutral-dark mb-1">
                 {t('search.categoryLabel')}
               </label>
               <select
                 value={filters.serviceCategory}
                 onChange={(e) => setFilters({ ...filters, serviceCategory: e.target.value })}
-                className="w-full px-3 py-2 border border-[#4A3B32]/20 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+                className="w-full px-3 py-2 border border-neutral-dark/20 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="">{t('search.allCategories')}</option>
                 {PROFESSION_CODES.map((code) => (
@@ -261,7 +261,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4A3B32] mb-1">
+              <label className="block text-xs font-bold text-neutral-dark mb-1">
                 {t('search.radiusLabel')}: {filters.maxDistanceKm} km
               </label>
               <input
@@ -271,7 +271,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
                 step="5"
                 value={filters.maxDistanceKm}
                 onChange={(e) => setFilters({ ...filters, maxDistanceKm: parseInt(e.target.value) })}
-                className="w-full h-2 bg-[#EFE6DD] rounded-lg appearance-none cursor-pointer accent-[#C04A3E]"
+                className="w-full h-2 bg-neutral-light rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-xs text-gray-500 mt-1">
                 <span>5 km</span>
@@ -284,7 +284,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
       <button
         onClick={handleSearch}
         disabled={!isValid || loading}
-        className="w-full py-3 bg-[#C04A3E] text-white font-bold rounded-lg hover:bg-[#A03A2E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {loading ? (
           <>

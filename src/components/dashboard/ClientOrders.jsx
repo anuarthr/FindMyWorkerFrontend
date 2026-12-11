@@ -134,7 +134,7 @@ const ClientOrders = () => {
         {/* Header y Filtros */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#4A3B32]">{t('clientOrders.title')}</h2>
+            <h2 className="text-2xl font-bold text-neutral-dark">{t('clientOrders.title')}</h2>
             <p className="text-gray-600 text-sm mt-1">{t('clientOrders.subtitle')}</p>
           </div>
 
@@ -146,7 +146,7 @@ const ClientOrders = () => {
                 onClick={() => setFilter(status)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                   filter === status
-                    ? 'bg-[#C04A3E] text-white shadow-sm'
+                    ? 'bg-primary text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:shadow'
                 }`}
               >
@@ -175,11 +175,11 @@ const ClientOrders = () => {
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#EFE6DD] flex items-center justify-center">
-                          <User size={20} className="text-[#4A3B32]" />
+                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center">
+                          <User size={20} className="text-neutral-dark" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#4A3B32]">{order.worker_name}</p>
+                          <p className="font-bold text-neutral-dark">{order.worker_name}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
                             {formatDate(order.created_at, 'es-ES')}
@@ -199,7 +199,7 @@ const ClientOrders = () => {
                     <div className="mt-3">
                       <Link
                         to={`/orders/${order.id}`}
-                        className="inline-flex items-center gap-2 text-primary hover:text-[#a83f34] font-medium text-sm transition-colors"
+                        className="inline-flex items-center gap-2 text-primary hover:text-primary-hover font-medium text-sm transition-colors"
                       >
                         <Clock size={16} />
                         {t('orders.viewHoursDetail')}
@@ -249,7 +249,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('payment', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-[#C04A3E] text-white py-3 px-4 rounded-lg font-medium hover:bg-[#a83f34] hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-hover hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />
@@ -287,7 +287,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('complete', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-[#C04A3E] text-white py-3 px-4 rounded-lg font-medium hover:bg-[#a83f34] hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-hover hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />

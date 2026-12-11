@@ -18,8 +18,8 @@ const DEFAULT_LOCATION = { lat: 11.24079, lng: -74.19904 };
  * Componente de encabezado de búsqueda con saludo
  */
 const SearchHeader = ({ userName, searchValue, onSearchChange, t }) => (
-  <div className="bg-[#4A3B32] rounded-b-3xl p-8 md:p-12 text-center shadow-lg relative overflow-hidden mx-4 mt-4">
-    <div className="absolute top-0 right-0 w-32 h-32 bg-[#C04A3E]/20 rounded-full blur-2xl"></div>
+  <div className="bg-neutral-dark rounded-b-3xl p-8 md:p-12 text-center shadow-lg relative overflow-hidden mx-4 mt-4">
+    <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl"></div>
     
     <h2 className="relative z-10 font-sans text-2xl md:text-3xl font-bold text-white mb-4">
       {t('clientHome.greeting', { name: userName })}
@@ -32,7 +32,7 @@ const SearchHeader = ({ userName, searchValue, onSearchChange, t }) => (
           placeholder={t('clientHome.searchPlaceholder')} 
           value={searchValue}
           onChange={onSearchChange}
-          className="w-full py-3 pl-5 pr-12 rounded-full text-white bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+          className="w-full py-3 pl-5 pr-12 rounded-full text-white bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <Search className="absolute right-4 top-3 text-white/80" size={20} />
       </div>
@@ -47,13 +47,13 @@ const ToolbarButtons = ({ viewMode, onViewModeChange, t }) => (
   <div className="flex bg-gray-100 p-1 rounded-md">
     <button 
       onClick={() => onViewModeChange('list')}
-      className={`p-1.5 rounded cursor-pointer ${viewMode === 'list' ? 'bg-white shadow text-[#C04A3E]' : 'text-gray-400'}`}
+      className={`p-1.5 rounded cursor-pointer ${viewMode === 'list' ? 'bg-white shadow text-primary' : 'text-gray-400'}`}
     >
       <List size={18} />
     </button>
     <button 
       onClick={() => onViewModeChange('map')}
-      className={`p-1.5 rounded cursor-pointer ${viewMode === 'map' ? 'bg-white shadow text-[#C04A3E]' : 'text-gray-400'}`}
+      className={`p-1.5 rounded cursor-pointer ${viewMode === 'map' ? 'bg-white shadow text-primary' : 'text-gray-400'}`}
     >
       <MapIcon size={18} />
     </button>
@@ -158,7 +158,7 @@ const ClientHome = ({ user }) => {
   const userName = user?.first_name || t('clientHome.visitor');
 
   return (
-    <div className="space-y-6 pb-10 bg-[#EFE6DD] min-h-screen">
+    <div className="space-y-6 pb-10 bg-neutral-light min-h-screen">
       
       {/* HEADER BUSCADOR */}
       <SearchHeader 
@@ -190,7 +190,7 @@ const ClientHome = ({ user }) => {
                <button onClick={handleToggleSidebar} className="lg:hidden p-2 bg-gray-100 rounded cursor-pointer">
                  <Filter size={18} />
                </button>
-               <span className="font-bold text-[#4A3B32] text-sm">
+               <span className="font-bold text-neutral-dark text-sm">
                  {t('clientHome.resultsCount', { count: workers.length })}
                </span>
             </div>
@@ -207,38 +207,38 @@ const ClientHome = ({ user }) => {
             {/* Spinner overlay solo durante refetch — primer fetch usa skeleton */}
             {loading && workers.length > 0 && (
                <div className="absolute inset-0 bg-white/60 z-20 flex items-center justify-center">
-                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#C04A3E]"></div>
+                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                </div>
             )}
 
             {viewMode === 'map' ? (
-              <div className="h-[600px] rounded-xl overflow-hidden border border-[#4A3B32]/10 shadow-md bg-gray-100">
+              <div className="h-[600px] rounded-xl overflow-hidden border border-neutral-dark/10 shadow-md bg-gray-100">
                  <WorkerMap workers={workers} userLocation={userLocation} />
               </div>
             ) : loading && workers.length === 0 ? (
               <WorkerGridSkeleton count={6} />
             ) : fetchError ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <svg className="w-12 h-12 text-[#C04A3E]/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-12 h-12 text-primary/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                     d="M12 9v4m0 4h.01M12 3a9 9 0 100 18A9 9 0 0012 3z" />
                 </svg>
-                <p className="text-[#4A3B32] font-semibold mb-1">{t('common.error')}</p>
+                <p className="text-neutral-dark font-semibold mb-1">{t('common.error')}</p>
                 <p className="text-gray-500 text-sm mb-4">No se pudo conectar con el servidor. Verifica tu conexión.</p>
                 <button
                   onClick={handleRetry}
-                  className="bg-[#C04A3E] hover:bg-[#A63D33] text-white rounded-lg px-4 py-2 text-sm transition"
+                  className="bg-primary hover:bg-primary-hover text-white rounded-lg px-4 py-2 text-sm transition"
                 >
                   Reintentar
                 </button>
               </div>
             ) : !loading && workers.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <svg className="w-12 h-12 text-[#4A3B32]/20 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-12 h-12 text-neutral-dark/20 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                     d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-4a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
-                <p className="text-[#4A3B32] font-semibold">{t('clientHome.noWorkers')}</p>
+                <p className="text-neutral-dark font-semibold">{t('clientHome.noWorkers')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

@@ -43,23 +43,14 @@ const Register = () => {
     {
       value: 'CLIENT',
       icon: User,
-      color: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-50',
-      textColor: 'text-blue-600'
     },
     {
       value: 'WORKER',
       icon: Hammer,
-      color: 'from-primary to-[#a83f34]',
-      bgColor: 'bg-orange-50',
-      textColor: 'text-primary'
     },
     {
       value: 'COMPANY',
       icon: Building2,
-      color: 'from-green-500 to-green-600',
-      bgColor: 'bg-green-50',
-      textColor: 'text-green-600'
     }
   ];
 
@@ -166,7 +157,7 @@ const Register = () => {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {roles.map(({ value, icon: Icon, color, bgColor, textColor }) => (
+                {roles.map(({ value, icon: Icon }) => (
                   <button
                     key={value}
                     type="button"
@@ -180,17 +171,12 @@ const Register = () => {
                         : 'border-neutral-dark/10 hover:border-primary/30 hover:shadow-md cursor-pointer'
                     }`}
                   >
-                    {/* Background gradient on selected */}
-                    {formData.role === value && (
-                      <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-5`}></div>
-                    )}
-
                     <div className="relative">
                       {/* Icon */}
                       <div className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-3 transition-all ${
                         formData.role === value 
-                          ? `bg-gradient-to-br ${color} text-white shadow-md` 
-                          : `${bgColor} ${textColor} group-hover:scale-110`
+                          ? 'bg-primary text-white'
+                          : 'bg-neutral-light text-neutral-dark'
                       }`}>
                         <Icon size={28} />
                       </div>
@@ -331,7 +317,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full bg-gradient-to-r from-primary to-[#a83f34] hover:from-[#a83f34] hover:to-primary text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed group flex items-center justify-center gap-3 cursor-pointer"
+              className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed group flex items-center justify-center gap-3 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -358,7 +344,7 @@ const Register = () => {
               {t('auth.alreadyHaveAccount')}{' '}
               <Link 
                 to="/login" 
-                className="text-primary font-bold hover:underline hover:text-[#a83f34] transition-colors cursor-pointer"
+                className="text-primary font-bold hover:underline hover:text-primary-hover transition-colors cursor-pointer"
               >
                 {t('auth.loginLink')}
               </Link>

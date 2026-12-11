@@ -36,7 +36,7 @@ import { usePortfolio } from '../hooks/usePortfolio';
  * @param {Function} t - Función de traducción
  */
 const LoadingScreen = ({ t }) => (
-  <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white flex items-center justify-center">
+  <div className="min-h-screen bg-neutral-light flex items-center justify-center">
     <div className="text-center">
       <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
       <p className="text-neutral-dark/60 font-medium">{t('common.loading')}</p>
@@ -402,7 +402,7 @@ const OrderDetail = () => {
   const modalData = getModalData();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <OrderHeader order={order} t={t} navigate={navigate} />
         <OrderInfo order={order} isWorker={isWorker} t={t} />
@@ -444,7 +444,7 @@ const OrderDetail = () => {
             </p>
             <button
               onClick={() => setIsEvidenceModalOpen(true)}
-              className="w-full md:w-auto bg-primary hover:bg-[#a83f34] text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
+              className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
             >
               <Image size={20} />
               {t('orders.uploadEvidenceButton', 'Subir evidencia')}
@@ -464,7 +464,7 @@ const OrderDetail = () => {
             </p>
             <button
               onClick={() => openChat(order.id, order.status)}
-              className="w-full md:w-auto bg-primary hover:bg-[#a83f34] text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
+              className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
             >
               <MessageSquare size={20} />
               {t('chat.startChat')}
@@ -476,7 +476,7 @@ const OrderDetail = () => {
         {isOrderCompleted && (
           <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
             <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-              <Star className="text-[#C04A3E]" size={24} />
+              <Star className="text-primary" size={24} />
               {isClient 
                 ? (orderReview ? t('reviews.yourReview') : t('reviews.evaluateWorker'))
                 : t('reviews.clientReview')
@@ -492,7 +492,7 @@ const OrderDetail = () => {
                 </p>
                 <button
                   onClick={() => setIsReviewModalOpen(true)}
-                  className="w-full md:w-auto bg-[#C04A3E] hover:bg-[#a83f34] text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
+                  className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
                 >
                   <Star size={20} />
                   {t('reviews.writeReview')}
@@ -583,7 +583,7 @@ const OrderDetail = () => {
                     <button
                       onClick={() => openConfirmModal('payment', 'success')}
                       disabled={actionLoading}
-                      className="w-full bg-primary hover:bg-[#a83f34] text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 cursor-pointer"
+                      className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 cursor-pointer"
                     >
                       {actionLoading ? (
                         <Loader2 className="animate-spin" size={22} />

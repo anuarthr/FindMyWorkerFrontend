@@ -46,7 +46,7 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
       <div className="fixed bottom-6 right-6 z-50">
         <button
           onClick={toggleMinimize}
-          className="bg-primary hover:bg-[#a83f34] text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all hover:scale-105"
+          className="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all hover:scale-105"
         >
           <MessageSquare size={24} />
           <span className="font-bold">{t('chat.title')}</span>
@@ -66,7 +66,7 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
 
   return (
     <div className="fixed bottom-6 right-6 z-50 w-[420px] max-h-[600px] flex flex-col bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5">
-      <div className="bg-gradient-to-r from-primary to-[#a83f34] text-white px-4 py-3 rounded-t-2xl flex items-center justify-between">
+      <div className="bg-neutral-dark text-white px-4 py-3 rounded-t-2xl flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageSquare size={20} />
           <div>

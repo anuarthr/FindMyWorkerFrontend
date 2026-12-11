@@ -109,15 +109,15 @@ const WorkerPublicProfile = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[#EFE6DD] flex items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C04A3E]"></div>
+    <div className="min-h-screen bg-neutral-light flex items-center justify-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
     </div>
   );
 
   if (!worker) return (
-    <div className="min-h-screen bg-[#EFE6DD] flex flex-col items-center justify-center text-[#4A3B32]">
+    <div className="min-h-screen bg-neutral-light flex flex-col items-center justify-center text-neutral-dark">
       <h2 className="text-2xl font-bold mb-2">{t('workerPublicProfile.notFound')}</h2>
-      <button onClick={() => navigate(-1)} className="text-[#C04A3E] underline">{t('workerPublicProfile.backToMap')}</button>
+      <button onClick={() => navigate(-1)} className="text-primary underline">{t('workerPublicProfile.backToMap')}</button>
     </div>
   );
 
@@ -129,10 +129,10 @@ const WorkerPublicProfile = () => {
   const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
 
   return (
-    <div className="min-h-screen bg-[#EFE6DD] pb-10">
+    <div className="min-h-screen bg-neutral-light pb-10">
       
       {/* Navegación */}
-      <div className="bg-[#4A3B32] text-white px-6 py-4 flex items-center gap-4 sticky top-0 z-50 shadow-md">
+      <div className="bg-neutral-dark text-white px-6 py-4 flex items-center gap-4 sticky top-0 z-50 shadow-md">
         <button 
           onClick={() => navigate(-1)} 
           className="p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer"
@@ -145,9 +145,9 @@ const WorkerPublicProfile = () => {
       <div className="max-w-5xl mx-auto px-4 -mt-8 relative z-10">
         
         {/* HERO */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-[#4A3B32]/5">
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-neutral-dark/5">
           {/* Portada decorativa */}
-          <div className="h-32 bg-gradient-to-r from-[#C04A3E] to-[#E37B5B]"></div>
+          <div className="h-32 bg-gradient-to-r from-primary to-secondary"></div>
           
           <div className="px-6 pb-6 md:px-10 flex flex-col md:flex-row gap-6">
             {/* Avatar Flotante */}
@@ -163,8 +163,8 @@ const WorkerPublicProfile = () => {
             <div className="pt-2 md:pt-4 flex-1">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                  <h1 className="text-3xl font-bold text-[#4A3B32] capitalize">{fullName}</h1>
-                  <p className="text-[#C04A3E] font-bold uppercase tracking-wider text-sm mt-1">
+                  <h1 className="text-3xl font-bold text-neutral-dark capitalize">{fullName}</h1>
+                  <p className="text-primary font-bold uppercase tracking-wider text-sm mt-1">
                     {getProfessionLabel(t, worker.profession)}
                   </p>
                   
@@ -183,16 +183,16 @@ const WorkerPublicProfile = () => {
                 </div>
 
                 {/* Bloque de Precio y Rating */}
-                <div className="flex items-center gap-6 bg-[#EFE6DD]/50 p-4 rounded-xl border border-[#4A3B32]/10">
+                <div className="flex items-center gap-6 bg-neutral-light/50 p-4 rounded-xl border border-neutral-dark/10">
                   <div className="text-center">
                     <p className="text-xs text-gray-500 uppercase font-bold">{t('workerPublicProfile.rate')}</p>
-                    <p className="text-2xl font-bold text-[#C04A3E]">${hourlyRate}<span className="text-sm text-gray-400">{t('workerPublicProfile.perHour')}</span></p>
+                    <p className="text-2xl font-bold text-primary">${hourlyRate}<span className="text-sm text-gray-400">{t('workerPublicProfile.perHour')}</span></p>
                   </div>
                   <div className="w-px h-10 bg-gray-300"></div>
                   <div className="text-center">
                     <p className="text-xs text-gray-500 uppercase font-bold">{t('workerPublicProfile.rating')}</p>
                     <div className="flex items-center justify-center gap-1">
-                      <span className="text-2xl font-bold text-[#4A3B32]">{worker.average_rating}</span>
+                      <span className="text-2xl font-bold text-neutral-dark">{worker.average_rating}</span>
                       <Star size={20} className="text-yellow-500 fill-current" />
                     </div>
                   </div>
@@ -209,16 +209,16 @@ const WorkerPublicProfile = () => {
           <div className="md:col-span-2 space-y-6">
             
             {/* Sobre Mí */}
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-[#4A3B32]/5">
-              <h3 className="font-bold text-xl text-[#4A3B32] mb-4">{t('workerPublicProfile.aboutMe')}</h3>
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-neutral-dark/5">
+              <h3 className="font-bold text-xl text-neutral-dark mb-4">{t('workerPublicProfile.aboutMe')}</h3>
               <p className="text-gray-600 leading-relaxed whitespace-pre-line">
                 {worker.bio || t('workerPublicProfile.noBio')}
               </p>
             </div>
 
             {/* Sección de Reviews */}
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-[#4A3B32]/5">
-              <h3 className="font-bold text-xl text-[#4A3B32] mb-6">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-neutral-dark/5">
+              <h3 className="font-bold text-xl text-neutral-dark mb-6">
                 {t('workerPublicProfile.reviewsTitle')}
               </h3>
 
@@ -227,9 +227,9 @@ const WorkerPublicProfile = () => {
             </div>
 
             {/* Sección de Portafolio */}
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-[#4A3B32]/5">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-neutral-dark/5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-bold text-xl text-[#4A3B32]">
+                <h3 className="font-bold text-xl text-neutral-dark">
                   {t('portfolio.publicPortfolioTitle')}
                 </h3>
 
@@ -237,7 +237,7 @@ const WorkerPublicProfile = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/worker/portfolio')}
-                    className="text-sm text-[#C04A3E] hover:underline focus:outline-none focus:ring-2 focus:ring-[#C04A3E] rounded px-2 py-1"
+                    className="text-sm text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded px-2 py-1"
                   >
                     {t('portfolio.manageMyPortfolio')}
                   </button>
@@ -269,8 +269,8 @@ const WorkerPublicProfile = () => {
           {/* Columna Derecha: Sticky Action Card */}
           <div className="relative">
             <div className="sticky top-24 space-y-4">
-              <div className="bg-white p-6 rounded-2xl shadow-md border border-[#C04A3E]/20">
-                <h3 className="font-bold text-lg text-[#4A3B32] mb-4">{t('workerPublicProfile.interestTitle')}</h3>
+              <div className="bg-white p-6 rounded-2xl shadow-md border border-primary/20">
+                <h3 className="font-bold text-lg text-neutral-dark mb-4">{t('workerPublicProfile.interestTitle')}</h3>
                 
                 <div className="space-y-3">
                   <button
@@ -278,7 +278,7 @@ const WorkerPublicProfile = () => {
                     disabled={!worker.is_verified}
                     className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold transition-all shadow-sm ${
                       worker.is_verified
-                        ? 'bg-[#C04A3E] text-white hover:bg-[#a83f34] hover:shadow-md cursor-pointer'
+                        ? 'bg-primary text-white hover:bg-primary-hover hover:shadow-md cursor-pointer'
                         : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
                   >
@@ -290,7 +290,7 @@ const WorkerPublicProfile = () => {
                     type="button"
                     onClick={handleSendMessage}
                     disabled={messageLoading}
-                    className="w-full flex items-center justify-center gap-2 bg-white border-2 border-[#4A3B32] text-[#4A3B32] py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                    className="w-full flex items-center justify-center gap-2 bg-white border-2 border-neutral-dark text-neutral-dark py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                   >
                     <MessageSquare size={20} />
                     {messageLoading

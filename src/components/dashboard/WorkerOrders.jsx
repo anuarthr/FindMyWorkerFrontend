@@ -109,7 +109,7 @@ const WorkerOrders = () => {
         {/* Header y Filtros */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#4A3B32]">{t('workerOrders.title')}</h2>
+            <h2 className="text-2xl font-bold text-neutral-dark">{t('workerOrders.title')}</h2>
             <p className="text-gray-600 text-sm mt-1">{t('workerOrders.subtitle')}</p>
           </div>
 
@@ -120,7 +120,7 @@ const WorkerOrders = () => {
                 onClick={() => setFilter(status)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:scale-[1.02] transition-all ${
                   filter === status
-                    ? 'bg-[#C04A3E] text-white shadow-sm'
+                    ? 'bg-primary text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -148,11 +148,11 @@ const WorkerOrders = () => {
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#EFE6DD] flex items-center justify-center">
-                          <User size={20} className="text-[#4A3B32]" />
+                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center">
+                          <User size={20} className="text-neutral-dark" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#4A3B32]">{order.client_email}</p>
+                          <p className="font-bold text-neutral-dark">{order.client_email}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
                             {formatDate(order.created_at, 'es-ES')}
@@ -184,7 +184,7 @@ const WorkerOrders = () => {
                       <button
                         onClick={() => openConfirmModal('accept', order.id)}
                         disabled={actionLoading === order.id}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#C04A3E] text-white py-2.5 px-4 rounded-lg font-medium hover:bg-[#a83f34] transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer hover:scale-[1.02] transition-all"
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary text-white py-2.5 px-4 rounded-lg font-medium hover:bg-primary-hover transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer hover:scale-[1.02] transition-all"
                       >
                         {actionLoading === order.id ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
@@ -226,7 +226,7 @@ const WorkerOrders = () => {
                       
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-[#C04A3E] hover:bg-[#a83f34] font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
                       >
                         <Clock size={16} />
                         {t('workerOrders.registerHoursBtn')}
@@ -245,7 +245,7 @@ const WorkerOrders = () => {
                       </div>
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-[#C04A3E] hover:bg-[#a83f34] font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
                       >
                         <Clock size={16} />
                         {t('workerOrders.viewHoursBtn')}

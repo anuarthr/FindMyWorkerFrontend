@@ -14,7 +14,7 @@ const PriceSummaryCard = ({ summary, loading }) => {
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200 animate-pulse">
+      <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200 animate-pulse">
         <div className="h-6 bg-blue-200 rounded w-1/2 mb-4"></div>
         <div className="space-y-3">
           <div className="h-4 bg-blue-200 rounded w-3/4"></div>
@@ -27,7 +27,7 @@ const PriceSummaryCard = ({ summary, loading }) => {
   if (!summary) return null;
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200 shadow-sm">
+    <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200">
       <h3 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
         <DollarSign className="text-primary" size={24} />
         {t('orders.costSummary')}
