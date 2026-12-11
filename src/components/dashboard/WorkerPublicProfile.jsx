@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import HiringModal from '../modals/HiringModal';
 import ReviewsList from '../reviews/ReviewsList';
 import ReviewSummary from '../reviews/ReviewSummary';
-import { getFullName, getAvatarUrl } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { canChatInStatus } from '../../utils/websocket';
@@ -123,7 +123,9 @@ const WorkerPublicProfile = () => {
 
   const userData = worker.user || worker;
   const fullName = getFullName(userData, t('workerCard.defaultName'));
-  const avatar = getAvatarUrl(userData, '150x150');
+  const avatar = getAvatarUrl(userData);
+  // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.
+  const place = [userData.city, userData.state].filter(Boolean).join(', ');
   const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
 
   return (
@@ -163,14 +165,16 @@ const WorkerPublicProfile = () => {
                 <div>
                   <h1 className="text-3xl font-bold text-[#4A3B32] capitalize">{fullName}</h1>
                   <p className="text-[#C04A3E] font-bold uppercase tracking-wider text-sm mt-1">
-                    {worker.profession}
+                    {getProfessionLabel(t, worker.profession)}
                   </p>
                   
                   <div className="flex items-center gap-4 mt-3 text-sm text-gray-600">
-                    <div className="flex items-center gap-1">
-                      <MapPin size={16} />
-                      <span>{t('workerPublicProfile.location')}</span>
-                    </div>
+                    {place && (
+                      <div className="flex items-center gap-1">
+                        <MapPin size={16} />
+                        <span>{place}</span>
+                      </div>
+                    )}
                     <div className="flex items-center gap-1">
                       <ShieldCheck size={16} className={worker.is_verified ? "text-green-600" : "text-gray-300"} />
                       <span>{worker.is_verified ? t('workerPublicProfile.verified') : t('workerPublicProfile.unverified')}</span>

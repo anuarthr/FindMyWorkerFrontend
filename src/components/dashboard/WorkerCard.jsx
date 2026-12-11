@@ -1,8 +1,8 @@
 import React from 'react';
-import { Star, MapPin, ShieldCheck, ShieldOff, Sparkles } from 'lucide-react';
+import { Star, ShieldCheck, ShieldOff, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getFullName, getAvatarUrl } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
 
 const WorkerCard = ({ worker }) => {
   const { t } = useTranslation();
@@ -12,7 +12,7 @@ const WorkerCard = ({ worker }) => {
   const fullName = getFullName(userData, t('workerCard.defaultName'));
   const avatarUrl = getAvatarUrl(userData);
 
-  const profession = worker.profession || t('workerCard.defaultProfession');
+  const profession = getProfessionLabel(t, worker.profession);
   const rating = parseFloat(worker.average_rating || 0).toFixed(1);
   const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
   const isVerified = Boolean(worker.is_verified);
@@ -76,10 +76,6 @@ const WorkerCard = ({ worker }) => {
           <p className="text-xs uppercase tracking-wider font-bold text-[#C04A3E] mb-1 mt-0.5">
             {profession}
           </p>
-          <div className="flex items-center text-gray-400 text-xs">
-            <MapPin size={12} className="mr-1" />
-            <span>{t('workerCard.distance')}</span>
-          </div>
         </div>
         <div className="flex items-center bg-gray-100 px-2 py-1 rounded-md flex-shrink-0">
           <Star size={14} className="text-[#E37B5B] fill-current mr-1" />

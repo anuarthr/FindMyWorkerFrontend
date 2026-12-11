@@ -5,7 +5,7 @@ import { Clock, AlertTriangle, CheckCircle, Edit2, Briefcase, MapPin, Loader2, T
 import { useTranslation, Trans } from 'react-i18next';
 import WorkerOrders from './WorkerOrders';
 import { useWorkerStats } from '../../hooks/useWorkerStats';
-import { formatCurrency as formatCurrencyUtil } from '../../utils/profileHelpers';
+import { formatCurrency as formatCurrencyUtil, getProfessionLabel } from '../../utils/profileHelpers';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import PortfolioViewModal from '../portfolio/PortfolioViewModal';
 
@@ -75,7 +75,7 @@ const VerifiedProfileCard = ({ profile, t, onOpenPortfolio }) => (
        </div>
        <div>
          <h3 className="font-bold text-lg text-neutral-dark flex items-center gap-2">
-           {profile.profession}
+           {getProfessionLabel(t, profile.profession)}
            <span className="bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold flex items-center gap-1">
              <CheckCircle size={10} /> {t('workerHome.verified')}
            </span>

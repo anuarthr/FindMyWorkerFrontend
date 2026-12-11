@@ -234,7 +234,7 @@ const EditProfile = () => {
                 <div className="flex items-center gap-5">
                   <div className="relative shrink-0">
                     <img
-                      src={avatarPreview || getAvatarUrl(user, '100x100')}
+                      src={avatarPreview || getAvatarUrl(user)}
                       alt="avatar"
                       className="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-sm"
                     />

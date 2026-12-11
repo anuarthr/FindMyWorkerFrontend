@@ -45,7 +45,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
           const userData = worker.user || worker;
           const fullName = getFullName(userData, t('workerCard.defaultName'));
-          const avatar = getAvatarUrl(userData, '50x50');
+          const avatar = getAvatarUrl(userData);
 
           return (
             <Marker key={worker.id} position={[lat, lng]} icon={workerIcon}>
