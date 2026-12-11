@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Search, List, Map as MapIcon, Filter } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, List, Map as MapIcon, SlidersHorizontal, MessageSquareText, AlertCircle, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import WorkerMap from './WorkerMap';
 import FiltersSidebar from './FiltersSidebar';
@@ -15,50 +16,52 @@ import { loadClientLocation } from '../../utils/clientLocation';
 const DEFAULT_LOCATION = { lat: 11.24079, lng: -74.19904 };
 
 /**
- * Componente de encabezado de búsqueda con saludo
+ * Saludo y camino principal: contar el problema con sus palabras.
  */
-const SearchHeader = ({ userName, searchValue, onSearchChange, t }) => (
-  <div className="bg-neutral-dark rounded-b-3xl p-8 md:p-12 text-center shadow-lg relative overflow-hidden mx-4 mt-4">
-    <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl"></div>
-    
-    <h2 className="relative z-10 font-sans text-2xl md:text-3xl font-bold text-white mb-4">
+const IntakeEntry = ({ userName, t }) => (
+  <section className="bg-surface border border-neutral-dark/10 rounded-xl p-5 sm:p-8">
+    <h1 className="font-heading text-2xl sm:text-3xl font-bold text-neutral-dark">
       {t('clientHome.greeting', { name: userName })}
-    </h2>
-    
-    <div className="relative z-10 max-w-2xl mx-auto mt-6">
-      <div className="relative">
-        <input 
-          type="text" 
-          placeholder={t('clientHome.searchPlaceholder')} 
-          value={searchValue}
-          onChange={onSearchChange}
-          className="w-full py-3 pl-5 pr-12 rounded-full text-white bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary"
-        />
-        <Search className="absolute right-4 top-3 text-white/80" size={20} />
-      </div>
-    </div>
-  </div>
+    </h1>
+    <p className="mt-2 text-neutral-dark/75 max-w-2xl leading-relaxed">
+      {t('clientHome.intakeHint')}
+    </p>
+    <Link
+      to="/search-workers"
+      className="mt-5 inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-11 bg-primary hover:bg-primary-hover text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+    >
+      <MessageSquareText size={18} aria-hidden="true" />
+      {t('clientHome.intakeCta')}
+    </Link>
+  </section>
 );
 
 /**
- * Barra de herramientas con selector de modo de vista
+ * Selector de vista: lista o mapa
  */
-const ToolbarButtons = ({ viewMode, onViewModeChange, t }) => (
-  <div className="flex bg-gray-100 p-1 rounded-md">
-    <button 
-      onClick={() => onViewModeChange('list')}
-      className={`p-1.5 rounded cursor-pointer ${viewMode === 'list' ? 'bg-white shadow text-primary' : 'text-gray-400'}`}
+const ViewToggle = ({ viewMode, onViewModeChange, t }) => {
+  const button = (mode, Icon, label) => (
+    <button
+      type="button"
+      onClick={() => onViewModeChange(mode)}
+      aria-pressed={viewMode === mode}
+      aria-label={label}
+      title={label}
+      className={`w-11 h-11 flex items-center justify-center rounded-md cursor-pointer transition-colors ${
+        viewMode === mode ? 'bg-surface text-primary shadow-sm' : 'text-neutral-dark/50 hover:text-neutral-dark'
+      }`}
     >
-      <List size={18} />
+      <Icon size={18} aria-hidden="true" />
     </button>
-    <button 
-      onClick={() => onViewModeChange('map')}
-      className={`p-1.5 rounded cursor-pointer ${viewMode === 'map' ? 'bg-white shadow text-primary' : 'text-gray-400'}`}
-    >
-      <MapIcon size={18} />
-    </button>
-  </div>
-);
+  );
+
+  return (
+    <div className="flex bg-neutral-light p-0.5 rounded-lg shrink-0">
+      {button('list', List, t('clientHome.viewList'))}
+      {button('map', MapIcon, t('clientHome.viewMap'))}
+    </div>
+  );
+};
 
 const ClientHome = ({ user }) => {
   const { t } = useTranslation();
@@ -133,7 +136,7 @@ const ClientHome = ({ user }) => {
         const data = await getWorkers(activeFilters);
         if (cancelled) return;
         setWorkers(Array.isArray(data) ? data : []);
-      } catch (error) {
+      } catch {
         if (cancelled) return;
         setFetchError(true);
         setWorkers([]);
@@ -158,86 +161,89 @@ const ClientHome = ({ user }) => {
   const userName = user?.first_name || t('clientHome.visitor');
 
   return (
-    <div className="space-y-6 pb-10 bg-neutral-light min-h-screen">
-      
-      {/* HEADER BUSCADOR */}
-      <SearchHeader 
-        userName={userName}
-        searchValue={filters.search}
-        onSearchChange={handleSearchChange}
-        t={t}
-      />
+    <div className="space-y-6 pb-10">
+
+      <IntakeEntry userName={userName} t={t} />
 
       {/* ÁREA PRINCIPAL */}
-      <div className="px-4 md:px-6 max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-start">
-        
-        {/* Sidebar */}
-        <div className={`lg:block ${isSidebarOpen ? 'block fixed inset-0 z-50 bg-white p-4' : 'hidden'}`}>
-           <FiltersSidebar 
-             filters={filters} 
-             setFilters={setFilters} 
-             isOpen={isSidebarOpen} 
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+
+        {/* Filtros: columna en escritorio, panel lateral en el teléfono */}
+        <div className={`lg:block ${isSidebarOpen ? 'block fixed inset-0 z-50 bg-surface p-4 overflow-y-auto' : 'hidden'}`}>
+           <FiltersSidebar
+             filters={filters}
+             setFilters={setFilters}
+             isOpen={isSidebarOpen}
              toggleSidebar={handleToggleSidebar}
            />
         </div>
 
-        {/* Panel Central */}
-        <div className="flex-1 w-full">
-          
-          {/* Toolbar */}
-          <div className="flex justify-between items-center mb-4 bg-white p-3 rounded-lg shadow-sm">
-            <div className="flex items-center gap-2">
-               <button onClick={handleToggleSidebar} className="lg:hidden p-2 bg-gray-100 rounded cursor-pointer">
-                 <Filter size={18} />
-               </button>
-               <span className="font-bold text-neutral-dark text-sm">
-                 {t('clientHome.resultsCount', { count: workers.length })}
-               </span>
-            </div>
+        {/* Lista */}
+        <section className="flex-1 w-full min-w-0" aria-labelledby="workers-heading">
+          <h2 id="workers-heading" className="sr-only">{t('clientHome.workersHeading')}</h2>
 
-            <ToolbarButtons 
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              t={t}
-            />
+          {/* Barra: filtro por nombre u oficio, número de resultados y vista */}
+          <div className="mb-4 bg-surface border border-neutral-dark/10 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <button
+                type="button"
+                onClick={handleToggleSidebar}
+                className="lg:hidden w-11 h-11 shrink-0 flex items-center justify-center rounded-lg border border-neutral-dark/15 text-neutral-dark cursor-pointer"
+                aria-label={t('filtersSidebar.title')}
+              >
+                <SlidersHorizontal size={18} aria-hidden="true" />
+              </button>
+              <label className="relative flex-1 min-w-0">
+                <span className="sr-only">{t('clientHome.searchPlaceholder')}</span>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-dark/45" size={18} aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder={t('clientHome.searchPlaceholder')}
+                  value={filters.search}
+                  onChange={handleSearchChange}
+                  className="w-full h-11 pl-10 pr-3 rounded-lg border border-neutral-dark/15 bg-surface text-neutral-dark placeholder:text-neutral-dark/45 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                />
+              </label>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-neutral-dark whitespace-nowrap" aria-live="polite">
+                {t('clientHome.resultsCount', { count: workers.length })}
+              </span>
+              <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} t={t} />
+            </div>
           </div>
 
           {/* Vistas */}
-          <div className="min-h-[500px] relative">
-            {/* Spinner overlay solo durante refetch — primer fetch usa skeleton */}
+          <div className="min-h-[300px] relative">
+            {/* Spinner overlay solo durante refetch; el primer fetch usa skeleton */}
             {loading && workers.length > 0 && (
-               <div className="absolute inset-0 bg-white/60 z-20 flex items-center justify-center">
+               <div className="absolute inset-0 bg-surface/60 z-20 flex items-center justify-center">
                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                </div>
             )}
 
             {viewMode === 'map' ? (
-              <div className="h-[600px] rounded-xl overflow-hidden border border-neutral-dark/10 shadow-md bg-gray-100">
+              <div className="h-[60vh] min-h-[360px] rounded-xl overflow-hidden border border-neutral-dark/10 bg-neutral-light">
                  <WorkerMap workers={workers} userLocation={userLocation} />
               </div>
             ) : loading && workers.length === 0 ? (
               <WorkerGridSkeleton count={6} />
             ) : fetchError ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <svg className="w-12 h-12 text-primary/40 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                    d="M12 9v4m0 4h.01M12 3a9 9 0 100 18A9 9 0 0012 3z" />
-                </svg>
-                <p className="text-neutral-dark font-semibold mb-1">{t('common.error')}</p>
-                <p className="text-gray-500 text-sm mb-4">No se pudo conectar con el servidor. Verifica tu conexión.</p>
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <AlertCircle size={40} className="text-primary/50 mb-3" aria-hidden="true" />
+                <p className="text-neutral-dark font-semibold mb-1">{t('clientHome.loadErrorTitle')}</p>
+                <p className="text-neutral-dark/65 text-sm mb-4 max-w-sm">{t('clientHome.loadErrorText')}</p>
                 <button
+                  type="button"
                   onClick={handleRetry}
-                  className="bg-primary hover:bg-primary-hover text-white rounded-lg px-4 py-2 text-sm transition"
+                  className="min-h-11 bg-primary hover:bg-primary-hover text-white font-semibold rounded-lg px-5 text-sm transition-colors cursor-pointer"
                 >
-                  Reintentar
+                  {t('common.retry')}
                 </button>
               </div>
             ) : !loading && workers.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <svg className="w-12 h-12 text-neutral-dark/20 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                    d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-4a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <Users size={40} className="text-neutral-dark/25 mb-3" aria-hidden="true" />
                 <p className="text-neutral-dark font-semibold">{t('clientHome.noWorkers')}</p>
               </div>
             ) : (
@@ -248,11 +254,11 @@ const ClientHome = ({ user }) => {
               </div>
             )}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* ========== SECCIÓN DE ÓRDENES DEL CLIENTE (NUEVO) ========== */}
-      <div className="px-4 md:px-6 max-w-7xl mx-auto mt-12">
+      {/* Solicitudes del cliente */}
+      <div className="mt-12">
         <ClientOrders />
       </div>
     </div>

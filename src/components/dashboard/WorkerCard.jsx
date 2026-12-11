@@ -1,5 +1,4 @@
-import React from 'react';
-import { Star, ShieldCheck, ShieldOff, Sparkles } from 'lucide-react';
+import { Star, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
@@ -13,7 +12,8 @@ const WorkerCard = ({ worker }) => {
   const avatarUrl = getAvatarUrl(userData);
 
   const profession = getProfessionLabel(t, worker.profession);
-  const rating = parseFloat(worker.average_rating || 0).toFixed(1);
+  const ratingNum = parseFloat(worker.average_rating || 0);
+  const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
   const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
   const isVerified = Boolean(worker.is_verified);
 
@@ -28,93 +28,90 @@ const WorkerCard = ({ worker }) => {
   const matchTone = matchPct == null
     ? ''
     : matchPct >= 70
-      ? 'bg-green-100 text-green-800 border-green-300'
+      ? 'bg-green-50 text-green-800 border-green-200'
       : matchPct >= 40
-        ? 'bg-amber-100 text-amber-800 border-amber-300'
-        : 'bg-gray-100 text-gray-700 border-gray-300';
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : 'bg-neutral-light text-neutral-dark border-neutral-dark/15';
 
   // Atenuar visualmente la card si el worker aún no está verificado.
   // El backend ya los manda al final del listado (-is_verified), aquí sólo
   // los marcamos para que el cliente vea la diferencia.
   const cardClasses = isVerified
-    ? "bg-white border border-neutral-dark/10 rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 group flex flex-col h-full"
-    : "bg-white/70 border border-neutral-dark/10 rounded-xl overflow-hidden hover:shadow-md transition-all duration-300 group flex flex-col h-full opacity-80";
+    ? "bg-surface border border-neutral-dark/10 rounded-xl overflow-hidden hover:border-neutral-dark/25 transition-colors flex flex-col h-full"
+    : "bg-surface/70 border border-neutral-dark/10 rounded-xl overflow-hidden hover:border-neutral-dark/25 transition-colors flex flex-col h-full";
 
   return (
     <div className={cardClasses}>
 
       {/* Header */}
-      <div className="p-5 flex items-start space-x-4">
+      <div className="p-5 flex items-start gap-4">
         <img
           src={avatarUrl}
           alt={fullName}
-          className="w-14 h-14 rounded-full object-cover border-2 border-primary shadow-sm flex-shrink-0"
+          className="w-14 h-14 rounded-full object-cover bg-neutral-light shrink-0"
         />
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-neutral-dark truncate text-lg capitalize">
-              {fullName}
-            </h3>
+          <h3 className="font-bold text-neutral-dark text-lg leading-snug capitalize break-words">
+            {fullName}
+          </h3>
+          <p className="text-sm font-semibold text-primary">
+            {profession}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            {rating ? (
+              <span className="inline-flex items-center gap-1 text-neutral-dark">
+                <Star size={14} className="text-secondary fill-current" aria-hidden="true" />
+                <span className="font-semibold">{rating}</span>
+                <span className="sr-only">{t('workerCard.outOfFive')}</span>
+              </span>
+            ) : (
+              <span className="text-neutral-dark/60">{t('workerCard.noRating')}</span>
+            )}
             {isVerified ? (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-800 text-[10px] font-bold uppercase tracking-wider rounded-full border border-green-300"
-                title={t('workerCard.verifiedTooltip', 'Trabajador verificado por la plataforma')}
+                className="inline-flex items-center gap-1 text-green-700 font-medium"
+                title={t('workerCard.verifiedTooltip')}
               >
-                <ShieldCheck size={12} />
-                {t('workerCard.verified', 'Verificado')}
+                <ShieldCheck size={14} aria-hidden="true" />
+                {t('workerCard.verified')}
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-200 text-gray-600 text-[10px] font-bold uppercase tracking-wider rounded-full"
-                title={t('workerCard.unverifiedTooltip', 'Pendiente de verificación administrativa')}
+                className="inline-flex items-center gap-1 text-neutral-dark/60"
+                title={t('workerCard.unverifiedTooltip')}
               >
-                <ShieldOff size={12} />
-                {t('workerCard.unverified', 'Sin verificar')}
+                <ShieldOff size={14} aria-hidden="true" />
+                {t('workerCard.unverified')}
               </span>
             )}
           </div>
-          <p className="text-xs uppercase tracking-wider font-bold text-primary mb-1 mt-0.5">
-            {profession}
-          </p>
-        </div>
-        <div className="flex items-center bg-gray-100 px-2 py-1 rounded-md flex-shrink-0">
-          <Star size={14} className="text-secondary fill-current mr-1" />
-          <span className="font-bold text-neutral-dark text-sm">{rating}</span>
         </div>
       </div>
 
-      {/* Bio y Skills */}
+      {/* Presentación */}
       <div className="px-5 pb-4 flex-grow">
-        <p className="text-sm text-gray-600 line-clamp-2 mb-3 min-h-[40px]">
+        <p className="text-sm text-neutral-dark/70 line-clamp-2">
           {worker.bio || t('workerCard.defaultBio')}
         </p>
-        <div className="flex flex-wrap gap-2">
-          {worker.skills?.slice(0, 3).map((skill, i) => (
-            <span key={i} className="px-2 py-1 bg-neutral-light text-neutral-dark text-xs rounded-md font-medium">
-              {skill.name}
-            </span>
-          ))}
-        </div>
       </div>
 
       {/* Footer */}
-      <div className="p-4 border-t border-neutral-dark/10 bg-gray-50 flex items-center justify-between mt-auto gap-2">
+      <div className="px-5 py-4 border-t border-neutral-dark/10 flex items-center justify-between mt-auto gap-2">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-gray-500 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-primary">
+          <span className="text-xs text-neutral-dark/60 block">{t('workerCard.rateLabel')}</span>
+          <span className="text-lg font-bold text-neutral-dark">
             ${hourlyRate}
           </span>
           {matchPct != null && (
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-[10px] font-bold uppercase tracking-wider rounded-full border w-fit ${matchTone}`}
-              title={t('workerCard.matchTooltip', 'Afinidad calculada por el motor IA contra tu búsqueda')}
+              className={`inline-flex items-center px-2 py-0.5 mt-1 text-xs font-medium rounded-full border w-fit ${matchTone}`}
+              title={t('workerCard.matchTooltip')}
             >
-              <Sparkles size={10} />
-              {t('workerCard.matchBadge', '{{pct}}% match', { pct: matchPct })}
+              {t('workerCard.matchBadge', { pct: matchPct })}
             </span>
           )}
         </div>
-        <button className="px-4 py-2 bg-neutral-dark text-white text-sm font-medium rounded-lg hover:bg-[#2A211C] transition-colors cursor-pointer shrink-0"
+        <button type="button" className="min-h-11 px-4 bg-neutral-dark text-white text-sm font-semibold rounded-lg hover:bg-[#2A211C] transition-colors cursor-pointer shrink-0"
             onClick={() => navigate(`/worker/${worker.id}`)}>
           {t('workerCard.viewProfile')}
         </button>

@@ -21,22 +21,32 @@
     "sending": "Enviando...",
     "create": "Crear",
     "next": "Siguiente",
-    "previous": "Anterior"
+    "previous": "Anterior",
+    "retry": "Reintentar"
   },
   "clientHome": {
     "greeting": "¿Qué necesitas arreglar, {{name}}?",
+    "intakeHint": "Cuéntalo con tus palabras y te decimos qué oficio necesitas y a quién llamar.",
+    "intakeCta": "Describir el problema",
     "visitor": "Visitante",
     "searchPlaceholder": "Busca por nombre u oficio",
+    "workersHeading": "Trabajadores",
+    "viewList": "Ver como lista",
+    "viewMap": "Ver en el mapa",
     "resultsCount": "{{count}} trabajadores",
     "resultsCount_one": "1 trabajador",
     "resultsCount_other": "{{count}} trabajadores",
-    "noWorkers": "No hay trabajadores con estos filtros."
+    "noWorkers": "No hay trabajadores con estos filtros.",
+    "loadErrorTitle": "No pudimos cargar los trabajadores",
+    "loadErrorText": "Revisa tu conexión e inténtalo de nuevo."
   },
   "workerCard": {
     "defaultName": "Sin nombre",
     "defaultProfession": "Oficio sin indicar",
     "defaultBio": "Aún no ha escrito su presentación.",
     "rateLabel": "Por hora",
+    "noRating": "Sin reseñas",
+    "outOfFive": "de 5",
     "viewProfile": "Ver perfil",
     "verified": "Verificado",
     "verifiedTooltip": "Trabajador verificado por la plataforma",
@@ -666,10 +676,6 @@
     "errorThrottled": "Hiciste muchas consultas seguidas. Espera un minuto y vuelve a intentarlo.",
     "errorInvalid": "El texto debe tener entre {{min}} y {{max}} caracteres.",
     "errorFailed": "No pudimos analizar el texto. Inténtalo de nuevo o usa el buscador de abajo."
-  },
-  "dashboard": {
-    "aiSearch": "Búsqueda Inteligente con IA",
-    "aiSearchDesc": "Encuentra trabajadores usando lenguaje natural y recomendaciones personalizadas"
   },
   "adminDashboard": {
     "title": "Tablero de Control",
