@@ -9,7 +9,7 @@ export default function Footer() {
   return (
     <footer className="bg-neutral-dark text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
 
           {/* Brand */}
           <div className="sm:col-span-1">
@@ -45,20 +45,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Legal */}
-          <div>
-            <h3 className="font-heading font-semibold text-xs uppercase tracking-widest text-white/40 mb-4">
-              {t('footer.legal')}
-            </h3>
-            <ul className="space-y-2.5">
-              <li>
-                <span className="text-sm text-white/65">{t('footer.privacy')}</span>
-              </li>
-              <li>
-                <span className="text-sm text-white/65">{t('footer.terms')}</span>
-              </li>
-            </ul>
-          </div>
         </div>
 
         <div className="border-t border-white/10 mt-10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
