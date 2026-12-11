@@ -202,14 +202,14 @@ const EditProfile = () => {
 
         {/* Alerts */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
             <p className="text-red-700 text-sm font-medium">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
             <p className="text-green-700 text-sm font-medium">{t('editProfile.success')}</p>
           </div>

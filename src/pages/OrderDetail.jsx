@@ -153,7 +153,7 @@ const FixedPriceDisplay = ({ agreedPrice, t }) => (
 );
 
 const PaymentWarning = ({ t }) => (
-  <div className="p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-r-xl">
+  <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
     <div className="flex items-start gap-3">
       <AlertTriangle className="text-yellow-600 shrink-0 mt-0.5" size={20} />
       <div>

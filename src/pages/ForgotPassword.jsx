@@ -81,7 +81,7 @@ const ForgotPassword = () => {
 
             {/* Error Alert */}
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3">
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
                 <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
                 <p className="text-red-700 text-sm font-medium">{error}</p>
               </div>
