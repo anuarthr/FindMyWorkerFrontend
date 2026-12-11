@@ -103,7 +103,7 @@ const Register = () => {
       <div className="absolute top-6 left-6 z-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs text-neutral-dark/50 hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-1 text-sm text-neutral-dark/60 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           {t('header.home')}
@@ -303,7 +303,7 @@ const Register = () => {
                       onClick={() => setShowPassword(s => !s)}
                       disabled={loading}
                       aria-label={showPassword ? t('auth.hidePassword', 'Ocultar contraseña') : t('auth.showPassword', 'Mostrar contraseña')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>

@@ -93,7 +93,7 @@ const Login = () => {
       <div className="absolute top-4 left-4">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs text-neutral-dark/50 hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-1 text-sm text-neutral-dark/60 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           {t('header.home')}
@@ -161,13 +161,13 @@ const Login = () => {
                 onClick={() => setShowPassword(s => !s)}
                 disabled={loading}
                 aria-label={showPassword ? t('auth.hidePassword', 'Ocultar contraseña') : t('auth.showPassword', 'Mostrar contraseña')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             <div className="text-right mt-1.5">
-              <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+              <Link to="/forgot-password" className="inline-flex items-center min-h-11 text-sm text-primary hover:underline">
                 {t('auth.forgotPassword')}
               </Link>
             </div>
@@ -208,7 +208,7 @@ const Login = () => {
           <button
             type="button"
             onClick={() => setDemoOpen(o => !o)}
-            className="mt-3 text-xs text-primary font-semibold hover:underline w-full text-center"
+            className="mt-2 min-h-11 text-sm text-primary font-semibold hover:underline w-full text-center"
           >
             {demoOpen
               ? t('auth.demoHideOthers', 'Ocultar otros usuarios')
@@ -265,7 +265,7 @@ const Login = () => {
 
         <div className="mt-6 text-center text-sm text-neutral-dark/70">
           {t('auth.noAccount')}{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline cursor-pointer">
+          <Link to="/register" className="inline-flex items-center min-h-11 text-primary font-semibold hover:underline cursor-pointer">
             {t('auth.registerLink')}
           </Link>
         </div>

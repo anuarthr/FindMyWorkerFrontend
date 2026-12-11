@@ -291,7 +291,8 @@
     "gpsNotSupported": "Geolocation is not supported by this browser."
   },
   "navbar": {
-    "logout": "Log out"
+    "logout": "Log out",
+    "userMenu": "Account menu"
   },
   "worker": {
     "verified": "Verified",

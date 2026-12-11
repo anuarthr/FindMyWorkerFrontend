@@ -293,7 +293,8 @@
     "gpsNotSupported": "La geolocalización no es soportada por este navegador."
   },
   "navbar": {
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "userMenu": "Menú de la cuenta"
   },
   "worker": {
     "verified": "Verificado",

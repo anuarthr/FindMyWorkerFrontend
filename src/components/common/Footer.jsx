@@ -13,7 +13,7 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="sm:col-span-1">
-            <Link to="/" className="flex items-center gap-2.5 mb-3">
+            <Link to="/" className="flex items-center gap-2.5 min-h-11 mb-2">
               <img
                 src="/FindMyWorkerLogoVect.png"
                 alt="FindMyWorker"
@@ -31,14 +31,14 @@ export default function Footer() {
             <h3 className="font-heading font-semibold text-xs uppercase tracking-widest text-white/40 mb-4">
               {t('footer.platform')}
             </h3>
-            <ul className="space-y-2.5">
+            <ul>
               <li>
-                <Link to="/login" className="text-sm text-white/65 hover:text-white transition-colors">
+                <Link to="/login" className="inline-flex items-center min-h-11 text-sm text-white/70 hover:text-white transition-colors">
                   {t('footer.login')}
                 </Link>
               </li>
               <li>
-                <Link to="/register" className="text-sm text-white/65 hover:text-white transition-colors">
+                <Link to="/register" className="inline-flex items-center min-h-11 text-sm text-white/70 hover:text-white transition-colors">
                   {t('footer.register')}
                 </Link>
               </li>
@@ -55,7 +55,7 @@ export default function Footer() {
             href="https://github.com/anuarthr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/35 hover:text-white/80 transition-colors"
+            className="w-11 h-11 -m-3 flex items-center justify-center text-white/50 hover:text-white/80 transition-colors"
             aria-label="GitHub"
           >
             <FaGithub size={18} />

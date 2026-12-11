@@ -185,7 +185,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
             type="button"
             onClick={handleGetCurrentLocation}
             disabled={gettingLocation || !modelStatus.trained}
-            className="flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 min-h-11 text-sm font-semibold text-primary hover:text-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {gettingLocation ? (
               <Loader2 className="animate-spin" size={14} />
@@ -225,7 +225,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
             type="button"
             onClick={() => setShowMap(true)}
             disabled={!modelStatus.trained}
-            className="w-full mt-2 py-2 border-2 border-dashed border-neutral-dark/20 rounded-lg text-sm text-neutral-dark/60 hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full mt-2 min-h-11 border-2 border-dashed border-neutral-dark/20 rounded-lg text-sm text-neutral-dark/60 hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('search.selectOnMap')}
           </button>
@@ -235,7 +235,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center justify-between w-full text-sm font-bold text-neutral-dark hover:text-primary transition-colors"
+          className="flex items-center justify-between w-full min-h-11 text-sm font-bold text-neutral-dark hover:text-primary transition-colors"
         >
           <span>{t('search.advancedFilters')}</span>
           {showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

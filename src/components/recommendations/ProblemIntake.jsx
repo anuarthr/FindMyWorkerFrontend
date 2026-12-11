@@ -99,7 +99,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
             id="problem-intake-trade"
             value={trade}
             onChange={(event) => setTrade(event.target.value)}
-            className="w-full px-3 py-2 border border-neutral-dark/20 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full h-11 px-3 border border-neutral-dark/20 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">{t('intake.allTrades')}</option>
             {PROFESSION_CODES.map((code) => (
@@ -207,7 +207,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
                 type="button"
                 onClick={() => pickExample(example)}
                 disabled={interpreting}
-                className="text-xs text-left px-3 py-1.5 rounded-full bg-neutral-light text-neutral-dark enabled:hover:bg-primary enabled:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-11 text-sm text-left px-3 py-2 rounded-2xl bg-neutral-light text-neutral-dark enabled:hover:bg-primary enabled:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {example}
               </button>

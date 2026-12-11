@@ -118,7 +118,7 @@ const WorkerOrders = () => {
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all ${
+                className={`min-h-11 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all ${
                   filter === status
                     ? 'bg-primary text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -218,7 +218,7 @@ const WorkerOrders = () => {
                       {/* Botón de Chat */}
                       <button
                         onClick={() => openChat(order.id, order.status)}
-                        className="flex items-center justify-center gap-2 bg-neutral-dark hover:bg-neutral-dark/90 text-white font-medium text-sm transition-colors py-2.5 px-3 rounded-lg"
+                        className="flex items-center justify-center gap-2 bg-neutral-dark hover:bg-neutral-dark/90 text-white font-medium text-sm transition-colors py-3 px-3 rounded-lg"
                       >
                         <MessageSquare size={16} />
                         {t('chat.openChat')}
@@ -226,7 +226,7 @@ const WorkerOrders = () => {
                       
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-3 px-3 rounded-lg hover:shadow-md"
                       >
                         <Clock size={16} />
                         {t('workerOrders.registerHoursBtn')}
@@ -245,7 +245,7 @@ const WorkerOrders = () => {
                       </div>
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-3 px-3 rounded-lg hover:shadow-md"
                       >
                         <Clock size={16} />
                         {t('workerOrders.viewHoursBtn')}
@@ -264,7 +264,7 @@ const WorkerOrders = () => {
                       </div>
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-gray-700 hover:text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:bg-gray-50"
+                        className="flex items-center justify-center gap-2 text-gray-700 hover:text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-medium text-sm transition-all py-3 px-3 rounded-lg hover:bg-gray-50"
                       >
                         <FileText size={16} />
                         {t('workerOrders.viewDetailBtn')}
