@@ -16,7 +16,7 @@ const DEFAULT_CENTER = { lat: 11.24079, lng: -74.19904 }; // Santa Marta
 const MIN_QUERY_LENGTH = 3;
 
 const ModelTrainingAlert = ({ t }) => (
-  <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-md flex items-start gap-3">
+  <div className="bg-amber-50 border border-amber-200 p-4 rounded-lg flex items-start gap-3">
     <Loader2 className="text-amber-600 animate-spin flex-shrink-0 mt-0.5" size={20} />
     <div>
       <p className="font-bold text-amber-800 text-sm">
@@ -30,11 +30,9 @@ const ModelTrainingAlert = ({ t }) => (
 );
 
 const ModelReadyAlert = ({ t }) => (
-  <div className="bg-blue-50 border-l-4 border-blue-500 p-3 rounded-md">
-    <p className="text-xs text-blue-800">
-      {t('search.languageNote')}
-    </p>
-  </div>
+  <p className="text-xs text-neutral-dark/60">
+    {t('search.languageNote')}
+  </p>
 );
 
 const LocationDisplay = ({ location, showMap, setShowMap, t }) => (

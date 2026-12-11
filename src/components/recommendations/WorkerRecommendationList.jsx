@@ -84,14 +84,9 @@ const WorkerRecommendationList = ({
   return (
     <div className="space-y-6">
       {/* Header con contador */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-neutral-dark">
-          {t('recommendations.foundResults', { count: pagination.count, query })}
-        </h2>
-        <span className="text-sm text-gray-500">
-          {t('recommendations.page', { page: pagination.currentPage })}
-        </span>
-      </div>
+      <h2 className="font-heading text-xl sm:text-2xl font-bold text-neutral-dark">
+        {t('recommendations.foundResults', { count: pagination.count, query })}
+      </h2>
 
       {/* Grid de resultados */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -102,17 +97,17 @@ const WorkerRecommendationList = ({
 
       {/* Paginación */}
       {(pagination.next || pagination.previous) && (
-        <div className="flex items-center justify-center gap-4 pt-4">
+        <div className="flex items-center justify-center gap-2 sm:gap-4 pt-4">
           <button
             onClick={() => onPageChange(pagination.currentPage - 1)}
             disabled={!pagination.previous}
-            className="flex items-center gap-2 px-4 py-2 border border-neutral-dark/20 text-neutral-dark rounded-lg hover:bg-neutral-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent font-medium"
+            className="min-h-11 flex items-center gap-2 px-4 border border-neutral-dark/20 text-neutral-dark rounded-lg hover:bg-neutral-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent font-medium"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={18} aria-hidden="true" />
             {t('recommendations.previous')}
           </button>
 
-          <span className="text-sm font-bold text-neutral-dark px-4 py-2 bg-neutral-light rounded-lg">
+          <span className="text-sm font-semibold text-neutral-dark px-2 sm:px-4">
             {t('recommendations.pageOf', { 
               current: pagination.currentPage,
               total: Math.ceil(pagination.count / 10)
@@ -122,10 +117,10 @@ const WorkerRecommendationList = ({
           <button
             onClick={() => onPageChange(pagination.currentPage + 1)}
             disabled={!pagination.next}
-            className="flex items-center gap-2 px-4 py-2 border border-neutral-dark/20 text-neutral-dark rounded-lg hover:bg-neutral-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent font-medium"
+            className="min-h-11 flex items-center gap-2 px-4 border border-neutral-dark/20 text-neutral-dark rounded-lg hover:bg-neutral-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent font-medium"
           >
             {t('recommendations.next')}
-            <ChevronRight size={18} />
+            <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
       )}

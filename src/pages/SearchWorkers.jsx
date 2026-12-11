@@ -16,36 +16,18 @@ import { useProblemIntake } from '../hooks/useProblemIntake';
 import { useRecommendationSearch } from '../hooks/useRecommendationSearch';
 
 /**
- * Badge del estado del modelo de recomendación
+ * Estado del buscador, solo cuando todavía se está preparando: si está listo no
+ * hay nada que avisar, y si no está disponible ya lo explica el aviso de la página.
  * @param {Object} modelStatus - Estado del modelo {trained, corpus_size, vocabulary_size, available}
  * @param {Function} t - Función de traducción
  */
 const ModelStatusBadge = ({ modelStatus, t }) => {
-  // Si available es false, mostrar "No disponible"
-  if (modelStatus.available === false) {
-    return (
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500">
-          {t('search.modelStatus')}: 
-        </span>
-        <span className="text-xs font-bold px-2 py-1 rounded-full bg-red-100 text-red-700">
-          {t('search.unavailable')}
-        </span>
-      </div>
-    );
-  }
-  
+  if (modelStatus.trained || modelStatus.available === false) return null;
+
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-gray-500">
-        {t('search.modelStatus')}: 
-      </span>
-      <span className={`text-xs font-bold px-2 py-1 rounded-full ${
-        modelStatus.trained ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-      }`}>
-        {modelStatus.trained ? t('search.ready') : t('search.training')}
-      </span>
-    </div>
+    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+      {t('search.training')}
+    </span>
   );
 };
 
@@ -56,17 +38,19 @@ const ModelStatusBadge = ({ modelStatus, t }) => {
  * @param {Object} modelStatus - Estado del modelo de recomendación
  */
 const PageHeader = ({ onBack, t, modelStatus }) => (
-  <div className="bg-white border-b border-neutral-dark/10 sticky top-0 z-40 shadow-sm">
-    <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div className="flex items-center gap-4">
+  <div className="bg-surface border-b border-neutral-dark/10 sticky top-0 z-40">
+    <div className="max-w-6xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-1 sm:gap-2 min-w-0">
         <button
+          type="button"
           onClick={onBack}
-          className="p-2 text-neutral-dark hover:text-primary hover:bg-neutral-light rounded-full transition-colors"
+          className="w-11 h-11 shrink-0 flex items-center justify-center text-neutral-dark hover:text-primary hover:bg-neutral-light rounded-full transition-colors"
           title={t('common.backToDashboard')}
+          aria-label={t('common.backToDashboard')}
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} aria-hidden="true" />
         </button>
-        <h1 className="font-bold text-xl text-neutral-dark">
+        <h1 className="font-heading font-bold text-lg sm:text-xl text-neutral-dark truncate">
           {t('search.title')}
         </h1>
       </div>
@@ -82,18 +66,19 @@ const PageHeader = ({ onBack, t, modelStatus }) => (
  * @param {Function} t - Función de traducción
  */
 const ErrorAlert = ({ error, onRetry, t }) => (
-  <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md flex items-start justify-between">
-    <div>
-      <p className="font-bold text-red-800 text-sm mb-1">
+  <div className="bg-red-50 border border-red-200 p-4 rounded-lg flex items-center justify-between gap-3">
+    <div className="min-w-0">
+      <p className="font-semibold text-red-800 text-sm mb-1">
         {t('common.error')}
       </p>
-      <p className="text-red-700 text-xs">{error}</p>
+      <p className="text-red-700 text-sm">{error}</p>
     </div>
     <button
+      type="button"
       onClick={onRetry}
-      className="flex items-center gap-1 text-xs font-bold text-red-700 hover:text-red-900 transition-colors"
+      className="min-h-11 px-3 shrink-0 flex items-center gap-1.5 text-sm font-semibold text-red-700 hover:text-red-900 transition-colors"
     >
-      <RefreshCw size={14} />
+      <RefreshCw size={16} aria-hidden="true" />
       {t('recommendations.retry')}
     </button>
   </div>
@@ -105,24 +90,25 @@ const ErrorAlert = ({ error, onRetry, t }) => (
  * @param {Function} t - Función de traducción
  */
 const AIUnavailableBanner = ({ onBackToDashboard, t }) => (
-  <div className="bg-secondary/10 border-l-4 border-secondary p-6 rounded-md">
+  <div className="bg-surface border border-neutral-dark/10 p-5 sm:p-6 rounded-xl">
     <div className="flex items-start gap-4">
       <Wrench size={28} className="text-secondary shrink-0" aria-hidden="true" />
       <div className="flex-1">
-        <h3 className="font-bold text-neutral-dark text-lg mb-2">
+        <h2 className="font-bold text-neutral-dark text-lg mb-2">
           {t('search.systemPreparingTitle')}
-        </h3>
+        </h2>
         <p className="text-neutral-dark text-sm mb-3">
           {t('search.systemPreparingMessage')}
         </p>
-        <p className="text-neutral-dark/80 text-xs mb-4">
+        <p className="text-neutral-dark/75 text-sm mb-4">
           {t('search.systemPreparingAction')}
         </p>
         <button
+          type="button"
           onClick={onBackToDashboard}
-          className="px-4 py-2 bg-primary text-white hover:bg-primary-hover rounded-md text-sm font-medium transition-colors flex items-center gap-2"
+          className="min-h-11 px-4 bg-primary text-white hover:bg-primary-hover rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16} aria-hidden="true" />
           {t('search.backToDashboard')}
         </button>
       </div>
@@ -237,7 +223,7 @@ const SearchWorkers = () => {
         modelStatus={modelStatus} 
       />
 
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Mostrar banner informativo si el sistema no está disponible */}
         {isAIUnavailable && (
           <AIUnavailableBanner 

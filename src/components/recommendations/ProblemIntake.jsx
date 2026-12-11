@@ -39,7 +39,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
 
   if (!request.in_scope) {
     return (
-      <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-md">
+      <div className="bg-amber-50 border border-amber-200 p-4 rounded-lg">
         <p className="font-bold text-amber-800 text-sm">{t('intake.outOfScopeTitle')}</p>
         <p className="text-amber-700 text-xs mt-1">{t('intake.outOfScopeText')}</p>
       </div>
@@ -231,7 +231,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
       )}
 
       {errorCode && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded-md" role="alert">
+        <div className="bg-red-50 border border-red-200 p-3 rounded-lg" role="alert">
           <p className="text-red-700 text-xs">
             {t(ERROR_KEYS[errorCode] || ERROR_KEYS.failed, { min: minChars, max: maxChars })}
           </p>
