@@ -43,10 +43,11 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
 
   if (isMinimized) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-3 right-3 md:bottom-6 md:right-6 z-50">
         <button
+          type="button"
           onClick={toggleMinimize}
-          className="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all hover:scale-105"
+          className="min-h-12 bg-primary hover:bg-primary-hover text-white px-5 rounded-full shadow-lg flex items-center gap-3 transition-colors"
         >
           <MessageSquare size={24} />
           <span className="font-bold">{t('chat.title')}</span>
@@ -65,8 +66,8 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
     : wsError;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-[420px] max-h-[600px] flex flex-col bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5">
-      <div className="bg-neutral-dark text-white px-4 py-3 rounded-t-2xl flex items-center justify-between">
+    <div className="fixed inset-x-3 bottom-3 md:inset-x-auto md:bottom-6 md:right-6 z-50 md:w-[420px] max-h-[calc(100dvh-1.5rem)] md:max-h-[600px] flex flex-col bg-surface rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5">
+      <div className="bg-neutral-dark text-white pl-4 pr-1 py-1 rounded-t-2xl flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageSquare size={20} />
           <div>
@@ -77,26 +78,28 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <ConnectionStatus
             isConnected={isConnected}
             isReconnecting={isReconnecting}
           />
           
           <button
+            type="button"
             onClick={toggleMinimize}
-            className="hover:bg-white/20 p-1.5 rounded-lg transition-colors"
+            className="w-11 h-11 flex items-center justify-center hover:bg-white/20 rounded-lg transition-colors"
             aria-label={t('chat.minimize')}
           >
-            <Minimize2 size={16} />
+            <Minimize2 size={18} aria-hidden="true" />
           </button>
           
           <button
+            type="button"
             onClick={onClose}
-            className="hover:bg-white/20 p-1.5 rounded-lg transition-colors"
+            className="w-11 h-11 flex items-center justify-center hover:bg-white/20 rounded-lg transition-colors"
             aria-label={t('common.close')}
           >
-            <X size={16} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
       </div>

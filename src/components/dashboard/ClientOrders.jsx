@@ -215,7 +215,7 @@ const ClientOrders = () => {
                   </div>
 
                   {/* Acciones según estado */}
-                  <div className="flex md:flex-col gap-2 md:w-44">
+                  <div className="flex flex-wrap md:flex-nowrap md:flex-col gap-2 w-full md:w-44">
                     
                     {/* PENDING */}
                     {order.status === 'PENDING' && (
@@ -226,7 +226,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('cancel', order.id, 'danger')}
                           disabled={actionLoading === order.id}
-                          className="flex items-center justify-center gap-2 bg-white border-2 border-red-300 text-red-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                          className="flex items-center justify-center gap-2 bg-white border border-red-300 text-red-700 min-h-11 px-4 rounded-lg text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <XCircle size={16} />
                           {t('clientOrders.cancel')}
@@ -240,7 +240,7 @@ const ClientOrders = () => {
                         {/* Botón de Chat */}
                         <button
                           onClick={() => openChat(order.id, order.status)}
-                          className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 hover:scale-[1.02] transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-2 bg-neutral-dark text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-neutral-dark/90 transition-all cursor-pointer"
                         >
                           <MessageSquare size={18} />
                           {t('chat.openChat')}
@@ -249,7 +249,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('payment', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-hover hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-primary-hover transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />
@@ -264,7 +264,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('cancel', order.id, 'danger')}
                           disabled={actionLoading === order.id}
-                          className="flex items-center justify-center gap-2 bg-white border-2 border-gray-300 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                          className="flex items-center justify-center gap-2 bg-white border border-gray-300 text-gray-700 min-h-11 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <XCircle size={16} />
                           {t('clientOrders.cancel')}
@@ -278,7 +278,7 @@ const ClientOrders = () => {
                         {/* Botón de Chat */}
                         <button
                           onClick={() => openChat(order.id, order.status)}
-                          className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 hover:scale-[1.02] transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-2 bg-neutral-dark text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-neutral-dark/90 transition-all cursor-pointer"
                         >
                           <MessageSquare size={18} />
                           {t('chat.openChat')}
@@ -287,7 +287,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('complete', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-hover hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-primary-hover transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />

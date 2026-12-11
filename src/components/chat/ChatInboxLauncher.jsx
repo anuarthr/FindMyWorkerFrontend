@@ -100,7 +100,7 @@ const ChatInboxLauncher = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed bottom-6 left-6 z-40 bg-primary hover:bg-primary-hover text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110"
+        className="fixed bottom-3 left-3 md:bottom-6 md:left-6 z-40 bg-primary hover:bg-primary-hover text-white w-12 h-12 md:w-14 md:h-14 rounded-full shadow-lg flex items-center justify-center transition-colors"
         aria-label={t('chat.openInbox', 'Abrir bandeja de chats')}
         title={t('chat.openInbox', 'Abrir bandeja de chats')}
       >
@@ -126,7 +126,7 @@ const ChatInboxLauncher = () => {
             está soportado; si no, el navegador descarta dvh y aplica vh. */}
       {isOpen && (
         <div
-          className="fixed bottom-24 left-6 z-40 w-[360px] max-w-[calc(100vw-3rem)] max-h-[calc(100vh-9rem)] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5"
+          className="fixed bottom-20 left-3 md:bottom-24 md:left-6 z-40 w-[360px] max-w-[calc(100vw-1.5rem)] md:max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] md:max-h-[calc(100vh-9rem)] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5"
           style={{ maxHeight: 'min(70dvh, calc(100dvh - 8rem))' }}
         >
           <div className="bg-neutral-dark text-white px-4 py-3 flex items-center gap-2 shrink-0">

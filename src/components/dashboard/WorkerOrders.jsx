@@ -118,7 +118,7 @@ const WorkerOrders = () => {
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:scale-[1.02] transition-all ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all ${
                   filter === status
                     ? 'bg-primary text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -180,11 +180,11 @@ const WorkerOrders = () => {
                   
                   {/* PENDING - Aceptar/Rechazar */}
                   {order.status === 'PENDING' && (
-                    <div className="flex md:flex-col gap-2 md:w-40">
+                    <div className="flex flex-wrap md:flex-nowrap md:flex-col gap-2 w-full md:w-40">
                       <button
                         onClick={() => openConfirmModal('accept', order.id)}
                         disabled={actionLoading === order.id}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary text-white py-2.5 px-4 rounded-lg font-medium hover:bg-primary-hover transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer hover:scale-[1.02] transition-all"
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary text-white py-2.5 px-4 rounded-lg font-medium hover:bg-primary-hover transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-all"
                       >
                         {actionLoading === order.id ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
@@ -198,7 +198,7 @@ const WorkerOrders = () => {
                       <button
                         onClick={() => openConfirmModal('reject', order.id)}
                         disabled={actionLoading === order.id}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-white border-2 border-gray-300 text-gray-700 py-2.5 px-4 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:scale-[1.02] transition-all"
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-white border-2 border-gray-300 text-gray-700 py-2.5 px-4 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
                       >
                         <XCircle size={18} />
                         {t('workerOrders.reject')}
@@ -218,7 +218,7 @@ const WorkerOrders = () => {
                       {/* Botón de Chat */}
                       <button
                         onClick={() => openChat(order.id, order.status)}
-                        className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
                       >
                         <MessageSquare size={16} />
                         {t('chat.openChat')}
@@ -226,7 +226,7 @@ const WorkerOrders = () => {
                       
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
                       >
                         <Clock size={16} />
                         {t('workerOrders.registerHoursBtn')}
@@ -245,7 +245,7 @@ const WorkerOrders = () => {
                       </div>
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
                       >
                         <Clock size={16} />
                         {t('workerOrders.viewHoursBtn')}
@@ -264,7 +264,7 @@ const WorkerOrders = () => {
                       </div>
                       <Link
                         to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-gray-700 hover:text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:bg-gray-50 hover:scale-[1.02]"
+                        className="flex items-center justify-center gap-2 text-gray-700 hover:text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:bg-gray-50"
                       >
                         <FileText size={16} />
                         {t('workerOrders.viewDetailBtn')}

@@ -33,7 +33,8 @@ const Dashboard = () => {
     <div className="min-h-screen bg-neutral-light">
       <AppNavbar />
 
-      <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+      {/* pb-20 en el teléfono: espacio para el botón de la bandeja de chats */}
+      <main className="max-w-6xl mx-auto px-4 pt-6 pb-20 sm:pt-8 md:pb-8">
         {user?.role === 'WORKER' ? (
           <WorkerHome user={user} />
         ) : (
