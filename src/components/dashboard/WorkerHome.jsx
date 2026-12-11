@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
-import { Clock, AlertTriangle, CheckCircle, Edit2, Briefcase, MapPin, Loader2, TrendingUp, DollarSign, Image } from 'lucide-react';
+import { Clock, AlertTriangle, CheckCircle, Edit2, Briefcase, MapPin, Loader2, TrendingUp, DollarSign, Image, HardHat } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import WorkerOrders from './WorkerOrders';
 import { useWorkerStats } from '../../hooks/useWorkerStats';
@@ -71,7 +71,7 @@ const VerifiedProfileCard = ({ profile, t, onOpenPortfolio }) => (
   <div className="bg-white border border-neutral-dark/10 rounded-xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div className="flex items-center gap-4">
        <div className="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-2xl border border-green-100">
-         👷
+         <HardHat size={22} aria-hidden="true" />
        </div>
        <div>
          <h3 className="font-bold text-lg text-neutral-dark flex items-center gap-2">

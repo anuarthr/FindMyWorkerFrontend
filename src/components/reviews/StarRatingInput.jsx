@@ -2,7 +2,7 @@
  * @fileoverview Componente interactivo de selección de rating con accesibilidad por teclado
  */
 
-import { Star } from 'lucide-react';
+import { Star, AlertCircle } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
@@ -108,7 +108,7 @@ const StarRatingInput = ({ value, onChange, disabled = false, error }) => {
 
       {error && (
         <p className="text-sm text-red-600 flex items-center gap-1">
-          <span aria-label="Error">⚠️</span>
+          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
           {error}
         </p>
       )}

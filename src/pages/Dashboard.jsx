@@ -21,7 +21,7 @@ const AISearchBanner = ({ onClick, t }) => (
     <div className="flex items-center justify-between">
       <div>
         <h3 className="text-white font-bold text-xl mb-2 flex items-center gap-2">
-          🤖 {t('dashboard.aiSearch')}
+          {t('dashboard.aiSearch')}
         </h3>
         <p className="text-white/90 text-sm">
           {t('dashboard.aiSearchDesc')}

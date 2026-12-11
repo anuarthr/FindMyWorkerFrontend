@@ -68,7 +68,7 @@ const WorkerRecommendationList = ({
         </p>
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-lg mx-auto">
           <p className="text-sm font-bold text-blue-900 mb-2">
-            💡 {t('recommendations.suggestions')}
+            {t('recommendations.suggestions')}
           </p>
           <ul className="text-xs text-blue-800 space-y-1 text-left">
             <li>• {t('recommendations.suggestion1')}</li>

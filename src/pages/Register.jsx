@@ -43,7 +43,6 @@ const Register = () => {
     {
       value: 'CLIENT',
       icon: User,
-      emoji: '👤',
       color: 'from-blue-500 to-blue-600',
       bgColor: 'bg-blue-50',
       textColor: 'text-blue-600'
@@ -51,7 +50,6 @@ const Register = () => {
     {
       value: 'WORKER',
       icon: Hammer,
-      emoji: '🔨',
       color: 'from-primary to-[#a83f34]',
       bgColor: 'bg-orange-50',
       textColor: 'text-primary'
@@ -59,7 +57,6 @@ const Register = () => {
     {
       value: 'COMPANY',
       icon: Building2,
-      emoji: '🏢',
       color: 'from-green-500 to-green-600',
       bgColor: 'bg-green-50',
       textColor: 'text-green-600'
@@ -152,7 +149,7 @@ const Register = () => {
             <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
               <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
               <p className="text-green-700 text-sm font-medium">
-                ✅ {t('auth.registerSuccess')} Redirigiendo...
+                {t('auth.registerSuccess')} {t('auth.redirecting')}
               </p>
             </div>
           )}
@@ -169,7 +166,7 @@ const Register = () => {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {roles.map(({ value, icon: Icon, emoji, color, bgColor, textColor }) => (
+                {roles.map(({ value, icon: Icon, color, bgColor, textColor }) => (
                   <button
                     key={value}
                     type="button"
@@ -200,7 +197,7 @@ const Register = () => {
 
                       {/* Texto */}
                       <h3 className="font-bold text-neutral-dark mb-1">
-                        {emoji} {t(`auth.role${value.charAt(0) + value.slice(1).toLowerCase()}`)}
+                        {t(`auth.role${value.charAt(0) + value.slice(1).toLowerCase()}`)}
                       </h3>
                       <p className="text-xs text-neutral-dark/60 leading-snug">
                         {value === 'COMPANY'

@@ -158,6 +158,7 @@
     "passwordPlaceholder": "••••••••",
     "invalidCredentials": "Credenciales inválidas",
     "registerSuccess": "Cuenta creada.",
+    "redirecting": "Te llevamos a iniciar sesión...",
     "selectRole": "Tipo de cuenta",
     "personalInfo": "Tus datos",
     "accountCredentials": "Datos de acceso",

@@ -48,12 +48,12 @@ const EditProfile = () => {
   });
 
   const professions = [
-    { value: 'PLUMBER', icon: '🔧' },
-    { value: 'ELECTRICIAN', icon: '⚡' },
-    { value: 'MASON', icon: '🧱' },
-    { value: 'PAINTER', icon: '🎨' },
-    { value: 'CARPENTER', icon: '🪚' },
-    { value: 'OTHER', icon: '🛠️' }
+    { value: 'PLUMBER' },
+    { value: 'ELECTRICIAN' },
+    { value: 'MASON' },
+    { value: 'PAINTER' },
+    { value: 'CARPENTER' },
+    { value: 'OTHER' }
   ];
 
   useEffect(() => {
@@ -292,9 +292,9 @@ const EditProfile = () => {
                     required
                   >
                     <option value="">{t('professions.select')}</option>
-                    {professions.map(({ value, icon }) => (
+                    {professions.map(({ value }) => (
                       <option key={value} value={value}>
-                        {icon} {t(`professions.${value}`)}
+                        {t(`professions.${value}`)}
                       </option>
                     ))}
                   </select>

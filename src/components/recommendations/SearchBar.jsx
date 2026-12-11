@@ -20,7 +20,7 @@ const ModelTrainingAlert = ({ t }) => (
     <Loader2 className="text-amber-600 animate-spin flex-shrink-0 mt-0.5" size={20} />
     <div>
       <p className="font-bold text-amber-800 text-sm">
-        🤖 {t('search.modelTraining')}
+        {t('search.modelTraining')}
       </p>
       <p className="text-amber-700 text-xs mt-1">
         {t('search.modelTrainingDesc')}
@@ -181,7 +181,7 @@ const SearchBar = ({ onSearch, loading, modelStatus, onContextChange }) => {
       <div>
         <div className="flex justify-between items-center mb-2">
           <label className="block text-sm font-bold text-[#4A3B32]">
-            📍 {t('search.locationLabel')} <span className="text-gray-400 font-normal text-xs">({t('common.optional')})</span>
+            {t('search.locationLabel')} <span className="text-gray-400 font-normal text-xs">({t('common.optional')})</span>
           </label>
           <button
             type="button"

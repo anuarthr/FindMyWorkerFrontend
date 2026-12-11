@@ -7,7 +7,7 @@
 import { useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { Briefcase, Lock, Mail, ArrowLeft, Loader2, Sparkles, Copy, Eye, EyeOff } from 'lucide-react';
+import { Briefcase, Lock, Mail, ArrowLeft, Loader2, Sparkles, Copy, Eye, EyeOff, User, Wrench, Zap, Paintbrush, ShieldCheck } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import toast from 'react-hot-toast';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
@@ -22,11 +22,11 @@ import LanguageSwitcher from '../components/common/LanguageSwitcher';
  */
 const DEMO_PASSWORD = 'Demo1234!';
 const DEMO_USERS = [
-  { roleKey: 'client', email: 'demo_cliente@findmyworker.com', emoji: '👤' },
-  { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com', emoji: '🔧' },
-  { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com', emoji: '⚡' },
-  { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com', emoji: '🎨' },
-  { roleKey: 'admin', email: 'demo_admin@findmyworker.com', emoji: '🛡️' },
+  { roleKey: 'client', email: 'demo_cliente@findmyworker.com', icon: User },
+  { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com', icon: Wrench },
+  { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com', icon: Zap },
+  { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com', icon: Paintbrush },
+  { roleKey: 'admin', email: 'demo_admin@findmyworker.com', icon: ShieldCheck },
 ];
 
 /**
@@ -205,7 +205,7 @@ const Login = () => {
             className="w-full bg-neutral-dark hover:bg-neutral-dark/90 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
-            👤 {t('auth.demoLoginAsClient', 'Entrar como cliente demo')}
+            {t('auth.demoLoginAsClient', 'Entrar como cliente demo')}
           </button>
 
           <button
@@ -225,7 +225,7 @@ const Login = () => {
                   key={u.email}
                   className="bg-white rounded-lg border border-neutral-dark/10 p-2.5 flex items-center gap-2"
                 >
-                  <span className="text-base shrink-0">{u.emoji}</span>
+                  <u.icon size={16} className="shrink-0 text-neutral-dark/60" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-neutral-dark capitalize">
                       {t(`auth.demoRole_${u.roleKey}`, u.roleKey)}

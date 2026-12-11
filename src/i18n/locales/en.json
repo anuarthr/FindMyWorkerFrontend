@@ -156,6 +156,7 @@
     "passwordPlaceholder": "••••••••",
     "invalidCredentials": "Invalid credentials",
     "registerSuccess": "Account created.",
+    "redirecting": "Taking you to log in...",
     "selectRole": "Account type",
     "personalInfo": "Your details",
     "accountCredentials": "Login details",

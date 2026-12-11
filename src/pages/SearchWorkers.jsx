@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import ProblemIntake from '../components/recommendations/ProblemIntake';
@@ -67,7 +67,7 @@ const PageHeader = ({ onBack, t, modelStatus }) => (
           <ArrowLeft size={20} />
         </button>
         <h1 className="font-bold text-xl text-neutral-dark">
-          🤖 {t('search.title')}
+          {t('search.title')}
         </h1>
       </div>
       <ModelStatusBadge modelStatus={modelStatus} t={t} />
@@ -107,7 +107,7 @@ const ErrorAlert = ({ error, onRetry, t }) => (
 const AIUnavailableBanner = ({ onBackToDashboard, t }) => (
   <div className="bg-secondary/10 border-l-4 border-secondary p-6 rounded-md">
     <div className="flex items-start gap-4">
-      <div className="text-4xl">🔧</div>
+      <Wrench size={28} className="text-secondary shrink-0" aria-hidden="true" />
       <div className="flex-1">
         <h3 className="font-bold text-neutral-dark text-lg mb-2">
           {t('search.systemPreparingTitle')}

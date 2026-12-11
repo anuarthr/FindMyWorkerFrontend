@@ -59,7 +59,7 @@ const WorkerPublicProfile = () => {
       if (active) {
         openChat(active.id, active.status);
       } else {
-        toast(t('workerPublicProfile.messageNoOrder', 'Necesitas una orden activa para chatear. Empieza una contratación.'), { icon: '💬' });
+        toast(t('workerPublicProfile.messageNoOrder', 'Necesitas una orden activa para chatear. Empieza una contratación.'));
         setIsHiringModalOpen(true);
       }
     } catch (err) {
