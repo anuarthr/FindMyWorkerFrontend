@@ -10,7 +10,7 @@ import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
  */
 export const ModalBackdrop = ({ children, onBackdropClick, ...props }) => (
   <div 
-    className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3B32]/25 backdrop-blur-[2px] transition-all px-4"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-dark/25 backdrop-blur-[2px] transition-all px-4"
     onClick={onBackdropClick}
     role="dialog"
     aria-modal="true"
@@ -41,10 +41,10 @@ export const SuccessMessage = ({ title, message, icon: Icon = CheckCircle }) => 
     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
       <Icon className="text-green-600" size={32} />
     </div>
-    <h3 className="text-2xl font-bold text-[#4A3B32] mb-2">
+    <h3 className="text-2xl font-bold text-neutral-dark mb-2">
       {title}
     </h3>
-    <p className="text-[#4A3B32]/70">
+    <p className="text-neutral-dark/70">
       {message}
     </p>
   </div>
@@ -80,7 +80,7 @@ export const ModalCloseButton = ({ onClick, disabled, label = 'Cerrar' }) => (
   <button
     onClick={onClick}
     disabled={disabled}
-    className="text-[#4A3B32]/60 hover:text-[#4A3B32] transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded"
+    className="text-neutral-dark/60 hover:text-neutral-dark transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded"
     aria-label={label}
   >
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

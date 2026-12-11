@@ -35,22 +35,22 @@ const ReviewCard = ({ review }) => {
   );
 
   return (
-    <div className="bg-white rounded-xl border border-[#4A3B32]/10 p-5 hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-xl border border-neutral-dark/10 p-5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#C04A3E]/10 flex items-center justify-center flex-shrink-0">
-            <span className="text-sm font-bold text-[#C04A3E]">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <span className="text-sm font-bold text-primary">
               {initials}
             </span>
           </div>
 
           <div>
-            <p className="font-semibold text-[#4A3B32]">{reviewerName}</p>
+            <p className="font-semibold text-neutral-dark">{reviewerName}</p>
             <StarRating rating={review.rating} size="sm" />
           </div>
         </div>
 
-        <div className="flex items-center gap-1 text-xs text-[#4A3B32]/60">
+        <div className="flex items-center gap-1 text-xs text-neutral-dark/60">
           <Calendar size={14} />
           <time dateTime={review.created_at}>
             {relativeDate}
@@ -58,7 +58,7 @@ const ReviewCard = ({ review }) => {
         </div>
       </div>
 
-      <p className="text-[#4A3B32]/80 text-sm leading-relaxed mb-3">
+      <p className="text-neutral-dark/80 text-sm leading-relaxed mb-3">
         {review.comment}
       </p>
 
@@ -67,7 +67,7 @@ const ReviewCard = ({ review }) => {
           href={review.image_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="block mb-3 rounded-lg overflow-hidden border border-[#4A3B32]/10 hover:opacity-90 transition-opacity"
+          className="block mb-3 rounded-lg overflow-hidden border border-neutral-dark/10 hover:opacity-90 transition-opacity"
           title={t('reviews.openImage', 'Ver foto en tamaño original')}
         >
           <img
@@ -80,8 +80,8 @@ const ReviewCard = ({ review }) => {
       )}
 
       {review.service_order_id && (
-        <div className="pt-3 border-t border-[#4A3B32]/5">
-          <p className="text-xs text-[#4A3B32]/50">
+        <div className="pt-3 border-t border-neutral-dark/5">
+          <p className="text-xs text-neutral-dark/50">
             {t('reviews.orderNumber', { number: review.service_order_id })}
           </p>
         </div>

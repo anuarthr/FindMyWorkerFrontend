@@ -28,9 +28,16 @@ const UserMenu = ({ user, onLogout, roleLabel, navigate, t }) => {
   return (
     <div className="relative" ref={menuRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-2 rounded-lg hover:bg-neutral-dark/5 transition-colors"
+        aria-expanded={isOpen}
+        aria-label={t('navbar.userMenu')}
+        className="flex items-center gap-2 min-h-11 min-w-11 px-1.5 md:p-2 rounded-lg hover:bg-neutral-dark/5 transition-colors"
       >
+        {/* En el teléfono no cabe el nombre: la inicial dice de quién es el menú */}
+        <span className="md:hidden w-8 h-8 rounded-full bg-neutral-light text-neutral-dark text-sm font-bold flex items-center justify-center" aria-hidden="true">
+          {(user?.first_name || '?').charAt(0).toUpperCase()}
+        </span>
         <div className="hidden md:flex flex-col items-end">
           <span className="text-sm font-bold text-neutral-dark">{user?.first_name}</span>
           <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 rounded-full">
@@ -107,14 +114,14 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
   return (
     <nav className="bg-surface border-b border-neutral-dark/5 sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to={homeHref} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+        <Link to={homeHref} className="flex items-center gap-2.5 min-h-11 min-w-11 hover:opacity-80 transition-opacity">
           <img src="/FindMyWorkerLogoVects.png" alt="FindMyWorker" className="h-9 w-auto" />
           <span className="font-heading font-bold text-2xl text-neutral-dark hidden sm:block">
             FindMy<span className="text-primary">Worker</span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <LanguageSwitcher />
           <UserMenu
             user={user}

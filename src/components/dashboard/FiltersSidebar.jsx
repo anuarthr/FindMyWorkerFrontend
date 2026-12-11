@@ -21,14 +21,14 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
       />
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-[#4A3B32]/10 
+        fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-neutral-dark/10 
         transform transition-transform duration-300 ease-in-out flex flex-col shadow-2xl lg:shadow-none lg:static lg:translate-x-0
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         
-        <div className="p-6 flex justify-between items-center border-b border-[#4A3B32]/10">
-          <h2 className="font-bold text-xl text-[#4A3B32]">{t('filtersSidebar.title')}</h2>
-          <button onClick={toggleSidebar} className="lg:hidden text-[#4A3B32] cursor-pointer">
+        <div className="p-6 flex justify-between items-center border-b border-neutral-dark/10">
+          <h2 className="font-bold text-xl text-neutral-dark">{t('filtersSidebar.title')}</h2>
+          <button onClick={toggleSidebar} className="lg:hidden text-neutral-dark cursor-pointer">
             <X size={24} />
           </button>
         </div>
@@ -40,7 +40,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
             <label className="flex items-center justify-between cursor-pointer group">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className={filters.verifiedOnly ? "text-green-600" : "text-gray-400"} />
-                <span className="text-sm font-bold text-[#4A3B32] uppercase tracking-wider">
+                <span className="text-sm font-bold text-neutral-dark uppercase tracking-wider">
                   {t('filtersSidebar.verifiedOnly', 'Solo verificados')}
                 </span>
               </div>
@@ -51,7 +51,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
                   onChange={(e) => setFilters(prev => ({ ...prev, verifiedOnly: e.target.checked }))}
                   className="sr-only peer"
                 />
-                <span className="block w-10 h-5 bg-gray-300 rounded-full peer-checked:bg-[#C04A3E] transition-colors"></span>
+                <span className="block w-10 h-5 bg-gray-300 rounded-full peer-checked:bg-primary transition-colors"></span>
                 <span className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow peer-checked:translate-x-5 transition-transform"></span>
               </span>
             </label>
@@ -62,7 +62,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
 
           {/* Categoría */}
           <div>
-            <h3 className="text-sm font-bold text-[#4A3B32] uppercase mb-3 tracking-wider">
+            <h3 className="text-sm font-bold text-neutral-dark uppercase mb-3 tracking-wider">
                 {t('filtersSidebar.profession')}
             </h3>
             <div className="space-y-2">
@@ -74,9 +74,9 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
                     value={cat}
                     checked={filters.category === cat}
                     onChange={handleChange}
-                    className="accent-[#C04A3E] w-4 h-4"
+                    className="accent-primary w-4 h-4"
                   />
-                  <span className={`text-sm ${filters.category === cat ? 'text-[#C04A3E] font-bold' : 'text-gray-600'}`}>
+                  <span className={`text-sm ${filters.category === cat ? 'text-primary font-bold' : 'text-gray-600'}`}>
                     {cat}
                   </span>
                 </label>
@@ -86,12 +86,12 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
 
           {/* Precio Slider */}
           <div>
-            <h3 className="text-sm font-bold text-[#4A3B32] uppercase mb-3 tracking-wider">
+            <h3 className="text-sm font-bold text-neutral-dark uppercase mb-3 tracking-wider">
               {t('filtersSidebar.maxPrice')}
             </h3>
             <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
               <span>$0</span>
-              <span className="font-bold text-[#C04A3E]">${parseInt(filters.maxPrice || 0).toLocaleString()}</span>
+              <span className="font-bold text-primary">${parseInt(filters.maxPrice || 0).toLocaleString()}</span>
             </div>
             <input 
               type="range" 
@@ -101,13 +101,13 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
               step="5000"
               value={filters.maxPrice} 
               onChange={handleChange}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#C04A3E]"
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
             />
           </div>
 
           {/* Rating */}
           <div>
-            <h3 className="text-sm font-bold text-[#4A3B32] uppercase mb-3 tracking-wider">
+            <h3 className="text-sm font-bold text-neutral-dark uppercase mb-3 tracking-wider">
                 {t('filtersSidebar.rating')}
             </h3>
             <div className="flex flex-col gap-2">
@@ -117,11 +117,11 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
                   onClick={() => setFilters(prev => ({ ...prev, minRating: stars }))}
                   className={`flex items-center px-3 py-2 rounded-lg border transition-all cursor-pointer ${
                     filters.minRating === stars 
-                      ? 'border-[#C04A3E] bg-[#C04A3E]/5' 
+                      ? 'border-primary bg-primary/5' 
                       : 'border-transparent hover:bg-gray-50'
                   }`}
                 >
-                  <div className="flex text-[#E37B5B] mr-2">
+                  <div className="flex text-secondary mr-2">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={16} fill={i < stars ? "currentColor" : "none"} className={i >= stars ? "text-gray-300" : ""} />
                     ))}
@@ -134,10 +134,10 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
         </div>
 
         {/* Footer Limpiar */}
-        <div className="p-6 border-t border-[#4A3B32]/10 bg-gray-50">
+        <div className="p-6 border-t border-neutral-dark/10 bg-gray-50">
           <button 
             onClick={() => setFilters({ category: '', minPrice: 0, maxPrice: 200000, minRating: 0, search: '', verifiedOnly: false })}
-            className="w-full py-2 text-sm font-bold text-[#C04A3E] hover:underline cursor-pointer"
+            className="w-full py-2 text-sm font-bold text-primary hover:underline cursor-pointer"
           >
             {t('filtersSidebar.clear')}
           </button>

@@ -7,7 +7,7 @@
 import { useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { Briefcase, Lock, Mail, ArrowLeft, Loader2, Sparkles, Copy, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, ArrowLeft, Loader2, Copy, Eye, EyeOff, User, Wrench, Zap, Paintbrush, ShieldCheck } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import toast from 'react-hot-toast';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
@@ -22,11 +22,11 @@ import LanguageSwitcher from '../components/common/LanguageSwitcher';
  */
 const DEMO_PASSWORD = 'Demo1234!';
 const DEMO_USERS = [
-  { roleKey: 'client', email: 'demo_cliente@findmyworker.com', emoji: '👤' },
-  { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com', emoji: '🔧' },
-  { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com', emoji: '⚡' },
-  { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com', emoji: '🎨' },
-  { roleKey: 'admin', email: 'demo_admin@findmyworker.com', emoji: '🛡️' },
+  { roleKey: 'client', email: 'demo_cliente@findmyworker.com', icon: User },
+  { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com', icon: Wrench },
+  { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com', icon: Zap },
+  { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com', icon: Paintbrush },
+  { roleKey: 'admin', email: 'demo_admin@findmyworker.com', icon: ShieldCheck },
 ];
 
 /**
@@ -93,7 +93,7 @@ const Login = () => {
       <div className="absolute top-4 left-4">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs text-neutral-dark/50 hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-1 text-sm text-neutral-dark/60 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           {t('header.home')}
@@ -107,9 +107,7 @@ const Login = () => {
         
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary mb-4">
-            <Briefcase size={24} />
-          </div>
+          <img src="/FindMyWorkerLogoVect.png" alt="" className="h-14 w-auto mx-auto mb-3" />
           <h1 className="font-heading text-2xl font-bold text-neutral-dark">
             <Trans i18nKey="auth.loginTitle">
               Bienvenido a FindMy<span className="text-primary">Worker</span>
@@ -163,13 +161,13 @@ const Login = () => {
                 onClick={() => setShowPassword(s => !s)}
                 disabled={loading}
                 aria-label={showPassword ? t('auth.hidePassword', 'Ocultar contraseña') : t('auth.showPassword', 'Mostrar contraseña')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             <div className="text-right mt-1.5">
-              <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+              <Link to="/forgot-password" className="inline-flex items-center min-h-11 text-sm text-primary hover:underline">
                 {t('auth.forgotPassword')}
               </Link>
             </div>
@@ -188,9 +186,8 @@ const Login = () => {
         {/* Credenciales demo — atajo para reclutadores que quieren probar
             la app sin pasar por el registro. Cliente es el CTA primario;
             los workers viven en un acordeón opcional para no saturar. */}
-        <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="mt-6 rounded-xl border border-neutral-dark/15 bg-neutral-light/50 p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles size={16} className="text-primary" />
             <p className="text-sm font-bold text-neutral-dark">
               {t('auth.demoTitle', 'Pruébalo sin registrarte')}
             </p>
@@ -205,13 +202,13 @@ const Login = () => {
             className="w-full bg-neutral-dark hover:bg-neutral-dark/90 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
-            👤 {t('auth.demoLoginAsClient', 'Entrar como cliente demo')}
+            {t('auth.demoLoginAsClient', 'Entrar como cliente demo')}
           </button>
 
           <button
             type="button"
             onClick={() => setDemoOpen(o => !o)}
-            className="mt-3 text-xs text-primary font-semibold hover:underline w-full text-center"
+            className="mt-2 min-h-11 text-sm text-primary font-semibold hover:underline w-full text-center"
           >
             {demoOpen
               ? t('auth.demoHideOthers', 'Ocultar otros usuarios')
@@ -225,7 +222,7 @@ const Login = () => {
                   key={u.email}
                   className="bg-white rounded-lg border border-neutral-dark/10 p-2.5 flex items-center gap-2"
                 >
-                  <span className="text-base shrink-0">{u.emoji}</span>
+                  <u.icon size={16} className="shrink-0 text-neutral-dark/60" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-neutral-dark capitalize">
                       {t(`auth.demoRole_${u.roleKey}`, u.roleKey)}
@@ -268,7 +265,7 @@ const Login = () => {
 
         <div className="mt-6 text-center text-sm text-neutral-dark/70">
           {t('auth.noAccount')}{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline cursor-pointer">
+          <Link to="/register" className="inline-flex items-center min-h-11 text-primary font-semibold hover:underline cursor-pointer">
             {t('auth.registerLink')}
           </Link>
         </div>

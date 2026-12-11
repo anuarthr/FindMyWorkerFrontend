@@ -9,34 +9,11 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import ClientHome from '../components/dashboard/ClientHome';
 import WorkerHome from '../components/dashboard/WorkerHome';
-import { useTranslation } from 'react-i18next';
 import AppNavbar from '../components/common/AppNavbar';
 import { isPlatformAdmin } from '../utils/roles';
 
-const AISearchBanner = ({ onClick, t }) => (
-  <div
-    onClick={onClick}
-    className="bg-gradient-to-r from-[#C04A3E] to-[#E37B5B] rounded-xl p-6 mb-6 cursor-pointer hover:shadow-xl transition-all duration-300 group"
-  >
-    <div className="flex items-center justify-between">
-      <div>
-        <h3 className="text-white font-bold text-xl mb-2 flex items-center gap-2">
-          🤖 {t('dashboard.aiSearch')}
-        </h3>
-        <p className="text-white/90 text-sm">
-          {t('dashboard.aiSearchDesc')}
-        </p>
-      </div>
-      <div className="text-white text-4xl group-hover:scale-110 transition-transform">
-        →
-      </div>
-    </div>
-  </div>
-);
-
 const Dashboard = () => {
   const { user } = useAuth();
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // Admin tiene su propio panel en /admin (con navbar y métricas). Si
@@ -56,14 +33,12 @@ const Dashboard = () => {
     <div className="min-h-screen bg-neutral-light">
       <AppNavbar />
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      {/* pb-20 en el teléfono: espacio para el botón de la bandeja de chats */}
+      <main className="max-w-6xl mx-auto px-4 pt-6 pb-20 sm:pt-8 md:pb-8">
         {user?.role === 'WORKER' ? (
           <WorkerHome user={user} />
         ) : (
-          <>
-            <AISearchBanner onClick={() => navigate('/search-workers')} t={t} />
-            <ClientHome user={user} />
-          </>
+          <ClientHome user={user} />
         )}
       </main>
     </div>

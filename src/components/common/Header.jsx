@@ -49,9 +49,10 @@ export default function Header() {
 
         {/* Botón menú móvil */}
         <button
-          className="md:hidden p-2 rounded-lg text-neutral-dark hover:bg-neutral-light transition-colors"
+          className="md:hidden w-11 h-11 flex items-center justify-center rounded-lg text-neutral-dark hover:bg-neutral-light transition-colors"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
+          aria-label={menuOpen ? t('header.closeMenu') : t('header.openMenu')}
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>

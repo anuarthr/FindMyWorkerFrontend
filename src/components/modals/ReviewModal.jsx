@@ -129,13 +129,13 @@ const ReviewModal = ({
           />
         ) : (
           <>
-            <div className="border-b border-[#4A3B32]/10 p-6">
+            <div className="border-b border-neutral-dark/10 p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-[#4A3B32]">
+                  <h2 className="text-2xl font-bold text-neutral-dark">
                     {t('reviews.evaluateWorker')}
                   </h2>
-                  <p className="text-sm text-[#4A3B32]/60 mt-1">
+                  <p className="text-sm text-neutral-dark/60 mt-1">
                     {workerName}
                   </p>
                 </div>
@@ -168,7 +168,7 @@ const ReviewModal = ({
               <div>
                 <label 
                   htmlFor="comment" 
-                  className="block text-sm font-medium text-[#4A3B32] mb-2"
+                  className="block text-sm font-medium text-neutral-dark mb-2"
                 >
                   {t('reviews.comment')}
                 </label>
@@ -182,7 +182,7 @@ const ReviewModal = ({
                   className={`w-full px-4 py-3 border rounded-lg resize-none focus:outline-none focus:ring-2 transition-colors ${
                     fieldErrors.comment
                       ? 'border-red-300 focus:ring-red-500'
-                      : 'border-[#4A3B32]/20 focus:ring-[#C04A3E]'
+                      : 'border-neutral-dark/20 focus:ring-primary'
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
                   aria-describedby="comment-hint comment-error"
                 />
@@ -195,7 +195,7 @@ const ReviewModal = ({
                         ? 'text-green-600' 
                         : commentLength > 0 
                           ? 'text-amber-600' 
-                          : 'text-[#4A3B32]/60'
+                          : 'text-neutral-dark/60'
                     }`}
                   >
                     {isCommentValid 
@@ -215,7 +215,7 @@ const ReviewModal = ({
 
               {/* Foto opcional */}
               <div>
-                <label className="block text-sm font-medium text-[#4A3B32] mb-2">
+                <label className="block text-sm font-medium text-neutral-dark mb-2">
                   {t('reviews.imageLabel', 'Foto del trabajo')}
                   <span className="ml-1 text-xs font-normal text-gray-400">
                     ({t('common.optional')})
@@ -272,7 +272,7 @@ const ReviewModal = ({
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="flex-1 px-6 py-3 border-2 border-[#4A3B32]/20 text-[#4A3B32] rounded-xl font-medium hover:bg-[#4A3B32]/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-6 py-3 border-2 border-neutral-dark/20 text-neutral-dark rounded-xl font-medium hover:bg-neutral-dark/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {t('reviews.cancel')}
                 </button>
@@ -280,7 +280,7 @@ const ReviewModal = ({
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="flex-1 px-6 py-3 bg-[#C04A3E] text-white rounded-xl font-bold hover:bg-[#a83f34] transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md flex items-center justify-center gap-2"
                 >
                   {submitting ? (
                     <>

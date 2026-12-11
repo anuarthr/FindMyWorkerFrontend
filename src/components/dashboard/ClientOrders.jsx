@@ -134,7 +134,7 @@ const ClientOrders = () => {
         {/* Header y Filtros */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#4A3B32]">{t('clientOrders.title')}</h2>
+            <h2 className="text-2xl font-bold text-neutral-dark">{t('clientOrders.title')}</h2>
             <p className="text-gray-600 text-sm mt-1">{t('clientOrders.subtitle')}</p>
           </div>
 
@@ -144,9 +144,9 @@ const ClientOrders = () => {
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+                className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                   filter === status
-                    ? 'bg-[#C04A3E] text-white shadow-sm'
+                    ? 'bg-primary text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:shadow'
                 }`}
               >
@@ -167,19 +167,19 @@ const ClientOrders = () => {
             {orders.map((order) => (
               <div 
                 key={order.id} 
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-default"
+                className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6 cursor-default"
               >
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   
                   {/* Info de la Orden */}
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#EFE6DD] flex items-center justify-center">
-                          <User size={20} className="text-[#4A3B32]" />
+                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center">
+                          <User size={20} className="text-neutral-dark" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#4A3B32]">{order.worker_name}</p>
+                          <p className="font-bold text-neutral-dark">{order.worker_name}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
                             {formatDate(order.created_at, 'es-ES')}
@@ -199,7 +199,7 @@ const ClientOrders = () => {
                     <div className="mt-3">
                       <Link
                         to={`/orders/${order.id}`}
-                        className="inline-flex items-center gap-2 text-primary hover:text-[#a83f34] font-medium text-sm transition-colors"
+                        className="inline-flex items-center gap-2 min-h-11 text-primary hover:text-primary-hover font-medium text-sm transition-colors"
                       >
                         <Clock size={16} />
                         {t('orders.viewHoursDetail')}
@@ -215,7 +215,7 @@ const ClientOrders = () => {
                   </div>
 
                   {/* Acciones según estado */}
-                  <div className="flex md:flex-col gap-2 md:w-44">
+                  <div className="flex flex-wrap md:flex-nowrap md:flex-col gap-2 w-full md:w-44">
                     
                     {/* PENDING */}
                     {order.status === 'PENDING' && (
@@ -226,7 +226,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('cancel', order.id, 'danger')}
                           disabled={actionLoading === order.id}
-                          className="flex items-center justify-center gap-2 bg-white border-2 border-red-300 text-red-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                          className="flex items-center justify-center gap-2 bg-white border border-red-300 text-red-700 min-h-11 px-4 rounded-lg text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <XCircle size={16} />
                           {t('clientOrders.cancel')}
@@ -240,7 +240,7 @@ const ClientOrders = () => {
                         {/* Botón de Chat */}
                         <button
                           onClick={() => openChat(order.id, order.status)}
-                          className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 hover:scale-[1.02] transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-2 bg-neutral-dark text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-neutral-dark/90 transition-all cursor-pointer"
                         >
                           <MessageSquare size={18} />
                           {t('chat.openChat')}
@@ -249,7 +249,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('payment', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-[#C04A3E] text-white py-3 px-4 rounded-lg font-medium hover:bg-[#a83f34] hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-primary-hover transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />
@@ -264,7 +264,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('cancel', order.id, 'danger')}
                           disabled={actionLoading === order.id}
-                          className="flex items-center justify-center gap-2 bg-white border-2 border-gray-300 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                          className="flex items-center justify-center gap-2 bg-white border border-gray-300 text-gray-700 min-h-11 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <XCircle size={16} />
                           {t('clientOrders.cancel')}
@@ -278,7 +278,7 @@ const ClientOrders = () => {
                         {/* Botón de Chat */}
                         <button
                           onClick={() => openChat(order.id, order.status)}
-                          className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 hover:scale-[1.02] transition-all cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-2 bg-neutral-dark text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-neutral-dark/90 transition-all cursor-pointer"
                         >
                           <MessageSquare size={18} />
                           {t('chat.openChat')}
@@ -287,7 +287,7 @@ const ClientOrders = () => {
                         <button
                           onClick={() => openConfirmModal('complete', order.id, 'success')}
                           disabled={actionLoading === order.id}
-                          className="flex-1 flex items-center justify-center gap-2 bg-[#C04A3E] text-white py-3 px-4 rounded-lg font-medium hover:bg-[#a83f34] hover:scale-[1.02] transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer disabled:hover:scale-100"
+                          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white min-h-11 py-2 px-4 rounded-lg font-semibold hover:bg-primary-hover transition-all disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {actionLoading === order.id ? (
                             <Loader2 className="animate-spin h-4 w-4" />

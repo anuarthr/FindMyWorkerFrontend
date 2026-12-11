@@ -18,7 +18,8 @@
   --color-status-inEscrow:   #8b5cf6;
   --color-status-cancelled:  #ef4444;
 
-  /* Tipografías */
-  --font-heading: Montserrat, sans-serif;
-  --font-sans: Inter, sans-serif;
+  /* Tipografías: las del sistema (Segoe UI en Windows, San Francisco en Apple, Roboto en
+     Android). No se descarga ninguna fuente y el texto sale con la primera pintura. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
 }

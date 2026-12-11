@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import MessageBubble from './MessageBubble';
 
@@ -61,7 +61,7 @@ const MessageList = ({
       <div className="flex-1 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <div className="w-16 h-16 bg-neutral-light rounded-full flex items-center justify-center mx-auto mb-3">
-            <span className="text-3xl">💬</span>
+            <MessageSquare size={28} className="text-neutral-dark/40" aria-hidden="true" />
           </div>
           <p className="text-neutral-dark/60 text-sm">
             {t('chat.noMessages')}

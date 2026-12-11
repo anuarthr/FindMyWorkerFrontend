@@ -156,7 +156,7 @@ const ChangePassword = () => {
   }, [formData, logout, navigate, t]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
         
         {/* Header */}
@@ -186,14 +186,14 @@ const ChangePassword = () => {
 
         {/* Alerts */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
             <p className="text-red-700 text-sm font-medium">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
             <div>
               <p className="text-green-700 text-sm font-medium">{t('changePassword.success')}</p>
