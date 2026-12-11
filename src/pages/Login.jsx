@@ -7,7 +7,7 @@
 import { useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { Briefcase, Lock, Mail, ArrowLeft, Loader2, Sparkles, Copy, Eye, EyeOff, User, Wrench, Zap, Paintbrush, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, ArrowLeft, Loader2, Copy, Eye, EyeOff, User, Wrench, Zap, Paintbrush, ShieldCheck } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import toast from 'react-hot-toast';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
@@ -107,9 +107,7 @@ const Login = () => {
         
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary mb-4">
-            <Briefcase size={24} />
-          </div>
+          <img src="/FindMyWorkerLogoVect.png" alt="" className="h-14 w-auto mx-auto mb-3" />
           <h1 className="font-heading text-2xl font-bold text-neutral-dark">
             <Trans i18nKey="auth.loginTitle">
               Bienvenido a FindMy<span className="text-primary">Worker</span>
@@ -188,9 +186,8 @@ const Login = () => {
         {/* Credenciales demo — atajo para reclutadores que quieren probar
             la app sin pasar por el registro. Cliente es el CTA primario;
             los workers viven en un acordeón opcional para no saturar. */}
-        <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="mt-6 rounded-xl border border-neutral-dark/15 bg-neutral-light/50 p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles size={16} className="text-primary" />
             <p className="text-sm font-bold text-neutral-dark">
               {t('auth.demoTitle', 'Pruébalo sin registrarte')}
             </p>

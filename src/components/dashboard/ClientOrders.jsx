@@ -167,12 +167,12 @@ const ClientOrders = () => {
             {orders.map((order) => (
               <div 
                 key={order.id} 
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-default"
+                className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6 cursor-default"
               >
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   
                   {/* Info de la Orden */}
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center">

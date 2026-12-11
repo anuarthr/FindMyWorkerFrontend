@@ -141,18 +141,18 @@ const WorkerOrders = () => {
             {orders.map((order) => (
               <div 
                 key={order.id} 
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
+                className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6"
               >
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center shrink-0">
                           <User size={20} className="text-neutral-dark" />
                         </div>
-                        <div>
-                          <p className="font-bold text-neutral-dark">{order.client_email}</p>
+                        <div className="min-w-0">
+                          <p className="font-bold text-neutral-dark break-all">{order.client_email}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
                             {formatDate(order.created_at, 'es-ES')}
@@ -218,7 +218,7 @@ const WorkerOrders = () => {
                       {/* Botón de Chat */}
                       <button
                         onClick={() => openChat(order.id, order.status)}
-                        className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium text-sm transition-all py-2.5 px-3 rounded-lg hover:shadow-md"
+                        className="flex items-center justify-center gap-2 bg-neutral-dark hover:bg-neutral-dark/90 text-white font-medium text-sm transition-colors py-2.5 px-3 rounded-lg"
                       >
                         <MessageSquare size={16} />
                         {t('chat.openChat')}

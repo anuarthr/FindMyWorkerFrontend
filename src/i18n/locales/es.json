@@ -509,7 +509,7 @@
     "waitForAcceptance": "El chat se habilitará cuando el trabajador acepte la orden",
     "orderClosed": "El chat está cerrado porque la orden está finalizada",
     "errorLoadingHistory": "Error al cargar el historial de mensajes",
-    "openChat": "Abrir Chat",
+    "openChat": "Abrir chat",
     "closeChat": "Cerrar Chat",
     "minimize": "Minimizar",
     "communication": "Comunicación",

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
-import { Clock, AlertTriangle, CheckCircle, Edit2, Briefcase, MapPin, Loader2, TrendingUp, DollarSign, Image, HardHat } from 'lucide-react';
+import { Clock, AlertTriangle, CheckCircle, Edit2, Briefcase, MapPin, Loader2, Image, HardHat, ArrowLeftRight } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import WorkerOrders from './WorkerOrders';
 import { useWorkerStats } from '../../hooks/useWorkerStats';
@@ -68,19 +68,19 @@ const PendingVerificationAlert = ({ t }) => (
  * Tarjeta de perfil verificado
  */
 const VerifiedProfileCard = ({ profile, t, onOpenPortfolio }) => (
-  <div className="bg-white border border-neutral-dark/10 rounded-xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+  <div className="bg-surface border border-neutral-dark/10 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div className="flex items-center gap-4">
-       <div className="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-2xl border border-green-100">
+       <div className="w-12 h-12 rounded-full bg-neutral-light text-neutral-dark flex items-center justify-center shrink-0">
          <HardHat size={22} aria-hidden="true" />
        </div>
        <div>
-         <h3 className="font-bold text-lg text-neutral-dark flex items-center gap-2">
+         <h3 className="font-bold text-lg text-neutral-dark flex flex-wrap items-center gap-x-2">
            {getProfessionLabel(t, profile.profession)}
-           <span className="bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold flex items-center gap-1">
-             <CheckCircle size={10} /> {t('workerHome.verified')}
+           <span className="text-green-700 text-sm font-medium flex items-center gap-1">
+             <CheckCircle size={14} aria-hidden="true" /> {t('workerHome.verified')}
            </span>
          </h3>
-         <div className="flex items-center gap-3 text-xs text-neutral-dark/60 mt-1">
+         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-dark/65 mt-1">
            <span className="flex items-center gap-1"><Briefcase size={12}/> {t('workerHome.yearsExp', { years: profile.years_experience })}</span>
            <span className="flex items-center gap-1"><MapPin size={12}/> {t('workerHome.visibleInMap')}</span>
          </div>
@@ -91,14 +91,14 @@ const VerifiedProfileCard = ({ profile, t, onOpenPortfolio }) => (
       <button
         type="button"
         onClick={onOpenPortfolio}
-        className="flex justify-center items-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary px-4 py-2 rounded-lg font-bold text-sm transition-colors cursor-pointer"
+        className="min-h-11 flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 rounded-lg font-semibold text-sm transition-colors cursor-pointer"
       >
         <Image size={16} />
         {t('workerHome.myPortfolio')}
       </button>
       <Link 
         to="/profile/edit" 
-        className="flex justify-center items-center gap-2 border border-neutral-dark/20 hover:border-primary text-neutral-dark hover:text-primary px-4 py-2 rounded-lg font-bold text-sm transition-colors cursor-pointer"
+        className="min-h-11 flex justify-center items-center gap-2 border border-neutral-dark/25 hover:border-neutral-dark/50 text-neutral-dark px-4 rounded-lg font-semibold text-sm transition-colors cursor-pointer"
       >
         <Edit2 size={16} />
         {t('workerHome.edit')}
@@ -110,20 +110,15 @@ const VerifiedProfileCard = ({ profile, t, onOpenPortfolio }) => (
 /**
  * Componente de tarjeta de estadísticas
  */
-const StatsCard = ({ title, icon: Icon, iconColor, value, hint, loading }) => (
-  <div className="bg-surface p-6 rounded-xl shadow-sm border border-neutral-dark/5">
-    <div className="flex items-center justify-between mb-2">
-      <p className="text-sm text-neutral-dark/60 font-bold uppercase">{title}</p>
-      <div className={`${iconColor} p-2 rounded-lg`}>
-        <Icon size={20} />
-      </div>
-    </div>
+const StatsCard = ({ title, value, hint, loading }) => (
+  <div className="bg-surface p-6 rounded-xl border border-neutral-dark/10">
+    <p className="text-sm text-neutral-dark/70 font-semibold mb-2">{title}</p>
     {loading ? (
       <div className="h-9 w-32 bg-gray-200 animate-pulse rounded"></div>
     ) : (
       value
     )}
-    <p className="text-xs text-neutral-dark/40 mt-2">{hint}</p>
+    <p className="text-xs text-neutral-dark/60 mt-2">{hint}</p>
   </div>
 );
 
@@ -218,39 +213,33 @@ const WorkerHome = ({ user }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Earnings Card with Toggle */}
-        <div className="bg-surface p-6 rounded-xl shadow-sm border border-neutral-dark/5">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-neutral-dark/60 font-bold uppercase">
-              {showMonthlyEarnings ? t('workerHome.monthEarnings') : t('workerHome.totalEarnings')}
-            </p>
-            <div className="bg-primary/10 text-primary p-2 rounded-lg">
-              <DollarSign size={20} />
-            </div>
-          </div>
+        <div className="bg-surface p-6 rounded-xl border border-neutral-dark/10">
+          <p className="text-sm text-neutral-dark/70 font-semibold mb-2">
+            {showMonthlyEarnings ? t('workerHome.monthEarnings') : t('workerHome.totalEarnings')}
+          </p>
           {statsLoading ? (
             <div className="h-9 w-32 bg-gray-200 animate-pulse rounded"></div>
           ) : (
-            <p className="text-3xl font-heading font-bold text-primary">
+            <p className="text-3xl font-heading font-bold text-neutral-dark">
               {formatCurrency(showMonthlyEarnings ? stats.monthly_earnings : stats.total_earnings)}
             </p>
           )}
-          <p className="text-xs text-neutral-dark/40 mt-2">
+          <p className="text-xs text-neutral-dark/60 mt-2">
             {showMonthlyEarnings ? t('workerHome.monthlyEarningsHint') : t('workerHome.totalEarningsHint')}
           </p>
           <button
+            type="button"
             onClick={() => setShowMonthlyEarnings(!showMonthlyEarnings)}
-            className="mt-3 text-xs text-primary hover:text-primary/80 font-semibold flex items-center gap-1 transition-colors"
+            className="mt-2 min-h-11 -ml-1 px-1 text-sm text-primary hover:text-primary-hover font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {showMonthlyEarnings ? t('workerHome.viewTotal') : t('workerHome.viewMonthly')}
-            <span className="text-base">⇄</span>
+            <ArrowLeftRight size={14} aria-hidden="true" />
           </button>
         </div>
 
         {/* Active Jobs */}
         <StatsCard 
           title={t('workerHome.activeJobs')}
-          icon={Briefcase}
-          iconColor="bg-blue-50 text-blue-600"
           loading={statsLoading}
           value={<p className="text-3xl font-heading font-bold text-neutral-dark">{stats.active_jobs}</p>}
           hint={t('workerHome.activeJobsHint')}
@@ -259,8 +248,6 @@ const WorkerHome = ({ user }) => {
         {/* Rating */}
         <StatsCard 
           title={t('workerHome.rating')}
-          icon={TrendingUp}
-          iconColor="bg-amber-50 text-amber-600"
           loading={statsLoading}
           value={
             <div className="flex items-center gap-2">

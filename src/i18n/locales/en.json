@@ -507,7 +507,7 @@
     "waitForAcceptance": "Chat will be enabled when worker accepts the order",
     "orderClosed": "Chat is closed because order is finalized",
     "errorLoadingHistory": "Error loading message history",
-    "openChat": "Open Chat",
+    "openChat": "Open chat",
     "closeChat": "Close Chat",
     "minimize": "Minimize",
     "communication": "Communication",
