@@ -44,23 +44,12 @@ export const getFullName = (userData, defaultName = 'Usuario') => {
 };
 
 /**
- * Formatea valor numérico como moneda localizada
- * Usa Intl.NumberFormat para formateo correcto según el locale
- * @param {number} value - Valor numérico a formatear
- * @param {string} [locale='es-CO'] - Locale para formateo (es-CO, en-US, etc.)
- * @param {string} [currency='COP'] - Código ISO 4217 de moneda (COP, USD, EUR, etc.)
- * @returns {string} String de moneda formateada con símbolo
- * @example formatCurrency(50000, 'es-CO', 'COP') // "$ 50.000"
- * @example formatCurrency(100, 'en-US', 'USD') // "$100"
+ * Pesos colombianos sin decimales, con el mismo formato en toda la aplicación
+ * @param {number|string} value - Importe, también como texto («120000.00»)
+ * @returns {string}
+ * @example formatPesos(50000) // "$50.000"
  */
-export const formatCurrency = (value, locale = 'es-CO', currency = 'COP') => {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value || 0);
-};
+export const formatPesos = (value) => `$${Math.round(parseFloat(value) || 0).toLocaleString('es-CO')}`;
 
 /**
  * Tarifa por hora lista para mostrar. Un trabajador recién registrado no la
@@ -71,7 +60,7 @@ export const formatCurrency = (value, locale = 'es-CO', currency = 'COP') => {
  */
 export const formatHourlyRate = (rate) => {
   const value = parseFloat(rate);
-  return value > 0 ? `$${Math.round(value).toLocaleString('es-CO')}` : null;
+  return value > 0 ? formatPesos(value) : null;
 };
 
 /**

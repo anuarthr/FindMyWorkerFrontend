@@ -1,336 +1,102 @@
 /**
  * Página de confirmación de reseteo de contraseña
- * Se abre desde el enlace del correo: /reset-password?uid=...&token=...
+ * Permite elegir una contraseña nueva con el enlace recibido por correo
  * @module pages/ResetPassword
  */
 
-import { useState, useCallback, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { confirmPasswordReset } from '../api/users';
-import { 
-  Lock, ArrowLeft, Loader2, CheckCircle, AlertCircle, ShieldCheck
-} from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import LanguageSwitcher from '../components/common/LanguageSwitcher';
-import PasswordToggle from '../components/common/PasswordToggle';
+import { confirmPasswordReset } from '../api/users';
+import AuthLayout from '../components/forms/AuthLayout';
+import NewPasswordFields from '../components/forms/NewPasswordFields';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import { useFormErrors } from '../hooks/useFormErrors';
+import { readApiErrors } from '../utils/formErrors';
 
-/**
- * Componente de confirmación de reseteo de contraseña
- */
 const ResetPassword = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
   // El enlace del correo trae el usuario codificado (uid) y el token.
   const uid = searchParams.get('uid');
   const token = searchParams.get('token');
-  const hasLink = Boolean(uid && token);
 
+  const [linkValid, setLinkValid] = useState(Boolean(uid && token));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const [showPasswords, setShowPasswords] = useState({
-    new: false,
-    confirm: false,
-  });
+  const [formData, setFormData] = useState({ new_password: '', confirm_password: '' });
 
-  const [formData, setFormData] = useState({
-    new_password: '',
-    confirm_password: '',
-  });
-
-  // Verificar que el enlace trae uid y token
-  useEffect(() => {
-    if (!hasLink) {
-      setError(t('resetPassword.noToken'));
-    }
-  }, [hasLink, t]);
-
-  /**
-   * Verifica la fortaleza de la contraseña
-   */
-  const getPasswordStrength = (password) => {
-    if (!password) return { level: 0, label: '' };
-    if (password.length < 8) return { level: 1, label: t('changePassword.weak'), color: 'bg-red-500' };
-    
-    let strength = 1;
-    if (password.length >= 12) strength++;
-    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
-    if (/\d/.test(password)) strength++;
-    if (/[^a-zA-Z\d]/.test(password)) strength++;
-
-    if (strength >= 4) return { level: 3, label: t('changePassword.strong'), color: 'bg-green-500' };
-    if (strength >= 2) return { level: 2, label: t('changePassword.medium'), color: 'bg-secondary' };
-    return { level: 1, label: t('changePassword.weak'), color: 'bg-red-500' };
+  const handleChange = ({ target: { name, value } }) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    clearError(name);
   };
 
-  const passwordStrength = getPasswordStrength(formData.new_password);
-
-  /**
-   * Maneja cambios en los campos del formulario
-   */
-  const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    // Limpiar errores del campo al editar
-    setFieldErrors(prev => ({
-      ...prev,
-      [name]: null
-    }));
-  }, []);
-
-  /**
-   * Alterna visibilidad de contraseñas
-   */
-  const togglePasswordVisibility = useCallback((field) => {
-    setShowPasswords(prev => ({
-      ...prev,
-      [field]: !prev[field]
-    }));
-  }, []);
-
-  /**
-   * Maneja envío del formulario
-   */
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-    setFieldErrors({});
-    setSuccess(false);
 
-    // Validación cliente
-    if (formData.new_password.length < 8) {
-      setFieldErrors({ new_password: t('changePassword.minLength') });
-      setLoading(false);
-      return;
-    }
+    const hasErrors = showErrors({
+      new_password: formData.new_password.length < 8 && t('changePassword.minLength'),
+      confirm_password: formData.new_password !== formData.confirm_password && t('changePassword.passwordsMismatch'),
+    });
+    if (hasErrors) return;
 
-    if (formData.new_password !== formData.confirm_password) {
-      setFieldErrors({ confirm_password: t('changePassword.passwordsMismatch') });
-      setLoading(false);
-      return;
-    }
-
+    setLoading(true);
     try {
-      await confirmPasswordReset({
-        uid,
-        token,
-        new_password: formData.new_password,
-        confirm_password: formData.confirm_password,
-      });
+      await confirmPasswordReset({ uid, token, ...formData });
       setSuccess(true);
-      
-      // Redirigir al login después de 3 segundos
-      setTimeout(() => {
-        navigate('/login');
-      }, 3000);
+      setTimeout(() => navigate('/login'), 3000);
     } catch (err) {
       console.error('Error confirmando reset:', err);
-      
-      // Manejar errores específicos
-      if (err.response?.data) {
-        const errors = err.response.data;
-
-        if (errors.detail) {
-          // 400 con detail = enlace inválido, ya usado o vencido: mensaje traducido.
-          setError(err.response.status === 400 ? t('resetPassword.noToken') : errors.detail);
-        }
-        if (errors.new_password) {
-          setFieldErrors({ new_password: Array.isArray(errors.new_password) ? errors.new_password[0] : errors.new_password });
-        }
-        if (errors.confirm_password) {
-          setFieldErrors({ confirm_password: Array.isArray(errors.confirm_password) ? errors.confirm_password[0] : errors.confirm_password });
-        }
-        
-        // Si no hay errores específicos, mostrar error genérico
-        if (!errors.detail && !errors.new_password && !errors.confirm_password) {
-          setError(t('resetPassword.error'));
-        }
-      } else {
-        setError(t('resetPassword.error'));
+      // 400 con detail = enlace inválido, ya usado o vencido
+      if (err.response?.status === 400 && err.response.data?.detail) {
+        setLinkValid(false);
+        return;
       }
+      const { fields, general } = readApiErrors(
+        err,
+        ['new_password', 'confirm_password'],
+        err.response ? t('resetPassword.error') : t('errors.network'),
+      );
+      setError(general);
+      setTimeout(() => showErrors(fields));
     } finally {
       setLoading(false);
     }
-  }, [formData, uid, token, navigate, t]);
+  };
+
+  if (success) {
+    return (
+      <AuthLayout title={t('resetPassword.successTitle')} subtitle={t('resetPassword.successMessage')}>
+        <Button to="/login" className="w-full min-h-12">{t('resetPassword.goToLogin')}</Button>
+      </AuthLayout>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
-      <div className="bg-surface w-full max-w-md p-5 sm:p-8 rounded-xl border border-neutral-dark/10">
-        
-        {/* Back to Login */}
-        <div className="flex items-center justify-between gap-3 mb-6">
-        <Link 
-          to="/login" 
-          className="inline-flex items-center min-h-11 text-neutral-dark/70 hover:text-primary text-sm font-medium transition-colors"
-        >
-          <ArrowLeft size={16} className="mr-2 shrink-0" aria-hidden="true" />
-          {t('resetPassword.backToLogin')}
-        </Link>
-        <LanguageSwitcher />
+    <AuthLayout title={t('resetPassword.title')}>
+      {linkValid ? (
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
+          {error && <Alert>{error}</Alert>}
+          <NewPasswordFields values={formData} errors={errors} onChange={handleChange} disabled={loading} />
+          <Button type="submit" className="w-full min-h-12" loading={loading}>
+            {loading ? t('common.saving') : t('resetPassword.resetButton')}
+          </Button>
+        </form>
+      ) : (
+        <div className="space-y-5">
+          <Alert>{t('resetPassword.noToken')}</Alert>
+          <Button to="/forgot-password" className="w-full min-h-12">{t('resetPassword.requestNew')}</Button>
         </div>
-
-        {/* Success State */}
-        {success ? (
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 text-green-600 mb-4">
-              <CheckCircle size={32} />
-            </div>
-            <h2 className="text-2xl font-bold text-neutral-dark mb-3">
-              {t('resetPassword.successTitle')}
-            </h2>
-            <p className="text-neutral-dark/60 mb-6">
-              {t('resetPassword.successMessage')}
-            </p>
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-all"
-            >
-              {t('resetPassword.goToLogin')}
-            </Link>
-          </div>
-        ) : (
-          /* Form State */
-          <>
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary mb-4">
-                <ShieldCheck size={24} />
-              </div>
-              <h1 className="text-2xl font-bold text-neutral-dark mb-2">
-                {t('resetPassword.title')}
-              </h1>
-              <p className="text-neutral-dark/60 text-sm">
-                {t('resetPassword.subtitle')}
-              </p>
-            </div>
-
-            {/* Error Alert */}
-            {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
-                <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
-                <div>
-                  <p className="text-red-700 text-sm font-medium">{error}</p>
-                  {error === t('resetPassword.noToken') && (
-                    <Link 
-                      to="/forgot-password" 
-                      className="text-red-600 hover:text-red-800 text-xs underline mt-1 inline-block"
-                    >
-                      {t('resetPassword.requestNew')}
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* New Password */}
-              <div>
-                <label className="text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <Lock size={16} />
-                  {t('resetPassword.newPassword')}
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.new ? 'text' : 'password'}
-                    name="new_password"
-                    value={formData.new_password}
-                    onChange={handleChange}
-                    className={`w-full p-3.5 pr-12 border rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all ${
-                      fieldErrors.new_password ? 'border-red-500' : 'border-neutral-dark/20'
-                    }`}
-                    minLength="8"
-                    required
-                    disabled={loading || !hasLink}
-                  />
-                  <PasswordToggle visible={showPasswords.new} onToggle={() => togglePasswordVisibility('new')} />
-                </div>
-                
-                {/* Password Strength Indicator */}
-                {formData.new_password && (
-                  <div className="mt-2">
-                    <div className="flex gap-1 mb-1">
-                      {[1, 2, 3].map((level) => (
-                        <div 
-                          key={level}
-                          className={`h-1.5 flex-1 rounded-full transition-colors ${
-                            level <= passwordStrength.level ? passwordStrength.color : 'bg-neutral-dark/10'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <p className={`text-xs ${passwordStrength.level >= 2 ? 'text-green-600' : 'text-secondary'}`}>
-                      {passwordStrength.label}
-                    </p>
-                  </div>
-                )}
-                
-                {fieldErrors.new_password && (
-                  <p className="text-red-600 text-xs mt-1.5">{fieldErrors.new_password}</p>
-                )}
-                <p className="text-xs text-neutral-dark/50 mt-1.5">
-                  {t('changePassword.requirements')}
-                </p>
-              </div>
-
-              {/* Confirm Password */}
-              <div>
-                <label className="text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <Lock size={16} />
-                  {t('resetPassword.confirmPassword')}
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.confirm ? 'text' : 'password'}
-                    name="confirm_password"
-                    value={formData.confirm_password}
-                    onChange={handleChange}
-                    className={`w-full p-3.5 pr-12 border rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all ${
-                      fieldErrors.confirm_password ? 'border-red-500' : 'border-neutral-dark/20'
-                    }`}
-                    required
-                    disabled={loading || !hasLink}
-                  />
-                  <PasswordToggle visible={showPasswords.confirm} onToggle={() => togglePasswordVisibility('confirm')} />
-                </div>
-                {fieldErrors.confirm_password && (
-                  <p className="text-red-600 text-xs mt-1.5">{fieldErrors.confirm_password}</p>
-                )}
-                {formData.confirm_password && formData.new_password === formData.confirm_password && (
-                  <p className="text-green-600 text-xs mt-1.5 flex items-center gap-1">
-                    <CheckCircle size={12} />
-                    {t('changePassword.passwordsMatch')}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || !hasLink}
-                className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="animate-spin" size={20} />
-                    {t('common.saving')}
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck size={20} className="group-hover:scale-110 transition-transform" />
-                    {t('resetPassword.resetButton')}
-                  </>
-                )}
-              </button>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
+      )}
+      <Link to="/login" className="mt-4 inline-flex items-center min-h-11 text-primary font-semibold hover:underline">
+        {t('resetPassword.backToLogin')}
+      </Link>
+    </AuthLayout>
   );
 };
 

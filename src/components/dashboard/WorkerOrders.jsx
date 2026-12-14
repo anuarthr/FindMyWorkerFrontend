@@ -1,303 +1,82 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { listMyOrders, updateOrderStatus } from '../../api/orders';
-import { Clock, CheckCircle, XCircle, User, FileText, ArrowRight, MessageSquare } from 'lucide-react';
+import { updateOrderStatus } from '../../api/orders';
+import { useMyOrders } from '../../hooks/useMyOrders';
+import { extractErrorMessage } from '../../utils/orderHelpers';
 import ConfirmModal from '../modals/ConfirmModal';
-import { useChat } from '../../context/ChatContext';
-import { getStatusLabel, getStatusBadgeClasses, formatDate, getDateLocale } from '../../utils/orderHelpers';
-import { OrdersListSkeleton } from '../common/Skeletons';
+import OrderCard from '../orders/OrderCard';
+import OrdersSection from '../orders/OrdersSection';
+import Button from '../ui/Button';
+
+/** Qué estado deja cada respuesta del trabajador a una solicitud */
+const ACTIONS = {
+  accept: { status: 'ACCEPTED', texts: 'Accept', error: 'errorAccepting', variant: 'success' },
+  reject: { status: 'CANCELLED', texts: 'Reject', error: 'errorRejecting', variant: 'danger' },
+};
 
 const WorkerOrders = () => {
-  const { t, i18n } = useTranslation();
-  const { openChat } = useChat();
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('ALL');
-  const [actionLoading, setActionLoading] = useState(null);
-  
-  const [confirmModal, setConfirmModal] = useState({
-    isOpen: false,
-    action: null,
-    orderId: null
-  });
+  const { t } = useTranslation();
+  const list = useMyOrders();
+  const [pending, setPending] = useState(null); // { action, orderId } a la espera del sí
+  const [busyId, setBusyId] = useState(null);
 
-  useEffect(() => {
-    fetchOrders();
-  }, [filter]);
-
-  const fetchOrders = async () => {
+  const handleConfirm = async () => {
+    const { action, orderId } = pending;
+    setBusyId(orderId);
     try {
-      setLoading(true);
-      const statusFilter = filter === 'ALL' ? null : filter;
-      const data = await listMyOrders(statusFilter);
-      
-      // Handle paginated response
-      const ordersArray = data?.results || data?.data || data;
-      setOrders(Array.isArray(ordersArray) ? ordersArray : []);
+      await updateOrderStatus(orderId, ACTIONS[action].status);
+      list.reload();
     } catch (error) {
-      console.error('Error fetching orders:', error);
-      setOrders([]);
+      toast.error(extractErrorMessage(error, t(`workerOrders.${ACTIONS[action].error}`)));
     } finally {
-      setLoading(false);
+      setBusyId(null);
     }
   };
 
-  const openConfirmModal = useCallback((action, orderId) => {
-    setConfirmModal({ isOpen: true, action, orderId });
-  }, []);
+  const ask = (action, orderId) => () => setPending({ action, orderId });
 
-  const closeConfirmModal = useCallback(() => {
-    setConfirmModal({ isOpen: false, action: null, orderId: null });
-  }, []);
+  const renderOrder = (order) => {
+    const busy = busyId === order.id;
 
-  const handleConfirmedAction = async () => {
-    const { action, orderId } = confirmModal;
-    
-    try {
-      setActionLoading(orderId);
-      closeConfirmModal();  // ← Cerrar modal inmediatamente
-      
-      if (action === 'accept') {
-        await updateOrderStatus(orderId, 'ACCEPTED');
-      } else if (action === 'reject') {
-        await updateOrderStatus(orderId, 'CANCELLED');
-      }
-      
-      await fetchOrders();
-    } catch (error) {
-      console.error(`Error ${action}ing order:`, error);
-      toast.error(t(`workerOrders.error${action.charAt(0).toUpperCase() + action.slice(1)}ing`));
-    } finally {
-      setActionLoading(null);
-    }
+    return (
+      <OrderCard
+        key={order.id}
+        order={order}
+        person={order.client_email}
+        note={order.status === 'ACCEPTED' && t('workerOrders.waitingPayment')}
+      >
+        {order.status === 'PENDING' && (
+          <Button variant="secondary" onClick={ask('reject', order.id)} disabled={busy}>{t('workerOrders.reject')}</Button>
+        )}
+        {order.status === 'ACCEPTED' ? (
+          <Button to={`/orders/${order.id}`}>{t('workerOrders.registerHoursBtn')}</Button>
+        ) : (
+          <Button variant="secondary" to={`/orders/${order.id}`}>{t('orders.viewOrder')}</Button>
+        )}
+        {order.status === 'PENDING' && (
+          <Button onClick={ask('accept', order.id)} loading={busy}>{t('workerOrders.accept')}</Button>
+        )}
+      </OrderCard>
+    );
   };
 
-  const getModalData = useCallback(() => {
-    const { action } = confirmModal;
-    
-    if (action === 'accept') {
-      return {
-        title: t('workerOrders.confirmAcceptTitle'),
-        message: t('workerOrders.confirmAccept'),
-        confirmText: t('workerOrders.accept'),
-        variant: 'success'
-      };
-    } else if (action === 'reject') {
-      return {
-        title: t('workerOrders.confirmRejectTitle'),
-        message: t('workerOrders.confirmReject'),
-        confirmText: t('workerOrders.reject'),
-        variant: 'danger'
-      };
-    }
-    
-    return {};
-  }, [confirmModal, t]);
-
-  if (loading) {
-    return <OrdersListSkeleton count={3} />;
-  }
-
-  const modalData = getModalData();
+  const texts = pending && ACTIONS[pending.action].texts;
 
   return (
     <>
-      <div className="space-y-6">
-        
-        {/* Header y Filtros */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-neutral-dark">{t('workerOrders.title')}</h2>
-            <p className="text-gray-600 text-sm mt-1">{t('workerOrders.subtitle')}</p>
-          </div>
-
-          <div className="flex gap-2 flex-wrap">
-            {['ALL', 'PENDING', 'ACCEPTED', 'IN_ESCROW', 'COMPLETED'].map((status) => (
-              <button
-                key={status}
-                onClick={() => setFilter(status)}
-                className={`min-h-11 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all ${
-                  filter === status
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                {t(`workerOrders.filter.${status.toLowerCase()}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Lista de Órdenes */}
-        {orders.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
-            <FileText size={48} className="mx-auto text-gray-300 mb-4" />
-            <p className="text-gray-500 text-lg">{t('workerOrders.noOrders')}</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {orders.map((order) => (
-              <div 
-                key={order.id} 
-                className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6"
-              >
-                <div className="flex flex-col md:flex-row justify-between gap-4">
-                  
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-full bg-neutral-light flex items-center justify-center shrink-0">
-                          <User size={20} className="text-neutral-dark" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-neutral-dark break-all">{order.client_email}</p>
-                          <p className="text-xs text-gray-500 flex items-center gap-1">
-                            <Clock size={12} />
-                            {formatDate(order.created_at, getDateLocale(i18n.language))}
-                          </p>
-                        </div>
-                      </div>
-                      <span className={getStatusBadgeClasses(order.status)}>
-                        {getStatusLabel(order.status, t)}
-                      </span>
-                    </div>
-
-                    <div className="bg-gray-50 rounded-lg p-4 mb-3">
-                      <p className="text-sm font-medium text-gray-700 mb-1">{t('workerOrders.description')}:</p>
-                      <p className="text-gray-600 text-sm leading-relaxed">{order.description}</p>
-                    </div>
-
-                    {order.agreed_price && parseFloat(order.agreed_price) > 0 && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">{t('workerOrders.agreedPrice')}:</span> ${Number(order.agreed_price).toLocaleString('es-CO')}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* ============= BOTONES DE ACCIÓN ============= */}
-                  
-                  {/* PENDING - Aceptar/Rechazar */}
-                  {order.status === 'PENDING' && (
-                    <div className="flex flex-wrap md:flex-nowrap md:flex-col gap-2 w-full md:w-40">
-                      <button
-                        onClick={() => openConfirmModal('accept', order.id)}
-                        disabled={actionLoading === order.id}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary text-white py-2.5 px-4 rounded-lg font-medium hover:bg-primary-hover transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer transition-all"
-                      >
-                        {actionLoading === order.id ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                        ) : (
-                          <>
-                            <CheckCircle size={18} />
-                            {t('workerOrders.accept')}
-                          </>
-                        )}
-                      </button>
-                      <button
-                        onClick={() => openConfirmModal('reject', order.id)}
-                        disabled={actionLoading === order.id}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-white border-2 border-gray-300 text-gray-700 py-2.5 px-4 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
-                      >
-                        <XCircle size={18} />
-                        {t('workerOrders.reject')}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* ACCEPTED - Esperando pago + Link + Chat */}
-                  {order.status === 'ACCEPTED' && (
-                    <div className="flex flex-col gap-2 md:w-48">
-                      <div className="bg-blue-50 p-3 rounded-lg text-center">
-                        <p className="text-xs text-blue-800 font-medium">
-                          {t('workerOrders.waitingPayment')}
-                        </p>
-                      </div>
-                      
-                      {/* Botón de Chat */}
-                      <button
-                        onClick={() => openChat(order.id, order.status)}
-                        className="flex items-center justify-center gap-2 bg-neutral-dark hover:bg-neutral-dark/90 text-white font-medium text-sm transition-colors py-3 px-3 rounded-lg"
-                      >
-                        <MessageSquare size={16} />
-                        {t('chat.openChat')}
-                      </button>
-                      
-                      <Link
-                        to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-3 px-3 rounded-lg hover:shadow-md"
-                      >
-                        <Clock size={16} />
-                        {t('workerOrders.registerHoursBtn')}
-                        <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* IN_ESCROW*/}
-                  {order.status === 'IN_ESCROW' && (
-                    <div className="flex flex-col gap-2 md:w-48">
-                      <div className="bg-green-50 p-3 rounded-lg text-center">
-                        <p className="text-xs text-green-800 font-medium">
-                          {t('workerOrders.inProgress')}
-                        </p>
-                      </div>
-                      <Link
-                        to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-white bg-primary hover:bg-primary-hover font-medium text-sm transition-all py-3 px-3 rounded-lg hover:shadow-md"
-                      >
-                        <Clock size={16} />
-                        {t('workerOrders.viewHoursBtn')}
-                        <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* COMPLETED - Completado + Link */}
-                  {order.status === 'COMPLETED' && (
-                    <div className="flex flex-col gap-2 md:w-48">
-                      <div className="bg-gray-50 p-3 rounded-lg text-center">
-                        <p className="text-xs text-gray-800 font-medium">
-                          {t('workerOrders.completed')}
-                        </p>
-                      </div>
-                      <Link
-                        to={`/orders/${order.id}`}
-                        className="flex items-center justify-center gap-2 text-gray-700 hover:text-gray-900 border-2 border-gray-300 hover:border-gray-400 font-medium text-sm transition-all py-3 px-3 rounded-lg hover:bg-gray-50"
-                      >
-                        <FileText size={16} />
-                        {t('workerOrders.viewDetailBtn')}
-                        <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* CANCELLED - Sin botón */}
-                  {order.status === 'CANCELLED' && (
-                    <div className="flex items-center justify-center md:w-40 text-center">
-                      <div className="bg-red-50 p-4 rounded-lg">
-                        <p className="text-xs text-red-800 font-medium">{t('workerOrders.cancelled')}</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <ConfirmModal
-        isOpen={confirmModal.isOpen}
-        onClose={closeConfirmModal}
-        onConfirm={handleConfirmedAction}
-        title={modalData.title}
-        message={modalData.message}
-        confirmText={modalData.confirmText}
-        cancelText={t('common.cancel')}
-        variant={modalData.variant}
-      />
+      <OrdersSection texts="workerOrders" list={list} renderOrder={renderOrder} />
+      {pending && (
+        <ConfirmModal
+          isOpen
+          onClose={() => setPending(null)}
+          onConfirm={handleConfirm}
+          title={t(`workerOrders.confirm${texts}Title`)}
+          message={t(`workerOrders.confirm${texts}`)}
+          confirmText={t(`workerOrders.${pending.action}`)}
+          variant={ACTIONS[pending.action].variant}
+        />
+      )}
     </>
   );
 };

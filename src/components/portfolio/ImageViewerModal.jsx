@@ -1,175 +1,74 @@
-import { useEffect, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
-import { es, enUS } from 'date-fns/locale';
+import { useDialog } from '../../hooks/useDialog';
+import { getDateLocale } from '../../utils/orderHelpers';
+import Photo from '../ui/Photo';
 
-const ImageViewerModal = ({ 
-  isOpen, 
-  onClose, 
-  item, 
-  items = [], 
-  currentIndex = 0,
-  onNavigate 
-}) => {
+const ICON_BUTTON = 'w-12 h-12 flex items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors focus-visible:outline-white';
+
+/** Foto a pantalla completa. Con varias, se pasan con las flechas de la pantalla o del teclado. */
+const ImageViewer = ({ onClose, item, items = [], currentIndex = 0, onNavigate }) => {
   const { t, i18n } = useTranslation();
+  const dialogRef = useDialog();
+  const hasPrevious = currentIndex > 0;
+  const hasNext = currentIndex < items.length - 1;
 
-  const handlePrevious = useCallback(() => {
-    if (currentIndex > 0) {
-      onNavigate?.(currentIndex - 1);
-    }
-  }, [currentIndex, onNavigate]);
-
-  const handleNext = useCallback(() => {
-    if (currentIndex < items.length - 1) {
-      onNavigate?.(currentIndex + 1);
-    }
-  }, [currentIndex, items.length, onNavigate]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e) => {
-      switch (e.key) {
-        case 'Escape':
-          onClose();
-          break;
-        case 'ArrowLeft':
-          handlePrevious();
-          break;
-        case 'ArrowRight':
-          handleNext();
-          break;
-        default:
-          break;
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose, handlePrevious, handleNext]);
-
-  if (!isOpen || !item) return null;
-
-  const formattedDate = item.created_at
-    ? format(new Date(item.created_at), 'PPP', {
-        locale: i18n.language === 'es' ? es : enUS,
-      })
-    : '';
-
-  const hasMultipleImages = items.length > 1;
-  const showPrevious = hasMultipleImages && currentIndex > 0;
-  const showNext = hasMultipleImages && currentIndex < items.length - 1;
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowLeft' && hasPrevious) onNavigate?.(currentIndex - 1);
+    if (event.key === 'ArrowRight' && hasNext) onNavigate?.(currentIndex + 1);
+  };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="image-viewer-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={handleKeyDown}
+      className="m-0 w-full h-dvh max-w-full max-h-full p-0 bg-neutral-950 text-white"
     >
-      {/* Close Button */}
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
-        aria-label={t('common.close')}
-      >
-        <X className="h-6 w-6" />
-      </button>
-
-      {/* Navigation Buttons */}
-      {showPrevious && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePrevious();
-          }}
-          className="absolute left-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
-          aria-label={t('common.previous')}
-        >
-          <ChevronLeft className="h-8 w-8" />
-        </button>
-      )}
-
-      {showNext && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNext();
-          }}
-          className="absolute right-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
-          aria-label={t('common.next')}
-        >
-          <ChevronRight className="h-8 w-8" />
-        </button>
-      )}
-
-      {/* Content Container */}
-      <div 
-        className="max-w-6xl w-full max-h-full flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Image Container */}
-        <div className="relative flex-1 flex items-center justify-center mb-4">
-          <img
-            src={item.image_url}
-            alt={item.title}
-            className="max-h-[70vh] max-w-full object-contain rounded-lg shadow-2xl"
-            onError={(e) => {
-              e.target.src = '/fallback-image.png';
-            }}
-          />
-          
-          {/* Verified Badge */}
-          {item.order_info && (
-            <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-green-500 px-3 py-2 shadow-lg">
-              <CheckCircle className="h-5 w-5 text-white" />
-              <span className="text-sm font-medium text-white">
-                {t('portfolio.verified')}
-              </span>
-            </div>
+      <div className="h-full flex flex-col">
+        <div className="relative flex-1 min-h-0">
+          <Photo src={item.image_url} alt={item.title} className="w-full h-full object-contain bg-transparent" />
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className={`${ICON_BUTTON} absolute top-3 right-3`}>
+            <X size={24} aria-hidden="true" />
+          </button>
+          {hasPrevious && (
+            <button type="button" onClick={() => onNavigate?.(currentIndex - 1)} aria-label={t('common.previous')} className={`${ICON_BUTTON} absolute left-3 top-1/2 -translate-y-1/2`}>
+              <ChevronLeft size={28} aria-hidden="true" />
+            </button>
+          )}
+          {hasNext && (
+            <button type="button" onClick={() => onNavigate?.(currentIndex + 1)} aria-label={t('common.next')} className={`${ICON_BUTTON} absolute right-3 top-1/2 -translate-y-1/2`}>
+              <ChevronRight size={28} aria-hidden="true" />
+            </button>
           )}
         </div>
 
-        {/* Info Section */}
-        <div className="bg-white/10 backdrop-blur-md rounded-lg p-6 text-white">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <h2 className="text-2xl font-bold mb-2">{item.title}</h2>
-              {formattedDate && (
-                <p className="text-sm text-white/70 mb-3">{formattedDate}</p>
-              )}
-              {item.description && (
-                <p className="text-white/90 leading-relaxed">{item.description}</p>
-              )}
-              {item.order_info && (
-                <div className="mt-4 pt-4 border-t border-white/20">
-                  <p className="text-sm text-white/70">
-                    {t('portfolio.orderInfo.linkedTo')} 
-                    <span className="font-medium text-white ml-1">
-                      {t('portfolio.orderInfo.order')} #{item.order_info.id}
-                    </span>
-                  </p>
-                  <p className="text-sm text-white/90 mt-1">
-                    {t('portfolio.orderInfo.client')}: {item.order_info.client_name}
-                  </p>
-                </div>
+        <div className="shrink-0 max-h-[35dvh] overflow-y-auto px-4 sm:px-6 py-4">
+          <div className="max-w-3xl mx-auto">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="image-viewer-title" tabIndex={-1} className="text-lg font-bold break-words focus:outline-none">{item.title}</h2>
+              {items.length > 1 && (
+                <span className="text-sm text-white/75 tabular-nums whitespace-nowrap">{currentIndex + 1} / {items.length}</span>
               )}
             </div>
-            
-            {hasMultipleImages && (
-              <div className="text-sm text-white/70 whitespace-nowrap">
-                {currentIndex + 1} / {items.length}
-              </div>
-            )}
+            <p className="text-sm text-white/75 flex flex-wrap items-center gap-x-2">
+              {item.created_at && new Date(item.created_at).toLocaleDateString(getDateLocale(i18n.language), { dateStyle: 'long' })}
+              {item.order_info && (
+                <span className="inline-flex items-center gap-1">
+                  <CheckCircle size={14} aria-hidden="true" />
+                  {t('portfolio.verified')}, {t('orders.orderNumber', { number: item.order_info.id }).toLowerCase()}
+                </span>
+              )}
+            </p>
+            {item.description && <p className="mt-2 text-white/90 break-words">{item.description}</p>}
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
+
+const ImageViewerModal = ({ isOpen, ...props }) => (isOpen && props.item ? <ImageViewer {...props} /> : null);
 
 export default ImageViewerModal;

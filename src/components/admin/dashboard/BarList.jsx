@@ -1,0 +1,36 @@
+import { formatNumber } from '../../../utils/dashboardHelpers';
+
+/**
+ * Cantidades por categoría: una barra por fila y la cifra al lado, así que no
+ * hace falta ni eje ni leyenda.
+ * @param {{key: string, label: string, value: number}[]} items
+ * @param {number} [total] - Si llega, junto a la cifra sale el porcentaje
+ */
+const BarList = ({ items, total }) => {
+  const max = Math.max(...items.map((item) => item.value), 1);
+
+  return (
+    <ul className="space-y-4">
+      {items.map(({ key, label, value }) => (
+        <li key={key}>
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="text-neutral-dark">{label}</span>
+            <span className="tabular-nums text-neutral-dark font-semibold">
+              {formatNumber(value)}
+              {total > 0 && (
+                <span className="inline-block w-16 text-right text-sm font-normal text-muted">
+                  {((value / total) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %
+                </span>
+              )}
+            </span>
+          </div>
+          <div className="mt-1.5 h-2 rounded-r bg-neutral-light" aria-hidden="true">
+            <div className="h-full rounded-r bg-primary" style={{ width: `${(value / max) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+export default BarList;

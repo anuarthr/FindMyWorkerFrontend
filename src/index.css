@@ -10,16 +10,52 @@
   --color-neutral-light: #EFE6DD;
   
   --color-surface: #FFFFFF;
+  /* Fondo de página: más claro que neutral-light, que queda para avatares y detalles */
+  --color-page: #F7F2ED;
 
-  /* Estados de órdenes */
-  --color-status-completed:  #22c55e;
-  --color-status-pending:    #f59e0b;
-  --color-status-accepted:   #3b82f6;
-  --color-status-inEscrow:   #8b5cf6;
-  --color-status-cancelled:  #ef4444;
+  /* Texto secundario: 6,4:1 sobre blanco y 5,8:1 sobre el fondo de página */
+  --color-muted: #6B5D54;
+
+  /* Líneas: `line` separa, `line-strong` es el borde de campos y botones (3:1) */
+  --color-line: #E3D9CF;
+  --color-line-strong: #9C8C81;
 
   /* Tipografías: las del sistema (Segoe UI en Windows, San Francisco en Apple, Roboto en
      Android). No se descarga ninguna fuente y el texto sale con la primera pintura. */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: var(--font-sans);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-neutral-dark);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* El mismo foco de teclado en todo lo que se puede pulsar */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background-color: rgb(46 36 30 / 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

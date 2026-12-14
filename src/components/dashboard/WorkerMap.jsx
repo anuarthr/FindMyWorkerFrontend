@@ -1,8 +1,10 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { userIcon, workerIcon } from '../../utils/mapIcons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Star } from 'lucide-react';
+import Button from '../ui/Button';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import 'leaflet/dist/leaflet.css';
 
@@ -33,7 +35,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
         {userLocation && (
           <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
-            <Popup><div className="text-center font-bold text-neutral-dark">{t('workerMap.youAreHere')}</div></Popup>
+            <Popup><span className="font-semibold text-neutral-dark">{t('workerMap.youAreHere')}</span></Popup>
           </Marker>
         )}
 
@@ -45,38 +47,32 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
           const userData = worker.user || worker;
           const fullName = getFullName(userData, t('workerCard.defaultName'));
-          const avatar = getAvatarUrl(userData);
 
           return (
             <Marker key={worker.id} position={[lat, lng]} icon={workerIcon}>
               <Popup>
-                <div className="min-w-[180px] p-1">
-                   {/* Cabecera con Avatar pequeño y Nombre */}
-                   <div className="flex items-center gap-3 mb-2">
-                      <img src={avatar} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-primary" />
-                      <div>
-                        <h3 className="font-bold text-neutral-dark text-sm leading-tight capitalize">
-                            {fullName}
-                        </h3>
-                        <p className="text-xs font-semibold text-primary">
-                            {getProfessionLabel(t, worker.profession)}
-                        </p>
-                      </div>
-                   </div>
-
-                   <div className="flex justify-between items-center border-t border-gray-200 pt-2 mt-1">
-                      <span className="font-bold text-neutral-dark text-sm">
-                        {formatHourlyRate(worker.hourly_rate) || t('workerCard.noRate')}
-                      </span>
-                      <span className="text-xs text-yellow-600 font-bold bg-yellow-50 px-1 rounded">
-                        ★ {worker.average_rating}
-                      </span>
-                   </div>
-                   
-                   <button className="w-full min-h-11 mt-2 bg-neutral-dark text-white text-sm font-semibold rounded-lg cursor-pointer hover:bg-neutral-dark/90"
-                    onClick={() => navigate(`/worker/${worker.id}`)}>
-                      {t('workerMap.viewFullProfile')}
-                   </button>
+                <div className="min-w-44">
+                  <div className="flex items-center gap-3">
+                    <img src={getAvatarUrl(userData)} alt="" className="w-10 h-10 rounded-full object-cover bg-neutral-light" />
+                    <div>
+                      <h3 className="text-sm font-bold text-neutral-dark leading-tight capitalize">{fullName}</h3>
+                      <span className="text-sm text-muted">{getProfessionLabel(t, worker.profession)}</span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between text-sm my-3">
+                    <span className="font-bold text-neutral-dark">{formatHourlyRate(worker.hourly_rate) || t('workerCard.noRate')}</span>
+                    <span className="inline-flex items-center gap-1 text-neutral-dark">
+                      {parseFloat(worker.average_rating) > 0 ? (
+                        <>
+                          <Star size={14} className="text-primary fill-current" aria-hidden="true" />
+                          {parseFloat(worker.average_rating).toFixed(1)}
+                        </>
+                      ) : t('workerCard.noRating')}
+                    </span>
+                  </div>
+                  <Button variant="secondary" className="w-full px-4 text-sm" onClick={() => navigate(`/worker/${worker.id}`)}>
+                    {t('workerCard.viewProfile')}
+                  </Button>
                 </div>
               </Popup>
             </Marker>

@@ -12,7 +12,7 @@ const PasswordToggle = ({ visible, onToggle, disabled = false }) => {
       onClick={onToggle}
       disabled={disabled}
       aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
-      className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-neutral-dark/50 hover:text-neutral-dark transition-colors disabled:opacity-50 cursor-pointer"
+      className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-muted hover:text-neutral-dark transition-colors disabled:opacity-50 cursor-pointer"
     >
       <Icon size={20} aria-hidden="true" />
     </button>

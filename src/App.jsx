@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ChatProvider } from './context/ChatContext';
 import { wakeBackend } from './api/axios';
@@ -14,8 +13,8 @@ import Dashboard from './pages/Dashboard';
 import UserProfile from './pages/UserProfile';
 import ChangePassword from './pages/ChangePassword';
 import ProtectedRoute from './components/ProtectedRoute';
+import Loading from './components/ui/Loading';
 import FloatingChatManager from './components/chat/FloatingChatManager';
-import ChatInboxLauncher from './components/chat/ChatInboxLauncher';
 
 // Rutas con dependencias pesadas (Leaflet, recharts, mapa de portfolio) se
 // cargan bajo demanda para reducir el bundle inicial.
@@ -27,11 +26,7 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage')
 const WorkerPublicProfile = lazy(() => import('./components/dashboard/WorkerPublicProfile'));
 const OrderDetail = lazy(() => import('./pages/OrderDetail'));
 
-const RouteFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-neutral-light">
-    <Loader2 className="animate-spin text-primary" size={40} />
-  </div>
-);
+const RouteFallback = () => <Loading className="min-h-screen" />;
 
 function App() {
   // Dispara un ping silencioso al backend al montar la app para empezar
@@ -146,20 +141,19 @@ function App() {
           </Suspense>
 
           <FloatingChatManager />
-          <ChatInboxLauncher />
           <Toaster
             position="top-right"
+            containerStyle={{ top: 76 }}
             toastOptions={{
               duration: 4000,
               style: {
-                background: '#4A3B32',
-                color: '#EFE6DD',
-                fontFamily: 'Inter, system-ui, sans-serif',
-                fontSize: '14px',
-                borderRadius: '12px',
+                background: 'var(--color-neutral-dark)',
+                color: '#FFFFFF',
+                fontSize: '15px',
+                borderRadius: '8px',
               },
-              success: { iconTheme: { primary: '#556B2F', secondary: '#EFE6DD' } },
-              error: { iconTheme: { primary: '#C04A3E', secondary: '#EFE6DD' } },
+              success: { iconTheme: { primary: '#86EFAC', secondary: '#4A3B32' } },
+              error: { iconTheme: { primary: '#FCA5A5', secondary: '#4A3B32' } },
             }}
           />
         </ChatProvider>

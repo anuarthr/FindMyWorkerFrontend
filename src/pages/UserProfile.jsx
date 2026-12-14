@@ -5,23 +5,87 @@
  * @module pages/UserProfile
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { getUserProfile, updateUserProfile } from '../api/users';
-import {
-  Save, ArrowLeft, Loader2, User, Mail,
-  Phone, MapPin, Home, CheckCircle, AlertCircle,
-  Camera, X
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { getAvatarUrl } from '../utils/profileHelpers';
+import { useAuth } from '../context/AuthContext';
+import { getUserProfile, updateUserProfile } from '../api/users';
 import LocationPicker from '../components/LocationPicker';
+import AvatarInput from '../components/forms/AvatarInput';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import { RangeInput, TextInput } from '../components/ui/Field';
+import { FormActions, FormSection, FormSheet, Page, PageHeader, PageLoading } from '../components/ui/Page';
+import { useFormErrors } from '../hooks/useFormErrors';
+import { usePhotoFile } from '../hooks/usePhotoFile';
 import { loadClientLocation, saveClientLocation, clearClientLocation } from '../utils/clientLocation';
+import { readApiErrors } from '../utils/formErrors';
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const DEFAULT_RADIUS_KM = 20;
+
+/**
+ * Punto desde el que el cliente busca trabajadores. Tiene su propio guardado
+ * porque vive en este dispositivo y no en la cuenta.
+ */
+const PreferredLocation = () => {
+  const { t } = useTranslation();
+  const [location, setLocation] = useState(() => loadClientLocation());
+  const radiusKm = location?.radiusKm || DEFAULT_RADIUS_KM;
+
+  const handleLocationChange = useCallback((lat, lng) => {
+    setLocation((prev) => ({ lat, lng, radiusKm: prev?.radiusKm || DEFAULT_RADIUS_KM }));
+  }, []);
+
+  const handleRadiusChange = (event) => {
+    const value = parseInt(event.target.value, 10) || DEFAULT_RADIUS_KM;
+    setLocation((prev) => ({ lat: prev?.lat ?? null, lng: prev?.lng ?? null, radiusKm: value }));
+  };
+
+  const handleSave = () => {
+    if (!location?.lat || !location?.lng) {
+      toast.error(t('userProfile.locationMissing'));
+      return;
+    }
+    saveClientLocation(location.lat, location.lng, location.radiusKm);
+    toast.success(t('userProfile.locationSaved'));
+  };
+
+  const handleClear = () => {
+    clearClientLocation();
+    setLocation(null);
+    toast.success(t('userProfile.locationCleared'));
+  };
+
+  return (
+    <FormSheet>
+      <FormSection title={t('userProfile.locationTitle')} description={t('userProfile.locationSubtitle')}>
+        <LocationPicker
+          latitude={location?.lat ?? null}
+          longitude={location?.lng ?? null}
+          onLocationChange={handleLocationChange}
+        />
+        <RangeInput
+          label={t('userProfile.locationRadiusLabel')}
+          valueLabel={`${radiusKm} km`}
+          min="5"
+          max="100"
+          step="5"
+          minLabel="5 km"
+          maxLabel="100 km"
+          value={radiusKm}
+          onChange={handleRadiusChange}
+        />
+      </FormSection>
+      <FormActions>
+        {location && (
+          <Button variant="quiet" onClick={handleClear}>{t('userProfile.locationClear')}</Button>
+        )}
+        <Button variant="secondary" onClick={handleSave}>{t('userProfile.locationSave')}</Button>
+      </FormActions>
+    </FormSheet>
+  );
+};
 
 /**
  * Componente de perfil de usuario
@@ -31,42 +95,11 @@ const UserProfile = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
+  const photo = usePhotoFile();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-
-  const [avatarFile, setAvatarFile] = useState(null);
-  const [avatarPreview, setAvatarPreview] = useState(null);
-  const avatarInputRef = useRef(null);
-
-  const [clientLocation, setClientLocation] = useState(() => loadClientLocation());
-  const isClient = user?.role === 'CLIENT';
-
-  const handleLocationChange = useCallback((lat, lng) => {
-    setClientLocation((prev) => ({ lat, lng, radiusKm: prev?.radiusKm || 20 }));
-  }, []);
-
-  const handleRadiusChange = useCallback((e) => {
-    const value = parseInt(e.target.value, 10) || 20;
-    setClientLocation((prev) => prev ? { ...prev, radiusKm: value } : { lat: null, lng: null, radiusKm: value });
-  }, []);
-
-  const handleClearLocation = useCallback(() => {
-    clearClientLocation();
-    setClientLocation(null);
-    toast.success(t('userProfile.locationCleared', 'Ubicación borrada'));
-  }, [t]);
-
-  const handleSaveLocation = useCallback(() => {
-    if (!clientLocation?.lat || !clientLocation?.lng) {
-      toast.error(t('userProfile.locationMissing', 'Selecciona un punto en el mapa primero.'));
-      return;
-    }
-    saveClientLocation(clientLocation.lat, clientLocation.lng, clientLocation.radiusKm);
-    toast.success(t('userProfile.locationSaved', 'Ubicación guardada'));
-  }, [clientLocation, t]);
-
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -89,11 +122,11 @@ const UserProfile = () => {
           address: data.address || '',
           city: data.city || '',
           state: data.state || '',
-          country: data.country || 'México',
+          country: data.country || 'Colombia',
           postal_code: data.postal_code || '',
         });
       } catch (err) {
-        console.error("Error cargando perfil:", err);
+        console.error('Error cargando perfil:', err);
         setError(t('userProfile.loadError'));
       } finally {
         setFetching(false);
@@ -102,468 +135,110 @@ const UserProfile = () => {
     fetchProfile();
   }, [t]);
 
-  /**
-   * Maneja cambios en los campos del formulario
-   */
-  const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  }, []);
+  const handleChange = ({ target: { name, value } }) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    clearError(name);
+  };
 
-  /**
-   * Selección de avatar: valida tipo y peso (5MB), genera preview blob:.
-   * No sube nada hasta que el usuario confirme el formulario.
-   */
-  const handleAvatarChange = useCallback((e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!ACCEPTED_AVATAR_TYPES.includes(file.type)) {
-      setError(t('userProfile.avatarTypeError', 'Formato no soportado. Usa JPG, PNG o WEBP.'));
-      e.target.value = '';
-      return;
-    }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setError(t('userProfile.avatarSizeError', 'La imagen excede 5MB.'));
-      e.target.value = '';
-      return;
-    }
-
-    setError('');
-    setAvatarFile(file);
-    setAvatarPreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
-  }, [t]);
-
-  const handleAvatarClear = useCallback(() => {
-    setAvatarFile(null);
-    setAvatarPreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    if (avatarInputRef.current) avatarInputRef.current.value = '';
-  }, []);
-
-  useEffect(() => () => {
-    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
-  }, [avatarPreview]);
+  /** Propiedades comunes de cada campo de texto */
+  const field = (name) => ({
+    name,
+    value: formData[name],
+    error: errors[name],
+    onChange: handleChange,
+    disabled: loading,
+  });
 
   /**
    * Maneja envío del formulario.
-   * Si hay avatarFile → multipart/form-data (backend acepta PATCH multipart
-   * desde el fix reciente). Sin avatar → JSON como antes.
+   * Con foto nueva va en multipart/form-data; sin ella, en JSON.
    */
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-    setSuccess(false);
 
+    const hasErrors = showErrors({
+      first_name: !formData.first_name.trim() && t('auth.nameRequired'),
+      last_name: !formData.last_name.trim() && t('auth.lastNameRequired'),
+    });
+    if (hasErrors) return;
+
+    setLoading(true);
     try {
       let payload = formData;
-      if (avatarFile) {
-        const fd = new FormData();
-        Object.entries(formData).forEach(([k, v]) => {
-          if (v !== null && v !== undefined && v !== '') fd.append(k, v);
+      if (photo.file) {
+        payload = new FormData();
+        Object.entries(formData).forEach(([key, value]) => {
+          if (value) payload.append(key, value);
         });
-        fd.append('avatar', avatarFile);
-        payload = fd;
+        payload.append('avatar', photo.file);
       }
 
       const updatedUser = await updateUserProfile(payload);
-      setUser(prev => ({ ...prev, ...updatedUser }));
-      setSuccess(true);
-      handleAvatarClear();
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1500);
+      setUser((prev) => ({ ...prev, ...updatedUser }));
+      toast.success(t('userProfile.saveSuccess'));
+      navigate('/dashboard');
     } catch (err) {
-      const errorMsg = err.response?.data?.detail ||
-                       Object.values(err.response?.data || {}).flat().join(', ') ||
-                       t('userProfile.saveError');
-      setError(errorMsg);
-    } finally {
+      const { fields, general } = readApiErrors(
+        err,
+        Object.keys(formData),
+        err.response ? t('userProfile.saveError') : t('errors.network'),
+      );
+      setError(general);
+      setTimeout(() => showErrors(fields));
       setLoading(false);
     }
-  }, [formData, avatarFile, navigate, setUser, t, handleAvatarClear]);
+  };
 
-  if (fetching) {
-    return (
-      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
-          <p className="text-neutral-dark/60 font-medium">{t('common.loading')}</p>
-        </div>
-      </div>
-    );
-  }
+  if (fetching) return <PageLoading />;
 
   return (
-    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
-        
-        {/* Header */}
-        <div className="mb-6">
-          <button 
-            onClick={() => navigate('/dashboard')} 
-            className="flex items-center min-h-11 text-neutral-dark/70 hover:text-primary mb-2 text-sm font-medium transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
-            {t('common.backToDashboard')}
-          </button>
+    <Page width="form">
+      <PageHeader title={t('userProfile.title')} />
 
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h1 className="font-heading text-3xl font-bold text-neutral-dark mb-2">
-              {t('userProfile.title')}
-            </h1>
-            <p className="text-neutral-dark/60">{t('userProfile.subtitle')}</p>
-          </div>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+        <FormSheet>
+          <FormSection title={t('userProfile.personalInfoTitle')}>
+            <AvatarInput user={user} photo={photo} disabled={loading} />
+            <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
+              <TextInput label={t('userProfile.firstName')} autoComplete="given-name" {...field('first_name')} />
+              <TextInput label={t('userProfile.lastName')} autoComplete="family-name" {...field('last_name')} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-neutral-dark">{t('userProfile.email')}</p>
+              <p className="text-neutral-dark mt-0.5 break-words">{user?.email}</p>
+              <p className="text-sm text-muted mt-0.5">{t('userProfile.emailReadOnly')}</p>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title={t('userProfile.contactInfoTitle')}
+            description={t('userProfile.contactInfoSubtitle')}
+          >
+            <TextInput type="tel" label={t('userProfile.phoneNumber')} autoComplete="tel" maxLength={20} {...field('phone_number')} />
+            <TextInput label={t('userProfile.address')} autoComplete="street-address" maxLength={255} {...field('address')} />
+            <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
+              <TextInput label={t('userProfile.city')} autoComplete="address-level2" maxLength={100} {...field('city')} />
+              <TextInput label={t('userProfile.state')} autoComplete="address-level1" maxLength={100} {...field('state')} />
+              <TextInput label={t('userProfile.country')} autoComplete="country-name" maxLength={100} {...field('country')} />
+              <TextInput label={t('userProfile.postalCode')} autoComplete="postal-code" inputMode="numeric" maxLength={10} {...field('postal_code')} />
+            </div>
+          </FormSection>
+
+          <FormActions message={error && <Alert>{error}</Alert>}>
+            <Button type="submit" loading={loading}>
+              {loading ? t('common.saving') : t('userProfile.saveButton')}
+            </Button>
+          </FormActions>
+        </FormSheet>
+      </form>
+
+      {user?.role === 'CLIENT' && (
+        <div className="mt-6">
+          <PreferredLocation />
         </div>
-
-        {/* Alerts */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
-            <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
-            <p className="text-red-700 text-sm font-medium">{error}</p>
-          </div>
-        )}
-
-        {success && (
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
-            <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
-            <p className="text-green-700 text-sm font-medium">{t('userProfile.saveSuccess')}</p>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
-          {/* Personal Information Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6 hover:shadow-md transition-shadow">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-6 flex items-center gap-2">
-              <User size={24} className="text-primary" />
-              {t('userProfile.personalInfoTitle')}
-            </h2>
-
-            <div className="space-y-5">
-              {/* Avatar */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-3">
-                  {t('userProfile.avatarLabel', 'Foto de perfil')}
-                </label>
-                <div className="flex items-center gap-5">
-                  <div className="relative shrink-0">
-                    <img
-                      src={avatarPreview || getAvatarUrl(user)}
-                      alt="avatar"
-                      className="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-sm"
-                    />
-                    {avatarPreview && (
-                      <button
-                        type="button"
-                        onClick={handleAvatarClear}
-                        className="absolute -top-1 -right-1 bg-white border border-neutral-dark/20 rounded-full p-1 shadow hover:bg-red-50 hover:border-red-300 transition-colors"
-                        title={t('userProfile.avatarRemove', 'Quitar selección')}
-                      >
-                        <X size={14} className="text-red-600" />
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <input
-                      ref={avatarInputRef}
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleAvatarChange}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => avatarInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 min-h-11 px-3 sm:px-4 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
-                    >
-                      <Camera size={18} className="shrink-0" aria-hidden="true" />
-                      {avatarFile
-                        ? t('userProfile.avatarChange', 'Cambiar imagen')
-                        : t('userProfile.avatarUpload', 'Subir nueva imagen')}
-                    </button>
-                    <p className="text-xs text-neutral-dark/50 mt-2">
-                      {t('userProfile.avatarHint', 'JPG, PNG o WEBP. Máximo 5MB.')}
-                    </p>
-                    {avatarFile && (
-                      <p className="text-xs text-primary mt-1 font-medium truncate max-w-xs">
-                        {avatarFile.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* First Name */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                  {t('userProfile.firstName')}
-                </label>
-                <input
-                  type="text"
-                  name="first_name"
-                  value={formData.first_name}
-                  onChange={handleChange}
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  placeholder="Juan"
-                  required
-                />
-              </div>
-
-              {/* Last Name */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                  {t('userProfile.lastName')}
-                </label>
-                <input
-                  type="text"
-                  name="last_name"
-                  value={formData.last_name}
-                  onChange={handleChange}
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  placeholder="Pérez"
-                  required
-                />
-              </div>
-
-              {/* Email - Read only */}
-              <div>
-                <label className="text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <Mail size={16} />
-                  {t('userProfile.email')}
-                </label>
-                <input
-                  type="email"
-                  value={user?.email || ''}
-                  disabled
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl bg-neutral-dark/5 text-neutral-dark/50 cursor-not-allowed"
-                />
-                <p className="text-xs text-neutral-dark/50 mt-1.5">
-                  {t('userProfile.emailReadOnly')}
-                </p>
-              </div>
-
-              {/* Role - Read only */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                  {t('userProfile.role')}
-                </label>
-                <input
-                  type="text"
-                  value={t(`common.role_${user?.role}`) || ''}
-                  disabled
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl bg-neutral-dark/5 text-neutral-dark/50 cursor-not-allowed"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Information Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6 hover:shadow-md transition-shadow">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-2 flex items-center gap-2">
-              <Phone size={24} className="text-primary" />
-              {t('userProfile.contactInfoTitle')}
-            </h2>
-            <p className="text-sm text-neutral-dark/60 mb-6">
-              {t('userProfile.contactInfoSubtitle')}
-            </p>
-
-            <div className="space-y-5">
-              {/* Phone Number */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                  {t('userProfile.phoneNumber')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                </label>
-                <input
-                  type="tel"
-                  name="phone_number"
-                  value={formData.phone_number}
-                  onChange={handleChange}
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  placeholder="+57 300 123 4567"
-                />
-              </div>
-
-              {/* Address */}
-              <div>
-                <label className="text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <Home size={16} />
-                  {t('userProfile.address')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  placeholder="Calle 22 # 14-30"
-                />
-              </div>
-
-              {/* City & State */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                    <MapPin size={16} />
-                    {t('userProfile.city')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleChange}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="Santa Marta"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                    {t('userProfile.state')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="state"
-                    value={formData.state}
-                    onChange={handleChange}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="Magdalena"
-                  />
-                </div>
-              </div>
-
-              {/* Country & Postal Code */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                    {t('userProfile.country')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="country"
-                    value={formData.country}
-                    onChange={handleChange}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="Colombia"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-2">
-                    {t('userProfile.postalCode')} <span className="text-neutral-dark/40 font-normal">({t('common.optional')})</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="postal_code"
-                    value={formData.postal_code}
-                    onChange={handleChange}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="470004"
-                    maxLength="10"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Ubicación preferida — solo para clientes */}
-          {isClient && (
-            <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6 hover:shadow-md transition-shadow">
-              <h2 className="font-heading text-xl font-bold text-neutral-dark mb-2 flex items-center gap-2">
-                <MapPin size={24} className="text-primary" />
-                {t('userProfile.locationTitle', 'Ubicación preferida')}
-              </h2>
-              <p className="text-sm text-neutral-dark/60 mb-4">
-                {t('userProfile.locationSubtitle', 'Define tu punto base para que el catálogo priorice trabajadores cercanos. Se guarda en este dispositivo, no en tu cuenta.')}
-              </p>
-
-              <div className="rounded-xl border border-neutral-dark/10 overflow-hidden bg-gray-50">
-                <LocationPicker
-                  latitude={clientLocation?.lat ?? null}
-                  longitude={clientLocation?.lng ?? null}
-                  onLocationChange={handleLocationChange}
-                />
-              </div>
-
-              <div className="mt-4 space-y-3">
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-1">
-                    {t('userProfile.locationRadiusLabel', 'Radio de búsqueda')}: {clientLocation?.radiusKm || 20} km
-                  </label>
-                  <input
-                    type="range"
-                    min="5"
-                    max="100"
-                    step="5"
-                    value={clientLocation?.radiusKm || 20}
-                    onChange={handleRadiusChange}
-                    aria-label={t('userProfile.locationRadiusLabel', 'Radio de búsqueda')}
-                    className="w-full h-11 accent-primary cursor-pointer"
-                  />
-                  <div className="flex justify-between text-xs text-neutral-dark/40 mt-1">
-                    <span>5 km</span>
-                    <span>100 km</span>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSaveLocation}
-                    className="flex-1 bg-primary hover:bg-primary-hover text-white font-semibold py-2.5 rounded-xl transition-colors"
-                  >
-                    {t('userProfile.locationSave', 'Guardar ubicación')}
-                  </button>
-                  {clientLocation && (
-                    <button
-                      type="button"
-                      onClick={handleClearLocation}
-                      className="px-4 py-2.5 border border-neutral-dark/20 hover:border-red-300 hover:text-red-600 text-neutral-dark font-medium rounded-xl transition-colors"
-                    >
-                      {t('userProfile.locationClear', 'Borrar')}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading || success}
-            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={22} />
-                {t('common.saving')}
-              </>
-            ) : success ? (
-              <>
-                <CheckCircle size={22} />
-                {t('userProfile.saveSuccess')}
-              </>
-            ) : (
-              <>
-                <Save size={22} className="group-hover:scale-110 transition-transform" />
-                {t('common.save')}
-              </>
-            )}
-          </button>
-        </form>
-      </div>
-    </div>
+      )}
+    </Page>
   );
 };
 

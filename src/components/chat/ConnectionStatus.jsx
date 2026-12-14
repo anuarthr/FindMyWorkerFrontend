@@ -1,41 +1,20 @@
-import { Wifi, WifiOff, RefreshCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const ConnectionStatus = ({ isConnected, isReconnecting, onReconnect }) => {
+/** Estado de la conexión del chat. Conectado es lo normal y no se anuncia con colores. */
+const ConnectionStatus = ({ isConnected, isReconnecting }) => {
   const { t } = useTranslation();
 
-  if (isConnected) {
-    return (
-      <div className="flex items-center gap-1.5 text-green-300 text-xs">
-        <Wifi size={14} aria-hidden="true" />
-        <span className="font-medium">{t('chat.connected')}</span>
-      </div>
-    );
-  }
-
+  if (isConnected) return <span>{t('chat.connected')}</span>;
   if (isReconnecting) {
     return (
-      <div className="flex items-center gap-1.5 text-amber-200 text-xs">
-        <RefreshCw size={14} aria-hidden="true" className="animate-spin" />
-        <span className="font-medium">{t('chat.reconnecting')}</span>
-      </div>
+      <span className="inline-flex items-center gap-1.5 text-amber-800 font-medium">
+        <Loader2 size={14} aria-hidden="true" className="animate-spin" />
+        {t('chat.reconnecting')}
+      </span>
     );
   }
-
-  return (
-    <div className="flex items-center gap-1.5 text-red-200 text-xs">
-      <WifiOff size={14} aria-hidden="true" />
-      <span className="font-medium">{t('chat.disconnected')}</span>
-      {onReconnect && (
-        <button
-          onClick={onReconnect}
-          className="ml-2 text-xs underline hover:text-white"
-        >
-          {t('chat.retry')}
-        </button>
-      )}
-    </div>
-  );
+  return <span className="text-red-700 font-medium">{t('chat.disconnected')}</span>;
 };
 
 export default ConnectionStatus;

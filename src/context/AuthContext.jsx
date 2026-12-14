@@ -99,7 +99,7 @@ export const AuthProvider = ({ children }) => {
       console.error('Error en login:', error);
       return { 
         success: false, 
-        error: error.response?.data?.detail || "Credenciales inválidas" 
+        error: error.response ? error.response.data?.detail || "Credenciales inválidas" : "NETWORK" 
       };
     }
   }, []);

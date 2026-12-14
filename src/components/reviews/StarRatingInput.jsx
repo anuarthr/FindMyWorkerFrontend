@@ -1,15 +1,16 @@
 /**
- * @fileoverview Componente interactivo de selección de rating con accesibilidad por teclado
+ * @fileoverview Selección de calificación con estrellas
  */
 
-import { Star, AlertCircle } from 'lucide-react';
-import { useState, useCallback } from 'react';
+import { Star } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 
 /**
- * StarRatingInput - Selector interactivo de calificación con estrellas
- * 
+ * StarRatingInput - Calificación de 1 a 5. Son botones de radio de verdad:
+ * el teclado los recorre con las flechas sin código propio.
+ *
  * @param {Object} props
  * @param {number} props.value - Valor actual de calificación (1-5)
  * @param {Function} props.onChange - Callback cuando cambia la calificación
@@ -18,101 +19,43 @@ import PropTypes from 'prop-types';
  */
 const StarRatingInput = ({ value, onChange, disabled = false, error }) => {
   const { t } = useTranslation();
-  const [hoveredStar, setHoveredStar] = useState(0);
-
-  const handleStarClick = useCallback((rating) => {
-    if (!disabled) {
-      onChange(rating);
-    }
-  }, [disabled, onChange]);
-
-  const handleKeyDown = useCallback((e, rating) => {
-    if (disabled) return;
-
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const nextRating = Math.min(5, rating + 1);
-      onChange(nextRating);
-      document.getElementById(`star-${nextRating}`)?.focus();
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const prevRating = Math.max(1, rating - 1);
-      onChange(prevRating);
-      document.getElementById(`star-${prevRating}`)?.focus();
-    }
-  }, [disabled, onChange]);
+  const [hovered, setHovered] = useState(0);
+  const filledUpTo = hovered || value;
 
   return (
-    <div className="space-y-2">
-      <fieldset 
-        className="flex flex-col gap-3"
-        disabled={disabled}
-      >
-        <legend className="text-sm font-medium text-neutral-dark mb-1">
-          {t('reviews.selectRating')}
-        </legend>
-
-        <div 
-          className="flex items-center gap-1"
-          role="radiogroup"
-          aria-label={t('reviews.rating')}
-        >
-          {[1, 2, 3, 4, 5].map((rating) => {
-            const isSelected = value === rating;
-            const isHovered = hoveredStar >= rating;
-            const shouldFill = isSelected || (hoveredStar > 0 ? isHovered : value >= rating);
-
-            return (
-              <label
-                key={rating}
-                htmlFor={`star-${rating}`}
-                className={`cursor-pointer transition-transform ${
-                  !disabled ? 'hover:scale-110' : 'cursor-not-allowed opacity-50'
-                }`}
-                onMouseEnter={() => !disabled && setHoveredStar(rating)}
-                onMouseLeave={() => !disabled && setHoveredStar(0)}
-              >
-                <input
-                  type="radio"
-                  id={`star-${rating}`}
-                  name="rating"
-                  value={rating}
-                  checked={isSelected}
-                  onChange={() => handleStarClick(rating)}
-                  onKeyDown={(e) => handleKeyDown(e, rating)}
-                  disabled={disabled}
-                  className="sr-only"
-                  aria-label={t('reviews.starAria', { count: rating })}
-                />
-                <Star
-                  className={`w-8 h-8 transition-colors ${
-                    shouldFill 
-                      ? 'text-primary' 
-                      : 'text-gray-300'
-                  }`}
-                  fill={shouldFill ? 'currentColor' : 'none'}
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              </label>
-            );
-          })}
-        </div>
-
+    <fieldset disabled={disabled} aria-describedby={error ? 'rating-error' : undefined}>
+      <legend className="text-sm font-semibold text-neutral-dark">{t('reviews.selectRating')}</legend>
+      <div className="flex items-center -ml-1.5 mt-0.5" onMouseLeave={() => setHovered(0)}>
+        {[1, 2, 3, 4, 5].map((rating) => (
+          <label
+            key={rating}
+            onMouseEnter={() => !disabled && setHovered(rating)}
+            className="w-11 h-11 flex items-center justify-center rounded-lg cursor-pointer has-disabled:cursor-not-allowed has-focus-visible:outline-2 has-focus-visible:outline-primary"
+          >
+            <input
+              type="radio"
+              name="rating"
+              value={rating}
+              checked={value === rating}
+              onChange={() => onChange(rating)}
+              aria-label={t('reviews.starAria', { count: rating })}
+              className="sr-only"
+            />
+            <Star
+              size={30}
+              strokeWidth={1.75}
+              fill={rating <= filledUpTo ? 'currentColor' : 'none'}
+              className={rating <= filledUpTo ? 'text-primary' : 'text-line-strong'}
+              aria-hidden="true"
+            />
+          </label>
+        ))}
         {value > 0 && (
-          <p className="text-sm text-neutral-dark/70" aria-live="polite">
-            {t('reviews.starAria', { count: value })}
-          </p>
+          <span className="ml-2 text-sm text-muted" aria-hidden="true">{t('reviews.starAria', { count: value })}</span>
         )}
-      </fieldset>
-
-      {error && (
-        <p className="text-sm text-red-600 flex items-center gap-1">
-          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-          {error}
-        </p>
-      )}
-    </div>
+      </div>
+      {error && <p id="rating-error" className="text-sm font-medium text-red-700 mt-1">{error}</p>}
+    </fieldset>
   );
 };
 
