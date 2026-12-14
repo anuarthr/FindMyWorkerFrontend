@@ -211,9 +211,9 @@ const UserProfile = () => {
         <div className="mb-6">
           <button 
             onClick={() => navigate('/dashboard')} 
-            className="group flex items-center text-neutral-dark/60 hover:text-primary mb-4 text-sm font-medium transition-all"
+            className="flex items-center min-h-11 text-neutral-dark/70 hover:text-primary mb-2 text-sm font-medium transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> 
+            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
             {t('common.backToDashboard')}
           </button>
 
@@ -285,9 +285,9 @@ const UserProfile = () => {
                     <button
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
+                      className="inline-flex items-center gap-2 min-h-11 px-3 sm:px-4 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
                     >
-                      <Camera size={18} />
+                      <Camera size={18} className="shrink-0" aria-hidden="true" />
                       {avatarFile
                         ? t('userProfile.avatarChange', 'Cambiar imagen')
                         : t('userProfile.avatarUpload', 'Subir nueva imagen')}
@@ -507,7 +507,8 @@ const UserProfile = () => {
                     step="5"
                     value={clientLocation?.radiusKm || 20}
                     onChange={handleRadiusChange}
-                    className="w-full accent-primary"
+                    aria-label={t('userProfile.locationRadiusLabel', 'Radio de búsqueda')}
+                    className="w-full h-11 accent-primary cursor-pointer"
                   />
                   <div className="flex justify-between text-xs text-neutral-dark/40 mt-1">
                     <span>5 km</span>

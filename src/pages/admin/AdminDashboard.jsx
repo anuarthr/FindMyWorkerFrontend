@@ -2,16 +2,17 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
-import { CheckCircle, XCircle, ShieldAlert, UserCheck, Loader2, BarChart2 } from 'lucide-react';
+import { CheckCircle, MapPin, MapPinOff, UserCheck, Loader2, BarChart2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppNavbar from '../../components/common/AppNavbar';
+import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // 1. Cargar lista de pendientes al montar
   useEffect(() => {
@@ -27,7 +28,7 @@ const AdminDashboard = () => {
         if (err.response && (err.response.status === 401 || err.response.status === 403)) {
           navigate('/login'); 
         } else {
-          setError('No se pudo conectar con el servidor de administración.');
+          setLoadFailed(true);
         }
         setWorkers([]);
       } finally {
@@ -45,11 +46,11 @@ const AdminDashboard = () => {
 
     try {
       await api.post(`/admin/workers/${workerId}/approve/`);
-      toast.success(t('admin.approveSuccess', 'Trabajador aprobado'));
+      toast.success(t('admin.approveSuccess'));
     } catch (err) {
       console.error("Error aprobando:", err);
       setWorkers(originalWorkers);
-      toast.error(t('admin.approveError', 'No se pudo aprobar al trabajador.'));
+      toast.error(t('admin.approveError'));
     }
   };
 
@@ -59,116 +60,84 @@ const AdminDashboard = () => {
   // /admin/dashboard el header desaparecía durante la carga inicial.
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-neutral-light">
       <AppNavbar />
-      <div className="p-6 md:p-10">
-      <div className="max-w-6xl mx-auto">
-
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-neutral-dark text-white rounded-lg shadow-lg">
-              <ShieldAlert size={32} />
-            </div>
-            <div>
-              <h1 className="font-heading text-3xl font-bold text-neutral-dark">{t('admin.dashboardTitle')}</h1>
-              <p className="text-gray-500">{t('admin.dashboardSubtitle')}</p>
-            </div>
+      <div className="max-w-5xl mx-auto p-4 pb-24 md:p-8">
+        <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-neutral-dark">{t('admin.dashboardTitle')}</h1>
+            <p className="text-neutral-dark/70 mt-1">{t('admin.dashboardSubtitle')}</p>
           </div>
           <button
+            type="button"
             onClick={() => navigate('/admin/dashboard')}
-            className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white rounded-lg px-4 py-2 transition font-sans text-sm font-medium flex-shrink-0"
+            className="self-start min-h-11 px-4 flex items-center gap-2 bg-surface border border-neutral-dark/20 hover:bg-neutral-light/50 text-neutral-dark rounded-lg text-sm font-semibold transition-colors cursor-pointer shrink-0"
           >
-            <BarChart2 size={16} />
-            {t('admin.metricsBtn', 'Métricas')}
+            <BarChart2 size={16} aria-hidden="true" />
+            {t('admin.metricsBtn')}
           </button>
-        </div>
+        </header>
 
-        {loading && (
+        {loading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="animate-spin text-primary" size={40} />
+            <Loader2 className="animate-spin text-primary" size={40} aria-hidden="true" />
           </div>
-        )}
-
-        {!loading && error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-            {error}
+        ) : loadFailed ? (
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg">
+            {t('admin.loadError')}
           </div>
-        )}
-
-        {!loading && (
-        /* Contenido Principal */
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-            <h2 className="font-bold text-lg text-neutral-dark flex items-center gap-2">
+        ) : (
+          <section className="bg-surface rounded-xl border border-neutral-dark/10">
+            <h2 className="p-4 sm:px-6 font-bold text-lg text-neutral-dark border-b border-neutral-dark/10">
               {t('admin.pendingRequests')}
-              <span className="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full">
-                {workers.length}
-              </span>
+              <span className="ml-2 text-sm font-semibold text-neutral-dark/60">({workers.length})</span>
             </h2>
-          </div>
 
-          {workers.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center text-gray-400">
-              <UserCheck size={64} className="mb-4 opacity-20" />
-              <p className="text-lg font-medium text-gray-500">{t('admin.emptyStateTitle')}</p>
-              <p className="text-sm">{t('admin.emptyStateBody')}</p>
-            </div>
-          ) : (
-            // Tabla de Datos
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead className="bg-gray-50 text-gray-600 font-bold text-xs uppercase tracking-wider">
-                  <tr>
-                    <th className="p-4">{t('admin.tableId')}</th>
-                    <th className="p-4">{t('admin.tableProfessional')}</th>
-                    <th className="p-4">{t('admin.tableLocation')}</th>
-                    <th className="p-4">{t('admin.tableBio')}</th>
-                    <th className="p-4 text-right">{t('admin.tableActions')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {workers.map((worker) => (
-                    <tr key={worker.id} className="hover:bg-gray-50 transition-colors group">
-                      <td className="p-4 font-mono text-xs text-gray-400">#{worker.id}</td>
-                      <td className="p-4">
-                        <div>
-                          <p className="font-bold text-neutral-dark">{worker.profession}</p>
-                          <p className="text-xs text-gray-500">${worker.hourly_rate}/hr • {worker.years_experience} años</p>
+            {workers.length === 0 ? (
+              <div className="p-10 text-center">
+                <UserCheck size={40} className="mx-auto mb-3 text-neutral-dark/25" aria-hidden="true" />
+                <p className="font-semibold text-neutral-dark">{t('admin.emptyStateTitle')}</p>
+                <p className="text-sm text-neutral-dark/65 mt-1">{t('admin.emptyStateBody')}</p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-neutral-dark/10">
+                {workers.map((worker) => {
+                  const LocationIcon = worker.latitude ? MapPin : MapPinOff;
+                  return (
+                    <li key={worker.id} className="p-4 sm:px-6 flex flex-col md:flex-row md:items-center gap-4">
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <img src={getAvatarUrl(worker.user)} alt="" className="w-12 h-12 rounded-full object-cover shrink-0" />
+                        <div className="min-w-0">
+                          <p className="font-bold text-neutral-dark break-words">
+                            {getFullName(worker.user, worker.user?.email || t('workerCard.defaultName'))}
+                          </p>
+                          <p className="text-sm font-semibold text-primary">{getProfessionLabel(t, worker.profession)}</p>
+                          <p className="text-sm text-neutral-dark/75 mt-1">{worker.bio || t('workerCard.defaultBio')}</p>
+                          <p className="text-sm text-neutral-dark/65 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <span>{worker.hourly_rate > 0 ? t('admin.ratePerHour', { rate: formatHourlyRate(worker.hourly_rate) }) : t('admin.noRate')}</span>
+                            <span>{t('admin.yearsExperience', { count: worker.years_experience || 0 })}</span>
+                            <span className="inline-flex items-center gap-1">
+                              <LocationIcon size={14} aria-hidden="true" />
+                              {worker.latitude ? t('admin.statusDefined') : t('admin.statusPending')}
+                            </span>
+                          </p>
                         </div>
-                      </td>
-                      <td className="p-4 text-sm text-gray-600">
-                        {worker.latitude ? (
-                          <span className="flex items-center gap-1 text-green-700 bg-green-50 px-2 py-1 rounded-md w-fit text-xs font-bold">
-                            <CheckCircle size={12} /> {t('admin.statusDefined')}
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-amber-700 bg-amber-50 px-2 py-1 rounded-md w-fit text-xs font-bold">
-                            <XCircle size={12} /> {t('admin.statusPending')}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-4 text-sm text-gray-500 max-w-xs truncate">
-                        {worker.bio || "Sin biografía..."}
-                      </td>
-                      <td className="p-4 text-right">
-                        <button
-                          onClick={() => handleApprove(worker.id)}
-                          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2 ml-auto cursor-pointer"
-                        >
-                          <CheckCircle size={16} />
-                          {t('admin.approveBtn')}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleApprove(worker.id)}
+                        className="w-full md:w-auto min-h-11 px-5 bg-green-700 hover:bg-green-800 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+                      >
+                        <CheckCircle size={16} aria-hidden="true" />
+                        {t('admin.approveBtn')}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         )}
-      </div>
       </div>
     </div>
   );

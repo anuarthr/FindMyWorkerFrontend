@@ -1,7 +1,7 @@
 import { Star, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 
 const WorkerCard = ({ worker }) => {
   const { t } = useTranslation();
@@ -14,7 +14,7 @@ const WorkerCard = ({ worker }) => {
   const profession = getProfessionLabel(t, worker.profession);
   const ratingNum = parseFloat(worker.average_rating || 0);
   const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
-  const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
+  const hourlyRate = formatHourlyRate(worker.hourly_rate);
   const isVerified = Boolean(worker.is_verified);
 
   // Score TF-IDF cuando la lista viene de /api/users/workers/?search=.
@@ -99,8 +99,8 @@ const WorkerCard = ({ worker }) => {
       <div className="px-5 py-4 border-t border-neutral-dark/10 flex items-center justify-between mt-auto gap-2">
         <div className="flex flex-col gap-1">
           <span className="text-xs text-neutral-dark/60 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-neutral-dark">
-            ${hourlyRate}
+          <span className={hourlyRate ? 'text-lg font-bold text-neutral-dark' : 'text-sm text-neutral-dark/70'}>
+            {hourlyRate || t('workerCard.noRate')}
           </span>
           {matchPct != null && (
             <span

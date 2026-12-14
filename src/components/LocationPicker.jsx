@@ -70,13 +70,13 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-between items-center">
-        <label className="block text-sm font-bold text-neutral-dark">
+      <div className="flex flex-wrap justify-between items-center gap-x-3">
+        <p className="text-sm font-bold text-neutral-dark">
           {t('locationPicker.title')}
-        </label>
+        </p>
         <button
           onClick={handleGetCurrentLocation}
-          className="flex items-center gap-2 text-xs font-bold text-primary hover:text-primary-hover transition-colors cursor-pointer"
+          className="flex items-center gap-2 min-h-11 text-sm font-semibold text-primary hover:text-primary-hover transition-colors cursor-pointer"
           type="button"
         >
           <Navigation size={14} />

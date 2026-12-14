@@ -68,22 +68,17 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
   return (
     <div className="fixed inset-x-3 bottom-3 md:inset-x-auto md:bottom-6 md:right-6 z-50 md:w-[420px] max-h-[calc(100dvh-1.5rem)] md:max-h-[600px] flex flex-col bg-surface rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5">
       <div className="bg-neutral-dark text-white pl-4 pr-1 py-1 rounded-t-2xl flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <MessageSquare size={20} />
-          <div>
-            <h3 className="font-bold text-sm">{t('chat.title')}</h3>
-            <p className="text-xs text-white/80">
-              {t('chat.orderNumber', { number: orderId })}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1">
+        <div className="min-w-0 py-1">
+          <h3 className="font-bold text-sm truncate">
+            {t('chat.title')} <span className="font-normal text-white/80">{t('chat.orderNumber', { number: orderId })}</span>
+          </h3>
           <ConnectionStatus
             isConnected={isConnected}
             isReconnecting={isReconnecting}
           />
-          
+        </div>
+
+        <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={toggleMinimize}

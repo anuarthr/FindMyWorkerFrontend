@@ -107,7 +107,7 @@ const MyPortfolio = () => {
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className="mb-4 flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+            className="mb-2 min-h-11 cursor-pointer flex items-center gap-2 text-white/80 hover:text-white transition-colors"
           >
             <ArrowLeft size={20} />
             <span className="text-sm">{t('common.backToDashboard')}</span>

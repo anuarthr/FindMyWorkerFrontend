@@ -129,7 +129,7 @@ const ChatInboxLauncher = () => {
           className="fixed bottom-20 left-3 md:bottom-24 md:left-6 z-40 w-[360px] max-w-[calc(100vw-1.5rem)] md:max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] md:max-h-[calc(100vh-9rem)] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5"
           style={{ maxHeight: 'min(70dvh, calc(100dvh - 8rem))' }}
         >
-          <div className="bg-neutral-dark text-white px-4 py-3 flex items-center gap-2 shrink-0">
+          <div className="bg-neutral-dark text-white pl-4 pr-1 py-1 flex items-center gap-2 shrink-0">
             <MessageSquare size={20} />
             <h3 className="font-bold text-sm flex-1">
               {t('chat.inboxTitle', 'Tus conversaciones')}
@@ -142,10 +142,10 @@ const ChatInboxLauncher = () => {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hover:bg-white/20 p-1.5 rounded-lg transition-colors"
+              className="w-11 h-11 flex items-center justify-center hover:bg-white/20 rounded-lg transition-colors cursor-pointer"
               aria-label={t('common.close')}
             >
-              <X size={16} />
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
 

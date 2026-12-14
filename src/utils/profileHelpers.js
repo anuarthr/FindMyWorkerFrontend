@@ -63,6 +63,18 @@ export const formatCurrency = (value, locale = 'es-CO', currency = 'COP') => {
 };
 
 /**
+ * Tarifa por hora lista para mostrar. Un trabajador recién registrado no la
+ * tiene: entonces devuelve null para que la pantalla lo diga en vez de "$0".
+ * @param {string|number|null} rate - Tarifa tal como llega del backend
+ * @returns {string|null}
+ * @example formatHourlyRate('35000.00') // "$35.000"
+ */
+export const formatHourlyRate = (rate) => {
+  const value = parseFloat(rate);
+  return value > 0 ? `$${Math.round(value).toLocaleString('es-CO')}` : null;
+};
+
+/**
  * Iniciales de nombre y apellido (solo letras), en mayúsculas.
  * @param {Object} userData - Objeto con first_name y last_name
  * @returns {string} Hasta dos letras, o "?" si no hay nombre
