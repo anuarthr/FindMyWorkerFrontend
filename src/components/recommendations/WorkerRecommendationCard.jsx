@@ -10,7 +10,7 @@ import { Star, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
-import { getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
+import { getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { recordRecommendationClick } from '../../api/recommendations';
 
 const WorkerRecommendationCard = ({ worker, logId = null }) => {
@@ -44,7 +44,7 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
 
   const ratingNum = parseFloat(worker.average_rating || profile.average_rating || 0);
   const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
-  const hourlyRate = parseInt(worker.hourly_rate || profile.hourly_rate || 0).toLocaleString();
+  const hourlyRate = formatHourlyRate(worker.hourly_rate || profile.hourly_rate);
   // La respuesta de recomendaciones no trae el número de reseñas: solo se muestra si llega.
   const reviewCount = worker.review_count || profile.total_reviews || 0;
   const bio = worker.bio || profile.bio || t('workerCard.defaultBio');
@@ -147,8 +147,8 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
       <div className="px-5 py-4 border-t border-neutral-dark/10 flex items-center justify-between gap-3 mt-auto">
         <div>
           <span className="text-xs text-neutral-dark/60 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-neutral-dark">
-            ${hourlyRate}
+          <span className={hourlyRate ? 'text-lg font-bold text-neutral-dark' : 'text-sm text-neutral-dark/70'}>
+            {hourlyRate || t('workerCard.noRate')}
           </span>
         </div>
         {/* Contratar se hace desde el perfil: un solo botón que lleva allí */}

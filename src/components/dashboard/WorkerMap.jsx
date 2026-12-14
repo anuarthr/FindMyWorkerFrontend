@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { userIcon, workerIcon } from '../../utils/mapIcons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import 'leaflet/dist/leaflet.css';
 
 function RecenterMap({ lat, lng }) {
@@ -66,7 +66,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
                    <div className="flex justify-between items-center border-t border-gray-200 pt-2 mt-1">
                       <span className="font-bold text-neutral-dark text-sm">
-                        ${parseInt(worker.hourly_rate).toLocaleString()}
+                        {formatHourlyRate(worker.hourly_rate) || t('workerCard.noRate')}
                       </span>
                       <span className="text-xs text-yellow-600 font-bold bg-yellow-50 px-1 rounded">
                         ★ {worker.average_rating}

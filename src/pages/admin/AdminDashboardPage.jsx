@@ -139,7 +139,7 @@ const AdminDashboardPage = () => {
           <div>
             {/* Breadcrumb */}
             <p className="text-xs text-neutral-dark/50 font-sans mb-1 uppercase tracking-wider">
-              Panel Administrativo
+              {t('adminDashboard.breadcrumb')}
             </p>
             <h1 className="text-3xl font-heading font-bold text-neutral-dark">
               {t('adminDashboard.title')}
@@ -156,17 +156,17 @@ const AdminDashboardPage = () => {
             {/* Volver al admin de verificaciones */}
             <button
               onClick={() => navigate('/admin')}
-              className="flex items-center gap-2 bg-neutral-dark/10 hover:bg-neutral-dark/20 text-neutral-dark rounded-lg px-4 py-2 transition font-sans text-sm"
+              className="flex items-center gap-2 bg-neutral-dark/10 hover:bg-neutral-dark/20 text-neutral-dark rounded-lg min-h-11 px-4 transition font-sans text-sm cursor-pointer"
             >
               <BackIcon />
-              Verificaciones
+              {t('adminDashboard.verifications')}
             </button>
 
             <button
               onClick={refresh}
               disabled={loading}
               aria-busy={loading}
-              className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white rounded-lg px-4 py-2 transition font-sans disabled:opacity-60"
+              className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white rounded-lg min-h-11 px-4 transition font-sans disabled:opacity-60 cursor-pointer"
             >
               <RefreshIcon spinning={loading} />
               {t('adminDashboard.refresh')}

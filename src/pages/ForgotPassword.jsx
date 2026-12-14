@@ -48,21 +48,20 @@ const ForgotPassword = () => {
   }, [email]);
 
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4 relative">
-      <div className="absolute top-4 right-4">
-        <LanguageSwitcher />
-      </div>
-
-      <div className="bg-surface w-full max-w-md p-8 rounded-xl shadow-lg border border-neutral-dark/10">
+    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
+      <div className="bg-surface w-full max-w-md p-5 sm:p-8 rounded-xl border border-neutral-dark/10">
         
         {/* Back to Login */}
+        <div className="flex items-center justify-between gap-3 mb-6">
         <Link 
           to="/login" 
-          className="inline-flex items-center text-neutral-dark/60 hover:text-primary mb-6 text-sm font-medium transition-all group"
+          className="inline-flex items-center min-h-11 text-neutral-dark/70 hover:text-primary text-sm font-medium transition-colors"
         >
-          <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> 
+          <ArrowLeft size={16} className="mr-2 shrink-0" aria-hidden="true" />
           {t('forgotPassword.backToLogin')}
         </Link>
+        <LanguageSwitcher />
+        </div>
 
         {/* Header */}
         {!success ? (

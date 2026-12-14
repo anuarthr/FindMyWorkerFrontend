@@ -6,9 +6,8 @@ const ConnectionStatus = ({ isConnected, isReconnecting, onReconnect }) => {
 
   if (isConnected) {
     return (
-      <div className="flex items-center gap-2 text-green-600 text-sm">
-        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-        <Wifi size={16} />
+      <div className="flex items-center gap-1.5 text-green-300 text-xs">
+        <Wifi size={14} aria-hidden="true" />
         <span className="font-medium">{t('chat.connected')}</span>
       </div>
     );
@@ -16,22 +15,21 @@ const ConnectionStatus = ({ isConnected, isReconnecting, onReconnect }) => {
 
   if (isReconnecting) {
     return (
-      <div className="flex items-center gap-2 text-amber-600 text-sm">
-        <RefreshCw size={16} className="animate-spin" />
+      <div className="flex items-center gap-1.5 text-amber-200 text-xs">
+        <RefreshCw size={14} aria-hidden="true" className="animate-spin" />
         <span className="font-medium">{t('chat.reconnecting')}</span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 text-red-600 text-sm">
-      <div className="w-2 h-2 bg-red-500 rounded-full" />
-      <WifiOff size={16} />
+    <div className="flex items-center gap-1.5 text-red-200 text-xs">
+      <WifiOff size={14} aria-hidden="true" />
       <span className="font-medium">{t('chat.disconnected')}</span>
       {onReconnect && (
         <button
           onClick={onReconnect}
-          className="ml-2 text-xs underline hover:text-red-700"
+          className="ml-2 text-xs underline hover:text-white"
         >
           {t('chat.retry')}
         </button>

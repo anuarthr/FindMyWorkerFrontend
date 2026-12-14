@@ -72,17 +72,17 @@ const PortfolioItemCard = ({ item, readonly = false, onEdit, onDelete, onClick, 
             <button
               type="button"
               onClick={() => onEdit?.(item)}
-              className="flex flex-1 items-center justify-center gap-1 rounded bg-neutral-light px-3 py-2 text-xs text-neutral-dark hover:bg-secondary/20 transition-colors"
+              className="flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-lg bg-neutral-light px-3 text-sm font-medium text-neutral-dark cursor-pointer hover:bg-secondary/20 transition-colors"
             >
-              <Pencil className="h-3 w-3" />
+              <Pencil className="h-4 w-4" aria-hidden="true" />
               {t('common.edit')}
             </button>
             <button
               type="button"
               onClick={() => onDelete?.(item)}
-              className="flex flex-1 items-center justify-center gap-1 rounded bg-red-50 px-3 py-2 text-xs text-red-700 hover:bg-red-100 transition-colors"
+              className="flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-lg bg-red-50 px-3 text-sm font-medium text-red-700 cursor-pointer hover:bg-red-100 transition-colors"
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               {t('common.delete')}
             </button>
           </div>

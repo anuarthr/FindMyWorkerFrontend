@@ -63,7 +63,7 @@ const EditProfile = () => {
         setFormData({
           profession: data.profession || '',
           years_experience: data.years_experience || 0,
-          hourly_rate: data.hourly_rate || '',
+          hourly_rate: parseFloat(data.hourly_rate) || '',
           bio: data.bio || '',
           latitude: data.latitude, 
           longitude: data.longitude,
@@ -186,10 +186,10 @@ const EditProfile = () => {
         <div className="mb-6">
           <button 
             onClick={() => navigate('/dashboard')} 
-            className="group flex items-center text-neutral-dark/60 hover:text-primary mb-4 text-sm font-medium transition-all"
+            className="flex items-center min-h-11 text-neutral-dark/70 hover:text-primary mb-2 text-sm font-medium transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> 
-            {t('editProfile.backToDashboard')}
+            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
+            {t('common.backToDashboard')}
           </button>
 
           <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
@@ -260,9 +260,9 @@ const EditProfile = () => {
                     <button
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
+                      className="inline-flex items-center gap-2 min-h-11 px-3 sm:px-4 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
                     >
-                      <Camera size={18} />
+                      <Camera size={18} className="shrink-0" aria-hidden="true" />
                       {avatarFile
                         ? t('userProfile.avatarChange', 'Cambiar imagen')
                         : t('userProfile.avatarUpload', 'Subir nueva imagen')}
@@ -329,7 +329,7 @@ const EditProfile = () => {
                     min="0"
                     step="1000"
                     value={formData.hourly_rate}
-                    onChange={(e) => setFormData({...formData, hourly_rate: parseFloat(e.target.value) || 0})}
+                    onChange={(e) => setFormData({...formData, hourly_rate: e.target.value})}
                     className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     placeholder="50000"
                     required

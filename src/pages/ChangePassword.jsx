@@ -10,9 +10,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { changePassword } from '../api/users';
 import { 
-  Save, ArrowLeft, Loader2, Lock, Eye, EyeOff,
-  CheckCircle, AlertCircle, Shield
+  Save, ArrowLeft, Loader2, Lock, CheckCircle, AlertCircle, Shield
 } from 'lucide-react';
+import PasswordToggle from '../components/common/PasswordToggle';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -163,9 +163,9 @@ const ChangePassword = () => {
         <div className="mb-6">
           <button 
             onClick={() => navigate('/dashboard')} 
-            className="group flex items-center text-neutral-dark/60 hover:text-primary mb-4 text-sm font-medium transition-all"
+            className="flex items-center min-h-11 text-neutral-dark/70 hover:text-primary mb-2 text-sm font-medium transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> 
+            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
             {t('common.backToDashboard')}
           </button>
 
@@ -227,13 +227,7 @@ const ChangePassword = () => {
                     required
                     disabled={success}
                   />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility('old')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-neutral-dark transition-colors"
-                  >
-                    {showPasswords.old ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
+                  <PasswordToggle visible={showPasswords.old} onToggle={() => togglePasswordVisibility('old')} />
                 </div>
                 {fieldErrors.old_password && (
                   <p className="text-red-600 text-xs mt-1.5">{fieldErrors.old_password}</p>
@@ -259,13 +253,7 @@ const ChangePassword = () => {
                     required
                     disabled={success}
                   />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility('new')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-neutral-dark transition-colors"
-                  >
-                    {showPasswords.new ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
+                  <PasswordToggle visible={showPasswords.new} onToggle={() => togglePasswordVisibility('new')} />
                 </div>
                 
                 {/* Password Strength Indicator */}
@@ -313,13 +301,7 @@ const ChangePassword = () => {
                     required
                     disabled={success}
                   />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility('confirm')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-neutral-dark transition-colors"
-                  >
-                    {showPasswords.confirm ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
+                  <PasswordToggle visible={showPasswords.confirm} onToggle={() => togglePasswordVisibility('confirm')} />
                 </div>
                 {fieldErrors.confirm_password && (
                   <p className="text-red-600 text-xs mt-1.5">{fieldErrors.confirm_password}</p>

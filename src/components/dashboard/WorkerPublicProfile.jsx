@@ -10,7 +10,7 @@ import { listMyOrders } from '../../api/orders';
 import { useTranslation } from 'react-i18next';
 import HiringModal from '../modals/HiringModal';
 import ReviewsList from '../reviews/ReviewsList';
-import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { canChatInStatus } from '../../utils/websocket';
@@ -125,7 +125,7 @@ const WorkerPublicProfile = () => {
   const avatar = getAvatarUrl(userData);
   // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.
   const place = [userData.city, userData.state].filter(Boolean).join(', ');
-  const hourlyRate = parseInt(worker.hourly_rate || 0).toLocaleString();
+  const hourlyRate = formatHourlyRate(worker.hourly_rate);
   const ratingNum = parseFloat(worker.average_rating || 0);
   const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
   const canHire = Boolean(worker.is_verified);
@@ -266,7 +266,7 @@ const WorkerPublicProfile = () => {
               <section className="bg-surface p-6 rounded-xl border border-neutral-dark/10">
                 <p className="text-sm text-neutral-dark/65">{t('workerPublicProfile.rate')}</p>
                 <p className="text-2xl font-bold text-neutral-dark mb-5">
-                  ${hourlyRate}
+                  {hourlyRate || t('workerCard.noRate')}
                 </p>
 
                 <div className="space-y-3">
@@ -313,7 +313,7 @@ const WorkerPublicProfile = () => {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-neutral-dark/10 pl-[4.5rem] pr-3 py-3 flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <p className="text-xs text-neutral-dark/60 leading-tight">{t('workerCard.rateLabel')}</p>
-          <p className="font-bold text-neutral-dark leading-tight truncate">${hourlyRate}</p>
+          <p className="font-bold text-neutral-dark leading-tight truncate">{hourlyRate || t('workerCard.noRate')}</p>
         </div>
         <button
           type="button"

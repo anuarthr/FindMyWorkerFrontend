@@ -9,6 +9,7 @@ import { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import StarRating from './StarRating';
 import { formatRelativeDate } from '../../utils/dateFormatters';
+import { getFullName, getInitials } from '../../utils/profileHelpers';
 
 /**
  * ReviewCard - Mostrar una evaluación individual
@@ -19,15 +20,8 @@ import { formatRelativeDate } from '../../utils/dateFormatters';
 const ReviewCard = ({ review }) => {
   const { t, i18n } = useTranslation();
 
-  const reviewerName = useMemo(() => 
-    `${review.reviewer.first_name} ${review.reviewer.last_name}`,
-    [review.reviewer.first_name, review.reviewer.last_name]
-  );
-  
-  const initials = useMemo(() => 
-    `${review.reviewer.first_name[0]}${review.reviewer.last_name[0]}`.toUpperCase(),
-    [review.reviewer.first_name, review.reviewer.last_name]
-  );
+  const reviewerName = getFullName(review.reviewer);
+  const initials = getInitials(review.reviewer);
   
   const relativeDate = useMemo(() => 
     formatRelativeDate(review.created_at, i18n.language),

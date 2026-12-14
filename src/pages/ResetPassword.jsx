@@ -8,11 +8,11 @@ import { useState, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { confirmPasswordReset } from '../api/users';
 import { 
-  Lock, ArrowLeft, Loader2, CheckCircle, AlertCircle, 
-  Eye, EyeOff, ShieldCheck
+  Lock, ArrowLeft, Loader2, CheckCircle, AlertCircle, ShieldCheck
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
+import PasswordToggle from '../components/common/PasswordToggle';
 
 /**
  * Componente de confirmación de reseteo de contraseña
@@ -160,21 +160,20 @@ const ResetPassword = () => {
   }, [formData, uid, token, navigate, t]);
 
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4 relative">
-      <div className="absolute top-4 right-4">
-        <LanguageSwitcher />
-      </div>
-
-      <div className="bg-surface w-full max-w-md p-8 rounded-xl shadow-lg border border-neutral-dark/10">
+    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
+      <div className="bg-surface w-full max-w-md p-5 sm:p-8 rounded-xl border border-neutral-dark/10">
         
         {/* Back to Login */}
+        <div className="flex items-center justify-between gap-3 mb-6">
         <Link 
           to="/login" 
-          className="inline-flex items-center text-neutral-dark/60 hover:text-primary mb-6 text-sm font-medium transition-all group"
+          className="inline-flex items-center min-h-11 text-neutral-dark/70 hover:text-primary text-sm font-medium transition-colors"
         >
-          <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> 
+          <ArrowLeft size={16} className="mr-2 shrink-0" aria-hidden="true" />
           {t('resetPassword.backToLogin')}
         </Link>
+        <LanguageSwitcher />
+        </div>
 
         {/* Success State */}
         {success ? (
@@ -249,13 +248,7 @@ const ResetPassword = () => {
                     required
                     disabled={loading || !hasLink}
                   />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility('new')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-neutral-dark transition-colors"
-                  >
-                    {showPasswords.new ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
+                  <PasswordToggle visible={showPasswords.new} onToggle={() => togglePasswordVisibility('new')} />
                 </div>
                 
                 {/* Password Strength Indicator */}
@@ -303,13 +296,7 @@ const ResetPassword = () => {
                     required
                     disabled={loading || !hasLink}
                   />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility('confirm')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-neutral-dark transition-colors"
-                  >
-                    {showPasswords.confirm ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
+                  <PasswordToggle visible={showPasswords.confirm} onToggle={() => togglePasswordVisibility('confirm')} />
                 </div>
                 {fieldErrors.confirm_password && (
                   <p className="text-red-600 text-xs mt-1.5">{fieldErrors.confirm_password}</p>
