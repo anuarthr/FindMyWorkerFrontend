@@ -28,8 +28,8 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
         
         <div className="p-6 flex justify-between items-center border-b border-neutral-dark/10">
           <h2 className="font-bold text-xl text-neutral-dark">{t('filtersSidebar.title')}</h2>
-          <button onClick={toggleSidebar} className="lg:hidden text-neutral-dark cursor-pointer">
-            <X size={24} />
+          <button type="button" onClick={toggleSidebar} aria-label={t('filtersSidebar.close')} className="lg:hidden w-11 h-11 -my-2 -mr-2.5 flex items-center justify-center text-neutral-dark cursor-pointer">
+            <X size={24} aria-hidden="true" />
           </button>
         </div>
 
@@ -37,7 +37,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
 
           {/* Solo verificados */}
           <div>
-            <label className="flex items-center justify-between cursor-pointer group">
+            <label className="flex items-center justify-between min-h-11 cursor-pointer group">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className={filters.verifiedOnly ? "text-green-600" : "text-gray-400"} />
                 <span className="text-sm font-bold text-neutral-dark uppercase tracking-wider">
@@ -65,9 +65,9 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
             <h3 className="text-sm font-bold text-neutral-dark uppercase mb-3 tracking-wider">
                 {t('filtersSidebar.profession')}
             </h3>
-            <div className="space-y-2">
+            <div>
               {categories.map(cat => (
-                <label key={cat} className="flex items-center space-x-3 cursor-pointer group">
+                <label key={cat} className="flex items-center space-x-3 cursor-pointer group min-h-11">
                   <input 
                     type="radio" 
                     name="category" 
@@ -101,7 +101,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
               step="5000"
               value={filters.maxPrice} 
               onChange={handleChange}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+              className="w-full h-11 cursor-pointer accent-primary"
             />
           </div>
 
@@ -115,7 +115,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
                 <button
                   key={stars}
                   onClick={() => setFilters(prev => ({ ...prev, minRating: stars }))}
-                  className={`flex items-center px-3 py-2 rounded-lg border transition-all cursor-pointer ${
+                  className={`flex items-center min-h-11 px-3 rounded-lg border transition-colors cursor-pointer ${
                     filters.minRating === stars 
                       ? 'border-primary bg-primary/5' 
                       : 'border-transparent hover:bg-gray-50'
@@ -137,7 +137,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
         <div className="p-6 border-t border-neutral-dark/10 bg-gray-50">
           <button 
             onClick={() => setFilters({ category: '', minPrice: 0, maxPrice: 200000, minRating: 0, search: '', verifiedOnly: false })}
-            className="w-full py-2 text-sm font-bold text-primary hover:underline cursor-pointer"
+            className="w-full min-h-11 text-sm font-bold text-primary hover:underline cursor-pointer"
           >
             {t('filtersSidebar.clear')}
           </button>

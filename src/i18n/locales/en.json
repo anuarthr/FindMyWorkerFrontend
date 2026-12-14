@@ -55,7 +55,7 @@
   },
   "workerMap": {
     "youAreHere": "You are here!",
-    "viewFullProfile": "View Full Profile"
+    "viewFullProfile": "View full profile"
   },
   "workerPublicProfile": {
     "notFound": "Worker not found",
@@ -81,6 +81,7 @@
   },
   "filtersSidebar": {
     "title": "Filters",
+    "close": "Close filters",
     "profession": "Profession",
     "maxPrice": "Maximum hourly price",
     "rating": "Rating",

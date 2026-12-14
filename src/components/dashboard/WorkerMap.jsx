@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { userIcon, workerIcon } from '../../utils/mapIcons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getFullName, getAvatarUrl } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
 import 'leaflet/dist/leaflet.css';
 
 function RecenterMap({ lat, lng }) {
@@ -58,8 +58,8 @@ export default function WorkerMap({ workers = [], userLocation }) {
                         <h3 className="font-bold text-neutral-dark text-sm leading-tight capitalize">
                             {fullName}
                         </h3>
-                        <p className="text-[10px] uppercase font-bold text-primary">
-                            {worker.profession}
+                        <p className="text-xs font-semibold text-primary">
+                            {getProfessionLabel(t, worker.profession)}
                         </p>
                       </div>
                    </div>
@@ -73,7 +73,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
                       </span>
                    </div>
                    
-                   <button className="w-full mt-2 bg-neutral-dark text-white text-xs py-1 rounded hover:bg-[#2e251f]"
+                   <button className="w-full min-h-11 mt-2 bg-neutral-dark text-white text-sm font-semibold rounded-lg cursor-pointer hover:bg-neutral-dark/90"
                     onClick={() => navigate(`/worker/${worker.id}`)}>
                       {t('workerMap.viewFullProfile')}
                    </button>
