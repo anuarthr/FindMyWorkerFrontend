@@ -5,6 +5,23 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en.json';
 import es from './locales/es.json';
 
+const STORAGE_KEY = 'i18nextLng';
+
+// Español salvo que la persona haya elegido inglés antes. El almacenamiento
+// puede estar bloqueado (modo privado): entonces el idioma dura lo que la visita.
+const getSavedLanguage = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY)?.startsWith('en') ? 'en' : 'es';
+  } catch {
+    return 'es';
+  }
+};
+
+// Lo que leen el navegador y los lectores de pantalla para pronunciar y traducir
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language;
+});
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -13,8 +30,13 @@ i18n
       en: { translation: en },
       es: { translation: es }
     },
-    lng: 'es',
+    // Con `lng` el detector no decide el idioma, solo guarda el que se elige
+    lng: getSavedLanguage(),
     fallbackLng: 'es',
+    detection: {
+      lookupLocalStorage: STORAGE_KEY,
+      caches: ['localStorage']
+    },
     interpolation: {
       escapeValue: false 
     }
