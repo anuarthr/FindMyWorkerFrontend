@@ -10,7 +10,7 @@ import api from './axios';
  * @returns {string|null} Mensaje de error o null
  */
 const extractErrorMessage = (errorData) => {
-  const errorFields = ['worker', 'description', 'agreed_price'];
+  const errorFields = ['worker', 'description'];
   
   for (const field of errorFields) {
     if (errorData[field]) {
@@ -26,19 +26,14 @@ const extractErrorMessage = (errorData) => {
  * @param {Object} params - Parámetros de la orden
  * @param {number} params.worker - ID del trabajador
  * @param {string} params.description - Descripción del servicio
- * @param {number} params.agreed_price - Precio acordado (opcional)
  * @param {string} params.recommendation_log_id - log_id de la búsqueda desde la que
  *   el cliente llegó al trabajador (opcional); la orden cuenta como contratación de esa búsqueda
  * @returns {Promise<Object>} Datos de la orden creada
  * @throws {Error} Error con mensaje descriptivo
  */
-export const createServiceOrder = async ({ worker, description, agreed_price, recommendation_log_id }) => {
+export const createServiceOrder = async ({ worker, description, recommendation_log_id }) => {
   try {
     const payload = { worker, description };
-    
-    if (agreed_price !== null && agreed_price !== undefined && agreed_price > 0) {
-      payload.agreed_price = agreed_price;
-    }
     
     if (recommendation_log_id) {
       payload.recommendation_log_id = recommendation_log_id;

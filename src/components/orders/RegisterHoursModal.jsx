@@ -1,10 +1,11 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Clock, Calendar, FileText, DollarSign, Image as ImageIcon, X } from 'lucide-react';
+import { Clock, Calendar, FileText, Image as ImageIcon, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { ModalBackdrop, ModalContent, ErrorAlert, ModalCloseButton } from '../common/ModalComponents';
 import { createPortfolioItem } from '../../api/portfolio';
+import { getTodayInColombia } from '../../utils/orderHelpers';
 
 const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_EVIDENCE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -14,12 +15,8 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Fecha máxima = AYER (para evitar problemas de zona horaria)
-  const maxDate = useMemo(() => {
-    const today = new Date();
-    today.setDate(today.getDate() - 1);
-    return today.toISOString().split('T')[0];
-  }, []);
+  // El backend rechaza días posteriores a hoy en Colombia
+  const maxDate = useMemo(() => getTodayInColombia(), []);
 
   const [formData, setFormData] = useState({
     date: editData?.date || maxDate,
@@ -151,27 +148,27 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
     <ModalBackdrop onClick={handleBackdropClick}>
       <ModalContent maxWidth="max-w-2xl" className="max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-neutral-dark flex items-center gap-2">
-            <Clock className="text-primary" size={28} />
+        <div className="flex justify-between items-center gap-3 pl-4 sm:pl-6 pr-2 sm:pr-4 py-3 border-b border-neutral-dark/10">
+          <h2 className="text-xl font-bold text-neutral-dark">
             {editData ? t('orders.editHours') : t('orders.registerHours')}
           </h2>
-          <ModalCloseButton onClick={onClose} disabled={loading} />
+          <ModalCloseButton onClick={onClose} disabled={loading} label={t('common.close')} />
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
           
           {/* Error Message */}
           {error && <ErrorAlert message={error} />}
 
           {/* Date */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+            <label htmlFor="hours-date" className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               <Calendar size={18} className="text-primary" />
               {t('orders.workDate')}
             </label>
             <input
+              id="hours-date"
               type="date"
               name="date"
               value={formData.date}
@@ -180,19 +177,19 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
               required
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Fecha máxima: {new Date(maxDate).toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' })}
-            </p>
+            <p className="text-xs text-neutral-dark/65 mt-1">{t('orders.maxDateToday')}</p>
           </div>
 
           {/* Hours */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+            <label htmlFor="hours-worked" className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               <Clock size={18} className="text-primary" />
               {t('orders.hoursWorked')}
             </label>
             <input
+              id="hours-worked"
               type="number"
+              inputMode="decimal"
               name="hours"
               value={formData.hours}
               onChange={handleChange}
@@ -208,11 +205,12 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+            <label htmlFor="hours-description" className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               <FileText size={18} className="text-primary" />
               {t('orders.workDescription')}
             </label>
             <textarea
+              id="hours-description"
               name="description"
               value={formData.description}
               onChange={handleChange}
@@ -264,7 +262,7 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
                   <button
                     type="button"
                     onClick={handleEvidenceClear}
-                    className="absolute top-2 right-2 bg-white border border-neutral-dark/20 rounded-full p-1.5 shadow hover:bg-red-50 hover:border-red-300 transition-colors"
+                    className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center bg-white border border-neutral-dark/20 rounded-full shadow hover:bg-red-50 hover:border-red-300 transition-colors"
                     title={t('orders.evidenceRemove', 'Quitar evidencia')}
                   >
                     <X size={16} className="text-red-600" />
@@ -278,10 +276,9 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
           )}
 
           {/* Calculated Payment */}
-          <div className="bg-green-50 rounded-xl p-4 border border-green-200">
+          <div className="rounded-lg border border-neutral-dark/10 bg-neutral-light/40 p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <DollarSign className="text-green-700" size={20} />
                 <span className="text-sm font-medium text-gray-700">{t('orders.calculatedPayment')}:</span>
               </div>
               <span className="text-2xl font-bold text-primary">
@@ -298,14 +295,14 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors cursor-pointer"
+              className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-colors cursor-pointer"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={loading || !formData.date || !formData.hours || !formData.description}
-              className="flex-1 py-3 px-4 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl cursor-pointer"
+              className="flex-1 py-3 px-4 bg-primary text-white rounded-lg font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? t('common.saving') : (editData ? t('common.update') : t('orders.registerHours'))}
             </button>

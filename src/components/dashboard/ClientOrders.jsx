@@ -6,11 +6,11 @@ import { listMyOrders, updateOrderStatus } from '../../api/orders';
 import { Clock, CreditCard, CheckCircle, XCircle, User, FileText, Loader2, ArrowRight, MessageSquare } from 'lucide-react';
 import ConfirmModal from '../modals/ConfirmModal';
 import { useChat } from '../../context/ChatContext';
-import { getStatusLabel, getStatusBadgeClasses, formatDate, extractErrorMessage } from '../../utils/orderHelpers';
+import { getStatusLabel, getStatusBadgeClasses, formatDate, getDateLocale, extractErrorMessage } from '../../utils/orderHelpers';
 import { OrdersListSkeleton } from '../common/Skeletons';
 
 const ClientOrders = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { openChat } = useChat();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -182,7 +182,7 @@ const ClientOrders = () => {
                           <p className="font-bold text-neutral-dark">{order.worker_name}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
-                            {formatDate(order.created_at, 'es-ES')}
+                            {formatDate(order.created_at, getDateLocale(i18n.language))}
                           </p>
                         </div>
                       </div>
@@ -207,9 +207,9 @@ const ClientOrders = () => {
                       </Link>
                     </div>
 
-                    {order.agreed_price && (
+                    {parseFloat(order.agreed_price) > 0 && (
                       <p className="text-sm text-gray-600">
-                        <span className="font-medium">{t('clientOrders.agreedPrice')}:</span> ${Number(order.agreed_price).toLocaleString()}
+                        <span className="font-medium">{t('clientOrders.agreedPrice')}:</span> ${Number(order.agreed_price).toLocaleString('es-CO')}
                       </p>
                     )}
                   </div>
@@ -331,7 +331,7 @@ const ClientOrders = () => {
         title={modalData.title}
         message={modalData.message}
         confirmText={modalData.confirmText}
-        cancelText={t('common.cancel')}
+        cancelText={confirmModal.action === 'cancel' ? t('clientOrders.keepOrder') : t('common.cancel')}
         variant={modalData.variant}
       />
     </>

@@ -6,15 +6,13 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { 
-  ArrowLeft, User, FileText, Clock, CheckCircle, 
-  XCircle, CreditCard, Loader2, AlertTriangle, DollarSign, MessageSquare, Star, Image 
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, CreditCard, Loader2, AlertTriangle, MessageSquare, Star, Image } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import WorkHoursTable from '../components/orders/WorkHoursTable';
 import ApproveHoursTable from '../components/orders/ApproveHoursTable';
+import PriceSummaryCard from '../components/orders/PriceSummaryCard';
 import { usePriceSummary } from '../hooks/usePriceSummary';
 import ConfirmModal from '../components/modals/ConfirmModal';
 import ReviewModal from '../components/modals/ReviewModal';
@@ -26,6 +24,13 @@ import ImageViewerModal from '../components/portfolio/ImageViewerModal';
 import PortfolioGrid from '../components/portfolio/PortfolioGrid';
 import PortfolioUploadModal from '../components/portfolio/PortfolioUploadModal';
 import { usePortfolio } from '../hooks/usePortfolio';
+import { getStatusLabel, getStatusBadgeClasses, getDateLocale } from '../utils/orderHelpers';
+
+const CARD = 'bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6';
+const CARD_TITLE = 'text-xl font-bold text-neutral-dark';
+const CARD_TEXT = 'text-sm text-neutral-dark/65';
+const PRIMARY_BUTTON = 'w-full sm:w-auto min-h-11 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer';
+const SECONDARY_BUTTON = 'w-full sm:w-auto min-h-11 px-5 bg-surface border border-neutral-dark/20 hover:bg-neutral-light/50 text-neutral-dark rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer';
 
 // ============================================================================
 // SUB-COMPONENTES
@@ -44,126 +49,56 @@ const LoadingScreen = ({ t }) => (
   </div>
 );
 
-/**
- * Badge visual del estado de la orden
- * @param {string} status - Estado de la orden (PENDING, ACCEPTED, IN_ESCROW, etc.)
- * @param {Function} t - Función de traducción
- */
-const StatusBadge = ({ status, t }) => {
-  const styles = {
-    PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-    ACCEPTED: 'bg-blue-100 text-blue-800 border-blue-300',
-    IN_ESCROW: 'bg-green-100 text-green-800 border-green-300',
-    COMPLETED: 'bg-gray-100 text-gray-800 border-gray-300',
-    CANCELLED: 'bg-red-100 text-red-800 border-red-300'
-  };
-
-  const labels = {
-    PENDING: t('orderStatus.pending'),
-    ACCEPTED: t('orderStatus.accepted'),
-    IN_ESCROW: t('orderStatus.inEscrow'),
-    COMPLETED: t('orderStatus.completed'),
-    CANCELLED: t('orderStatus.cancelled')
-  };
-
-  return (
-    <span className={`px-4 py-2 rounded-full text-sm font-bold border ${styles[status] || 'bg-gray-100'}`}>
-      {labels[status] || status}
-    </span>
-  );
-};
-
-const OrderHeader = ({ order, t, navigate }) => (
+/** Número, fecha y estado de la orden, con quién es y qué trabajo se pidió */
+const OrderHeader = ({ order, isWorker, t, language }) => (
   <div>
     <Link
       to="/dashboard"
-      className="inline-flex items-center gap-2 text-neutral-dark/60 hover:text-primary mb-4 font-medium transition-colors cursor-pointer"
+      className="inline-flex items-center gap-2 min-h-11 text-neutral-dark/70 hover:text-primary font-medium transition-colors"
     >
-      <ArrowLeft size={20} />
+      <ArrowLeft size={18} aria-hidden="true" />
       {t('common.backToDashboard')}
     </Link>
 
-    <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-bold text-neutral-dark mb-2">
+    <section className={`${CARD} mt-1`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-neutral-dark">
             {t('orders.orderNumber', { number: order.id })}
           </h1>
-          <p className="text-neutral-dark/60">
-            {t('orders.createdOn')} {new Date(order.created_at).toLocaleDateString('es-CO', {
-              day: '2-digit',
+          <p className={`${CARD_TEXT} mt-1`}>
+            {t('orders.createdOn')} {new Date(order.created_at).toLocaleDateString(getDateLocale(language), {
+              day: 'numeric',
               month: 'long',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit'
+              year: 'numeric'
             })}
           </p>
         </div>
-        <StatusBadge status={order.status} t={t} />
+        <span className={getStatusBadgeClasses(order.status)}>{getStatusLabel(order.status, t)}</span>
       </div>
-    </div>
-  </div>
-);
 
-const OrderInfo = ({ order, isWorker, t }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-    <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-      <FileText className="text-primary" size={24} />
-      {t('orders.orderInformation')}
-    </h2>
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div>
-        <p className="text-sm text-gray-600 mb-1">{isWorker ? t('orders.client') : t('orders.worker')}</p>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <User size={20} className="text-primary" />
-          </div>
-          <div>
-            <p className="font-bold text-neutral-dark">
-              {isWorker ? order.client_email : order.worker_name}
-            </p>
-          </div>
+      <dl className="mt-4 pt-4 border-t border-neutral-dark/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="min-w-0">
+          <dt className={CARD_TEXT}>{isWorker ? t('orders.client') : t('orders.worker')}</dt>
+          <dd className="font-semibold text-neutral-dark break-words">
+            {isWorker ? order.client_email : order.worker_name}
+          </dd>
         </div>
-      </div>
-
-      <div>
-        <p className="text-sm text-gray-600 mb-2">{t('orders.description')}</p>
-        <p className="text-neutral-dark bg-gray-50 p-3 rounded-lg">
-          {order.description}
-        </p>
-      </div>
-    </div>
-  </div>
-);
-
-const FixedPriceDisplay = ({ agreedPrice, t }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-    <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-      <DollarSign className="text-primary" size={24} />
-      {t('orders.agreedPrice')}
-    </h2>
-    <div className="bg-linear-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
-      <p className="text-sm text-gray-600 mb-2">{t('orders.fixedPriceAgreement')}</p>
-      <p className="text-5xl font-bold text-primary">
-        ${parseFloat(agreedPrice).toLocaleString('es-CO')}
-      </p>
-    </div>
+        <div className="min-w-0 sm:col-span-2">
+          <dt className={CARD_TEXT}>{t('orders.workDescription')}</dt>
+          <dd className="text-neutral-dark break-words">{order.description}</dd>
+        </div>
+      </dl>
+    </section>
   </div>
 );
 
 const PaymentWarning = ({ t }) => (
-  <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-    <div className="flex items-start gap-3">
-      <AlertTriangle className="text-yellow-600 shrink-0 mt-0.5" size={20} />
-      <div>
-        <p className="text-yellow-800 font-semibold text-sm mb-1">
-          {t('orders.cannotPayYet')}
-        </p>
-        <p className="text-yellow-700 text-xs">
-          {t('orders.approveHoursBeforePayment')}
-        </p>
-      </div>
+  <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-3">
+    <AlertTriangle className="text-yellow-700 shrink-0 mt-0.5" size={18} aria-hidden="true" />
+    <div className="text-sm text-yellow-900">
+      <p className="font-semibold">{t('orders.cannotPayYet')}</p>
+      <p className="mt-0.5">{t('orders.approveHoursBeforePayment')}</p>
     </div>
   </div>
 );
@@ -183,11 +118,10 @@ const OrderDetail = () => {
   const { openChat } = useChat();
   
   const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [orderReview, setOrderReview] = useState(null);
-  const { summary, loading: summaryLoading, error: summaryError, refreshSummary } = usePriceSummary(orderId);
+  const { summary, loading: summaryLoading, refreshSummary } = usePriceSummary(orderId);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isRehireModalOpen, setIsRehireModalOpen] = useState(false);
   // Lista de evidencias del trabajador asociadas a ESTA orden. El backend
@@ -248,14 +182,11 @@ const OrderDetail = () => {
 
   const fetchOrder = useCallback(async () => {
     try {
-      setLoading(true);
       const { data } = await api.get(`/orders/${orderId}/`);
       setOrder(data);
     } catch (err) {
       console.error('Error fetching order:', err);
       navigate('/dashboard');
-    } finally {
-      setLoading(false);
     }
   }, [orderId, navigate]);
 
@@ -308,7 +239,6 @@ const OrderDetail = () => {
   }, [orderId, summary, t, fetchOrder, refreshSummary]);
 
   const handleReviewSuccess = useCallback(async (createdReview) => {
-    console.log('✅ Review creada:', createdReview);
     setOrderReview(createdReview);
     await fetchOrder();
     setIsReviewModalOpen(false);
@@ -344,11 +274,6 @@ const OrderDetail = () => {
     return modalConfigs[confirmModal.action] || {};
   }, [confirmModal.action, t]);
 
-  const hasFixedPrice = useMemo(() => 
-    order?.agreed_price && parseFloat(order.agreed_price) > 0,
-    [order?.agreed_price]
-  );
-  
   const canPay = useMemo(() => 
     summary && summary.agreed_price > 0,
     [summary]
@@ -392,144 +317,147 @@ const OrderDetail = () => {
     return result;
   }, [createPortfolioItem, orderId, fetchEvidence, t]);
 
-  // Early return para loading - DESPUÉS de todos los hooks
-  if (loading || !user) {
+  // Mientras no esté la orden de esta URL no hay nada que pintar (DESPUÉS de todos los hooks)
+  if (!user || !order || String(order.id) !== String(orderId)) {
     return <LoadingScreen t={t} />;
   }
 
   const isWorker = user.role === 'WORKER';
   const isClient = user.role === 'CLIENT';
   const modalData = getModalData();
+  const canCancel = ['PENDING', 'ACCEPTED'].includes(order.status);
+  const hasClientActions = isClient && (canCancel || order.status === 'IN_ESCROW');
 
   return (
-    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <OrderHeader order={order} t={t} navigate={navigate} />
-        <OrderInfo order={order} isWorker={isWorker} t={t} />
+    <div className="min-h-screen bg-neutral-light py-4 sm:py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
+        <OrderHeader order={order} isWorker={isWorker} t={t} language={i18n.language} />
 
-        {/* Sistema de horas o precio fijo */}
-        {hasFixedPrice ? (
-          <FixedPriceDisplay agreedPrice={order.agreed_price} t={t} />
-        ) : (
-          <>
-            {isWorker && (
-              <WorkHoursTable 
-                orderId={orderId} 
-                workerRate={parseFloat(order.worker_hourly_rate) || 0}
-                orderStatus={order.status}
-                onHoursChanged={refreshSummary}
-              />
+        {/* El precio sale siempre de las horas aprobadas: `agreed_price` es ese
+            total, no un precio fijo, así que las horas no se esconden nunca. */}
+        <PriceSummaryCard summary={summary} loading={summaryLoading} />
+
+        {isWorker && (
+          <WorkHoursTable
+            orderId={orderId}
+            workerRate={parseFloat(order.worker_hourly_rate) || 0}
+            orderStatus={order.status}
+            onHoursChanged={refreshSummary}
+          />
+        )}
+        {isClient && (
+          <ApproveHoursTable
+            orderId={orderId}
+            orderStatus={order.status}
+            onHoursChanged={refreshSummary}
+          />
+        )}
+
+        {/* Siguiente paso del cliente, justo debajo de las horas que lo desbloquean */}
+        {hasClientActions && (
+          <section className={CARD}>
+            <h2 className={`${CARD_TITLE} mb-4`}>{t('orders.actions')}</h2>
+
+            {order.status === 'PENDING' && (
+              <p className="text-neutral-dark/75 mb-4">{t('clientOrders.waitingWorker')}</p>
             )}
-            {isClient && (
-              <ApproveHoursTable 
-                orderId={orderId}
-                orderStatus={order.status}
-                refreshSummary={refreshSummary}
-              />
+            {order.status === 'ACCEPTED' && !canPay && (
+              <div className="mb-4"><PaymentWarning t={t} /></div>
             )}
-          </>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              {order.status === 'ACCEPTED' && canPay && (
+                <button
+                  type="button"
+                  onClick={() => openConfirmModal('payment', 'success')}
+                  disabled={actionLoading}
+                  className={PRIMARY_BUTTON}
+                >
+                  {actionLoading ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
+                  {t('clientOrders.simulatePayment')} (${parseFloat(summary.agreed_price).toLocaleString('es-CO')})
+                </button>
+              )}
+
+              {order.status === 'IN_ESCROW' && (
+                <button
+                  type="button"
+                  onClick={() => openConfirmModal('complete', 'success')}
+                  disabled={actionLoading}
+                  className={PRIMARY_BUTTON}
+                >
+                  {actionLoading ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <CheckCircle size={18} aria-hidden="true" />}
+                  {t('clientOrders.markCompleted')}
+                </button>
+              )}
+
+              {canCancel && (
+                <button
+                  type="button"
+                  onClick={() => openConfirmModal('cancel', 'danger')}
+                  disabled={actionLoading}
+                  className={SECONDARY_BUTTON}
+                >
+                  <XCircle size={18} aria-hidden="true" />
+                  {t('orders.cancelOrder')}
+                </button>
+              )}
+            </div>
+          </section>
         )}
 
-        {/* Subir evidencia — disponible para el trabajador mientras la
-            orden esté activa o ya completada. Atajo amigable que evita
-            que tenga que ir al portafolio para asociar la foto. */}
-        {isWorker && canUploadEvidence && (
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-2 flex items-center gap-2">
-              <Image className="text-primary" size={24} />
-              {t('orders.uploadEvidenceTitle', 'Adjuntar evidencia del trabajo')}
-            </h2>
-            <p className="text-neutral-dark/60 text-sm mb-4">
-              {t('orders.uploadEvidenceSubtitle', 'Sube fotos del avance o del resultado final. Aparecerán en tu portafolio asociadas a esta orden.')}
-            </p>
-            <button
-              onClick={() => setIsEvidenceModalOpen(true)}
-              className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
-            >
-              <Image size={20} />
-              {t('orders.uploadEvidenceButton', 'Subir evidencia')}
-            </button>
-          </div>
-        )}
-
-        {/* Chat section */}
-        {showChatButton && (
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-              <MessageSquare className="text-primary" size={24} />
-              {t('chat.communication')}
-            </h2>
-            <p className="text-neutral-dark/60 text-sm mb-4">
-              {t('chat.communicationDescription')}
-            </p>
-            <button
-              onClick={() => openChat(order.id, order.status)}
-              className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
-            >
-              <MessageSquare size={20} />
-              {t('chat.startChat')}
-            </button>
-          </div>
-        )}
-
-        {/* Reviews section */}
+        {/* Reseña */}
         {isOrderCompleted && (
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-              <Star className="text-primary" size={24} />
-              {isClient 
+          <section className={CARD}>
+            <h2 className={`${CARD_TITLE} mb-3`}>
+              {isClient
                 ? (orderReview ? t('reviews.yourReview') : t('reviews.evaluateWorker'))
                 : t('reviews.clientReview')
               }
             </h2>
-            
+
             {orderReview ? (
               <ReviewCard review={orderReview} />
             ) : isClient ? (
               <>
-                <p className="text-neutral-dark/60 text-sm mb-4">
-                  Comparte tu experiencia con {order.worker_name}. Tu opinión ayuda a otros usuarios.
-                </p>
-                <button
-                  onClick={() => setIsReviewModalOpen(true)}
-                  className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02] cursor-pointer"
-                >
-                  <Star size={20} />
+                <p className={`${CARD_TEXT} mb-4`}>{t('orders.reviewInvite', { name: order.worker_name })}</p>
+                <button type="button" onClick={() => setIsReviewModalOpen(true)} className={PRIMARY_BUTTON}>
+                  <Star size={18} aria-hidden="true" />
                   {t('reviews.writeReview')}
                 </button>
               </>
             ) : (
-              <p className="text-neutral-dark/60 text-sm">
-                El cliente aún no ha dejado una evaluación.
-              </p>
+              <p className={CARD_TEXT}>{t('orders.noClientReviewYet')}</p>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Evidencia del trabajo — listado de fotos subidas por el worker
-            asociadas específicamente a esta orden. Backend filtra con
-            ?order_id=. Visible para cliente y worker; el contenido lo
-            ve cada parte distinto pero el componente es el mismo. */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-          <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-            <Image className="text-primary" size={24} />
-            {t('orders.workEvidence', 'Evidencia del trabajo')}
+        {/* Chat */}
+        {showChatButton && (
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>{t('orders.chatTitle')}</h2>
+            <p className={`${CARD_TEXT} mt-1 mb-4`}>{t('orders.chatText')}</p>
+            <button type="button" onClick={() => openChat(order.id, order.status)} className={SECONDARY_BUTTON}>
+              <MessageSquare size={18} aria-hidden="true" />
+              {t('chat.openChat')}
+            </button>
+          </section>
+        )}
+
+        {/* Fotos del trabajo asociadas a esta orden. El trabajador las sube desde
+            aquí mientras la orden esté activa o ya completada. */}
+        <section className={CARD}>
+          <h2 className={CARD_TITLE}>
+            {t('orders.workEvidence')}
             {evidenceItems.length > 0 && (
-              <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                {evidenceItems.length}
-              </span>
+              <span className="ml-2 text-sm font-semibold text-neutral-dark/60">({evidenceItems.length})</span>
             )}
           </h2>
 
           {evidenceLoading ? (
-            <p className="text-neutral-dark/60 text-sm">
-              {t('common.loading', 'Cargando...')}
-            </p>
+            <p className={`${CARD_TEXT} mt-1`}>{t('common.loading')}</p>
           ) : evidenceItems.length > 0 ? (
             <>
-              <p className="text-neutral-dark/60 text-sm mb-4">
-                {t('orders.evidenceDescription', 'Fotos subidas por el trabajador para esta orden.')}
-              </p>
+              <p className={`${CARD_TEXT} mt-1 mb-4`}>{t('orders.evidenceDescription')}</p>
               <PortfolioGrid
                 items={evidenceItems}
                 readonly={true}
@@ -541,93 +469,33 @@ const OrderDetail = () => {
               />
             </>
           ) : (
-            <p className="text-neutral-dark/60 text-sm">
-              {isOrderCompleted
-                ? t('orders.noEvidenceYet', 'El trabajador no subió evidencias para esta orden.')
-                : t('orders.evidencePending', 'El trabajador aún no ha subido evidencias.')}
+            <p className={`${CARD_TEXT} mt-1`}>
+              {isOrderCompleted || order.status === 'CANCELLED'
+                ? t('orders.noEvidenceYet')
+                : t('orders.evidencePending')}
             </p>
           )}
-        </div>
 
-        {/* Re-contratar — atajo para clientes con orden completada */}
-        {isClient && isOrderCompleted && (
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-2 flex items-center gap-2">
-              <User size={24} className="text-primary" />
-              {t('orders.rehireTitle', '¿Te gustó el trabajo?')}
-            </h2>
-            <p className="text-sm text-neutral-dark/60 mb-4">
-              {t('orders.rehireSubtitle', 'Vuelve a contratar a {{name}} sin tener que llenar todo de nuevo.', { name: order.worker_name || '' })}
-            </p>
-            <button
-              onClick={() => setIsRehireModalOpen(true)}
-              className="w-full md:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-[1.02]"
-            >
-              {t('orders.rehireButton', 'Re-contratar a {{name}}', { name: order.worker_name || t('workerCard.defaultName') })}
-            </button>
-          </div>
-        )}
-
-        {/* Actions */}
-        {isClient && (
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-4">
-              {t('orders.actions')}
-            </h2>
-
-            <div className="space-y-3">
-              {/* ACCEPTED */}
-              {order.status === 'ACCEPTED' && (
-                <>
-                  {canPay ? (
-                    <button
-                      onClick={() => openConfirmModal('payment', 'success')}
-                      disabled={actionLoading}
-                      className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 cursor-pointer"
-                    >
-                      {actionLoading ? (
-                        <Loader2 className="animate-spin" size={22} />
-                      ) : (
-                        <>
-                          <CreditCard size={22} />
-                          {t('clientOrders.simulatePayment')} (${parseFloat(summary.agreed_price).toLocaleString('es-CO')})
-                        </>
-                      )}
-                    </button>
-                  ) : (
-                    <PaymentWarning t={t} />
-                  )}
-                  
-                  <button
-                    onClick={() => openConfirmModal('cancel', 'danger')}
-                    disabled={actionLoading}
-                    className="w-full bg-white border-2 border-red-300 text-red-700 font-medium py-3 rounded-xl hover:bg-red-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <XCircle size={20} />
-                    {t('clientOrders.cancel')}
-                  </button>
-                </>
-              )}
-
-              {/* IN_ESCROW */}
-              {order.status === 'IN_ESCROW' && (
-                <button
-                  onClick={() => openConfirmModal('complete', 'success')}
-                  disabled={actionLoading}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all cursor-pointer"
-                >
-                  {actionLoading ? (
-                    <Loader2 className="animate-spin" size={22} />
-                  ) : (
-                    <>
-                      <CheckCircle size={22} />
-                      {t('clientOrders.markCompleted')}
-                    </>
-                  )}
-                </button>
-              )}
+          {isWorker && canUploadEvidence && (
+            <div className="mt-4 pt-4 border-t border-neutral-dark/10">
+              <p className={`${CARD_TEXT} mb-3`}>{t('orders.uploadEvidenceSubtitle')}</p>
+              <button type="button" onClick={() => setIsEvidenceModalOpen(true)} className={SECONDARY_BUTTON}>
+                <Image size={18} aria-hidden="true" />
+                {t('orders.uploadEvidenceButton')}
+              </button>
             </div>
-          </div>
+          )}
+        </section>
+
+        {/* Volver a contratar: atajo para clientes con orden completada */}
+        {isClient && isOrderCompleted && (
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>{t('orders.rehireTitle')}</h2>
+            <p className={`${CARD_TEXT} mt-1 mb-4`}>{t('orders.rehireSubtitle', { name: order.worker_name || '' })}</p>
+            <button type="button" onClick={() => setIsRehireModalOpen(true)} className={SECONDARY_BUTTON}>
+              {t('orders.rehireButton', { name: order.worker_name || t('workerCard.defaultName') })}
+            </button>
+          </section>
         )}
       </div>
 
@@ -643,7 +511,7 @@ const OrderDetail = () => {
         title={modalData.title}
         message={modalData.message}
         confirmText={modalData.confirmText}
-        cancelText={t('common.cancel')}
+        cancelText={confirmModal.action === 'cancel' ? t('clientOrders.keepOrder') : t('common.cancel')}
         variant={modalData.variant}
       />
 
@@ -688,8 +556,6 @@ const OrderDetail = () => {
           workerName={order.worker_name}
           workerHourlyRate={order.worker_hourly_rate}
           initialDescription={order.description}
-          initialPaymentType={parseFloat(order.agreed_price) > 0 ? 'FIXED' : 'HOURLY'}
-          initialAgreedPrice={parseFloat(order.agreed_price) > 0 ? order.agreed_price : ''}
         />
       )}
 
