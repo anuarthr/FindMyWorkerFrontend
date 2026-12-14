@@ -154,8 +154,16 @@ const ClientHome = ({ user }) => {
     setFilters(prev => ({ ...prev, search: e.target.value }));
   }, []);
 
-  const handleToggleSidebar = useCallback(() => {
-    setIsSidebarOpen(prev => !prev);
+  const handleOpenSidebar = useCallback(() => setIsSidebarOpen(true), []);
+  const handleCloseSidebar = useCallback(() => setIsSidebarOpen(false), []);
+
+  // Desde 1024 px los filtros son una columna fija: si la ventana crece con el
+  // panel abierto (girar una tableta), se cierra para no quedar abierto sin botón.
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (e) => { if (e.matches) setIsSidebarOpen(false); };
+    desktop.addEventListener('change', handleChange);
+    return () => desktop.removeEventListener('change', handleChange);
   }, []);
 
   const userName = user?.first_name || t('clientHome.visitor');
@@ -169,14 +177,13 @@ const ClientHome = ({ user }) => {
       <div className="flex flex-col lg:flex-row gap-6 items-start">
 
         {/* Filtros: columna en escritorio, panel lateral en el teléfono */}
-        <div className={`lg:block ${isSidebarOpen ? 'block fixed inset-0 z-50 bg-surface p-4 overflow-y-auto' : 'hidden'}`}>
-           <FiltersSidebar
-             filters={filters}
-             setFilters={setFilters}
-             isOpen={isSidebarOpen}
-             toggleSidebar={handleToggleSidebar}
-           />
-        </div>
+        <FiltersSidebar
+          filters={filters}
+          setFilters={setFilters}
+          isOpen={isSidebarOpen}
+          onClose={handleCloseSidebar}
+          resultCount={workers.length}
+        />
 
         {/* Lista */}
         <section className="flex-1 w-full min-w-0" aria-labelledby="workers-heading">
@@ -187,7 +194,8 @@ const ClientHome = ({ user }) => {
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <button
                 type="button"
-                onClick={handleToggleSidebar}
+                onClick={handleOpenSidebar}
+                aria-expanded={isSidebarOpen}
                 className="lg:hidden w-11 h-11 shrink-0 flex items-center justify-center rounded-lg border border-neutral-dark/15 text-neutral-dark cursor-pointer"
                 aria-label={t('filtersSidebar.title')}
               >
