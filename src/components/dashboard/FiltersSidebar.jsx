@@ -1,9 +1,24 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Star, X, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useModalBehavior } from '../../hooks/useModalBehavior';
 
-const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
+/**
+ * Filtros del panel del cliente: columna fija desde 1024 px y, por debajo,
+ * panel lateral que se abre encima de la lista.
+ */
+const FiltersSidebar = ({ filters, setFilters, isOpen, onClose, resultCount }) => {
   const { t } = useTranslation();
+  const closeButtonRef = useRef(null);
+  useModalBehavior(isOpen, onClose);
+
+  // Al abrir, el foco entra en el panel; al cerrar, vuelve al botón que lo abrió
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const opener = document.activeElement;
+    closeButtonRef.current?.focus();
+    return () => opener?.focus?.();
+  }, [isOpen]);
   
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -17,18 +32,25 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
       {/* Mobile Overlay */}
       <div 
         className={`fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        onClick={toggleSidebar}
+        onClick={onClose}
+        aria-hidden="true"
       />
 
-      <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-neutral-dark/10 
-        transform transition-transform duration-300 ease-in-out flex flex-col shadow-2xl lg:shadow-none lg:static lg:translate-x-0
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+      {/* Cerrado queda `invisible` para que el teclado no entre en él */}
+      <aside
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen || undefined}
+        aria-labelledby="filters-heading"
+        className={`
+        fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-neutral-dark/10
+        duration-300 ease-in-out flex flex-col shadow-2xl
+        lg:static lg:translate-x-0 lg:visible lg:shrink-0 lg:shadow-none
+        ${isOpen ? 'translate-x-0 transition-transform' : '-translate-x-full invisible transition-[translate,visibility]'}
       `}>
         
         <div className="p-6 flex justify-between items-center border-b border-neutral-dark/10">
-          <h2 className="font-bold text-xl text-neutral-dark">{t('filtersSidebar.title')}</h2>
-          <button type="button" onClick={toggleSidebar} aria-label={t('filtersSidebar.close')} className="lg:hidden w-11 h-11 -my-2 -mr-2.5 flex items-center justify-center text-neutral-dark cursor-pointer">
+          <h2 id="filters-heading" className="font-bold text-xl text-neutral-dark">{t('filtersSidebar.title')}</h2>
+          <button ref={closeButtonRef} type="button" onClick={onClose} aria-label={t('filtersSidebar.close')} className="lg:hidden w-11 h-11 -my-2 -mr-2.5 flex items-center justify-center text-neutral-dark cursor-pointer">
             <X size={24} aria-hidden="true" />
           </button>
         </div>
@@ -101,6 +123,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
               step="5000"
               value={filters.maxPrice} 
               onChange={handleChange}
+              aria-label={t('filtersSidebar.maxPrice')}
               className="w-full h-11 cursor-pointer accent-primary"
             />
           </div>
@@ -114,7 +137,10 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
               {[5, 4, 3, 2].map((stars) => (
                 <button
                   key={stars}
-                  onClick={() => setFilters(prev => ({ ...prev, minRating: stars }))}
+                  type="button"
+                  onClick={() => setFilters(prev => ({ ...prev, minRating: prev.minRating === stars ? 0 : stars }))}
+                  aria-pressed={filters.minRating === stars}
+                  aria-label={t('filtersSidebar.starsAndMore', { stars })}
                   className={`flex items-center min-h-11 px-3 rounded-lg border transition-colors cursor-pointer ${
                     filters.minRating === stars 
                       ? 'border-primary bg-primary/5' 
@@ -134,9 +160,17 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
         </div>
 
         {/* Footer Limpiar */}
-        <div className="p-6 border-t border-neutral-dark/10 bg-gray-50">
-          <button 
-            onClick={() => setFilters({ category: '', minPrice: 0, maxPrice: 200000, minRating: 0, search: '', verifiedOnly: false })}
+        <div className="p-4 lg:p-6 border-t border-neutral-dark/10 bg-gray-50">
+          <button
+            type="button"
+            onClick={onClose}
+            className="lg:hidden w-full min-h-11 mb-1 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors cursor-pointer"
+          >
+            {t('filtersSidebar.showResults', { count: resultCount })}
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilters(prev => ({ ...prev, category: '', minPrice: 0, maxPrice: 200000, minRating: 0, search: '', verifiedOnly: false }))}
             className="w-full min-h-11 text-sm font-bold text-primary hover:underline cursor-pointer"
           >
             {t('filtersSidebar.clear')}

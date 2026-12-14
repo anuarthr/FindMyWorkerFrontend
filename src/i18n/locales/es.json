@@ -88,6 +88,10 @@
     "maxPrice": "Precio máximo por hora",
     "rating": "Calificación",
     "andMore": "o más",
+    "starsAndMore": "{{stars}} estrellas o más",
+    "showResults": "Ver {{count}} trabajadores",
+    "showResults_one": "Ver 1 trabajador",
+    "showResults_other": "Ver {{count}} trabajadores",
     "clear": "Limpiar filtros",
     "verifiedOnly": "Solo verificados",
     "verifiedOnlyHint": "Oculta trabajadores pendientes de verificación."

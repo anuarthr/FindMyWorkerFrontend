@@ -86,6 +86,10 @@
     "maxPrice": "Maximum hourly price",
     "rating": "Rating",
     "andMore": "or more",
+    "starsAndMore": "{{stars}} stars or more",
+    "showResults": "Show {{count}} workers",
+    "showResults_one": "Show 1 worker",
+    "showResults_other": "Show {{count}} workers",
     "clear": "Clear filters",
     "verifiedOnly": "Verified only",
     "verifiedOnlyHint": "Hide workers pending verification."
