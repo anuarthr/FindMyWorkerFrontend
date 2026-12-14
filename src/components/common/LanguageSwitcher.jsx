@@ -9,10 +9,10 @@ export default function LanguageSwitcher({ className = "" }) {
   };
 
   return (
-    <div className={`flex gap-1 bg-white/10 rounded-lg p-1 ${className}`}>
+    <div className={`flex gap-0.5 bg-white/10 rounded-lg p-0.5 ${className}`}>
       <button 
         onClick={() => changeLanguage('es')}
-        className={`px-2 py-1 text-xs font-bold rounded transition-colors cursor-pointer ${
+        className={`min-w-11 h-11 md:min-w-9 md:h-8 px-2 text-xs font-bold rounded transition-colors cursor-pointer ${
           i18n.language.startsWith('es') 
             ? 'bg-primary text-white shadow-sm' 
             : 'text-neutral-dark/60 hover:text-primary hover:bg-white/50'
@@ -22,7 +22,7 @@ export default function LanguageSwitcher({ className = "" }) {
       </button>
       <button 
         onClick={() => changeLanguage('en')}
-        className={`px-2 py-1 text-xs font-bold rounded transition-colors cursor-pointer ${
+        className={`min-w-11 h-11 md:min-w-9 md:h-8 px-2 text-xs font-bold rounded transition-colors cursor-pointer ${
           i18n.language.startsWith('en') 
             ? 'bg-primary text-white shadow-sm' 
             : 'text-neutral-dark/60 hover:text-primary hover:bg-white/50'

@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { userIcon, workerIcon } from '../../utils/mapIcons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getFullName, getAvatarUrl } from '../../utils/profileHelpers';
+import { getFullName, getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
 import 'leaflet/dist/leaflet.css';
 
 function RecenterMap({ lat, lng }) {
@@ -33,7 +33,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
         {userLocation && (
           <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
-            <Popup><div className="text-center font-bold text-[#4A3B32]">{t('workerMap.youAreHere')}</div></Popup>
+            <Popup><div className="text-center font-bold text-neutral-dark">{t('workerMap.youAreHere')}</div></Popup>
           </Marker>
         )}
 
@@ -45,7 +45,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
 
           const userData = worker.user || worker;
           const fullName = getFullName(userData, t('workerCard.defaultName'));
-          const avatar = getAvatarUrl(userData, '50x50');
+          const avatar = getAvatarUrl(userData);
 
           return (
             <Marker key={worker.id} position={[lat, lng]} icon={workerIcon}>
@@ -53,19 +53,19 @@ export default function WorkerMap({ workers = [], userLocation }) {
                 <div className="min-w-[180px] p-1">
                    {/* Cabecera con Avatar pequeño y Nombre */}
                    <div className="flex items-center gap-3 mb-2">
-                      <img src={avatar} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-[#C04A3E]" />
+                      <img src={avatar} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-primary" />
                       <div>
-                        <h3 className="font-bold text-[#4A3B32] text-sm leading-tight capitalize">
+                        <h3 className="font-bold text-neutral-dark text-sm leading-tight capitalize">
                             {fullName}
                         </h3>
-                        <p className="text-[10px] uppercase font-bold text-[#C04A3E]">
-                            {worker.profession}
+                        <p className="text-xs font-semibold text-primary">
+                            {getProfessionLabel(t, worker.profession)}
                         </p>
                       </div>
                    </div>
 
                    <div className="flex justify-between items-center border-t border-gray-200 pt-2 mt-1">
-                      <span className="font-bold text-[#4A3B32] text-sm">
+                      <span className="font-bold text-neutral-dark text-sm">
                         ${parseInt(worker.hourly_rate).toLocaleString()}
                       </span>
                       <span className="text-xs text-yellow-600 font-bold bg-yellow-50 px-1 rounded">
@@ -73,7 +73,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
                       </span>
                    </div>
                    
-                   <button className="w-full mt-2 bg-[#4A3B32] text-white text-xs py-1 rounded hover:bg-[#2e251f]"
+                   <button className="w-full min-h-11 mt-2 bg-neutral-dark text-white text-sm font-semibold rounded-lg cursor-pointer hover:bg-neutral-dark/90"
                     onClick={() => navigate(`/worker/${worker.id}`)}>
                       {t('workerMap.viewFullProfile')}
                    </button>

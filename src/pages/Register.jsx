@@ -43,26 +43,14 @@ const Register = () => {
     {
       value: 'CLIENT',
       icon: User,
-      emoji: '👤',
-      color: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-50',
-      textColor: 'text-blue-600'
     },
     {
       value: 'WORKER',
       icon: Hammer,
-      emoji: '🔨',
-      color: 'from-primary to-[#a83f34]',
-      bgColor: 'bg-orange-50',
-      textColor: 'text-primary'
     },
     {
       value: 'COMPANY',
       icon: Building2,
-      emoji: '🏢',
-      color: 'from-green-500 to-green-600',
-      bgColor: 'bg-green-50',
-      textColor: 'text-green-600'
     }
   ];
 
@@ -115,7 +103,7 @@ const Register = () => {
       <div className="absolute top-6 left-6 z-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs text-neutral-dark/50 hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-1 text-sm text-neutral-dark/60 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           {t('header.home')}
@@ -126,10 +114,8 @@ const Register = () => {
         
         {/* Header */}
         <div className="text-center mb-8 animate-in fade-in slide-in-from-top-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl shadow-lg mb-4">
-            <Hammer className="text-white" size={32} />
-          </div>
-          <h1 className="font-heading text-4xl font-bold text-neutral-dark mb-2">
+          <img src="/FindMyWorkerLogoVect.png" alt="" className="h-14 w-auto mx-auto mb-3" />
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold text-neutral-dark mb-2">
             <Trans i18nKey="auth.registerTitle">
               Únete a FindMy<span className="text-primary">Worker</span>
             </Trans>
@@ -138,21 +124,21 @@ const Register = () => {
         </div>
 
         {/* Main Card */}
-        <div className="bg-white rounded-3xl shadow-2xl border border-neutral-dark/5 p-8 md:p-10 animate-in fade-in slide-in-from-bottom-4">
+        <div className="bg-surface rounded-2xl shadow-sm border border-neutral-dark/10 p-5 sm:p-8 md:p-10 animate-in fade-in slide-in-from-bottom-4">
           
           {/* Alerts */}
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
               <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
               <p className="text-red-700 text-sm font-medium">{error}</p>
             </div>
           )}
 
           {success && (
-            <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
               <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
               <p className="text-green-700 text-sm font-medium">
-                ✅ {t('auth.registerSuccess')} Redirigiendo...
+                {t('auth.registerSuccess')} {t('auth.redirecting')}
               </p>
             </div>
           )}
@@ -169,38 +155,36 @@ const Register = () => {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {roles.map(({ value, icon: Icon, emoji, color, bgColor, textColor }) => (
+                {roles.map(({ value, icon }) => {
+                  const Icon = icon;
+                  return (
                   <button
                     key={value}
                     type="button"
+                    aria-pressed={formData.role === value}
                     disabled={value === 'COMPANY'}
                     onClick={() => value !== 'COMPANY' && handleRoleSelect(value)}
-                    className={`group relative p-5 rounded-2xl border-2 transition-all text-center overflow-hidden ${
+                    className={`group relative p-5 rounded-xl border-2 transition-colors text-center ${
                       value === 'COMPANY'
                         ? 'border-neutral-dark/10 opacity-50 cursor-not-allowed'
                         : formData.role === value
-                        ? 'border-primary shadow-lg scale-105 cursor-pointer'
-                        : 'border-neutral-dark/10 hover:border-primary/30 hover:shadow-md cursor-pointer'
+                        ? 'border-primary bg-primary/5 cursor-pointer'
+                        : 'border-neutral-dark/10 hover:border-neutral-dark/30 cursor-pointer'
                     }`}
                   >
-                    {/* Background gradient on selected */}
-                    {formData.role === value && (
-                      <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-5`}></div>
-                    )}
-
                     <div className="relative">
                       {/* Icon */}
-                      <div className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-3 transition-all ${
+                      <div className={`mx-auto w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-colors ${
                         formData.role === value 
-                          ? `bg-gradient-to-br ${color} text-white shadow-md` 
-                          : `${bgColor} ${textColor} group-hover:scale-110`
+                          ? 'bg-primary text-white'
+                          : 'bg-neutral-light text-neutral-dark'
                       }`}>
-                        <Icon size={28} />
+                        <Icon size={24} aria-hidden="true" />
                       </div>
 
                       {/* Texto */}
                       <h3 className="font-bold text-neutral-dark mb-1">
-                        {emoji} {t(`auth.role${value.charAt(0) + value.slice(1).toLowerCase()}`)}
+                        {t(`auth.role${value.charAt(0) + value.slice(1).toLowerCase()}`)}
                       </h3>
                       <p className="text-xs text-neutral-dark/60 leading-snug">
                         {value === 'COMPANY'
@@ -210,7 +194,7 @@ const Register = () => {
 
                       {/* Insignia de seleccionado */}
                       {formData.role === value && value !== 'COMPANY' && (
-                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
                           <CheckCircle size={16} className="text-white" />
                         </div>
                       )}
@@ -222,7 +206,8 @@ const Register = () => {
                       )}
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -318,7 +303,7 @@ const Register = () => {
                       onClick={() => setShowPassword(s => !s)}
                       disabled={loading}
                       aria-label={showPassword ? t('auth.hidePassword', 'Ocultar contraseña') : t('auth.showPassword', 'Mostrar contraseña')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-neutral-dark/40 hover:text-primary transition-colors disabled:opacity-50"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -334,7 +319,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full bg-gradient-to-r from-primary to-[#a83f34] hover:from-[#a83f34] hover:to-primary text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed group flex items-center justify-center gap-3 cursor-pointer"
+              className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed group flex items-center justify-center gap-3 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -361,7 +346,7 @@ const Register = () => {
               {t('auth.alreadyHaveAccount')}{' '}
               <Link 
                 to="/login" 
-                className="text-primary font-bold hover:underline hover:text-[#a83f34] transition-colors cursor-pointer"
+                className="text-primary font-bold hover:underline hover:text-primary-hover transition-colors cursor-pointer"
               >
                 {t('auth.loginLink')}
               </Link>

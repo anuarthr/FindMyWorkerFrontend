@@ -194,7 +194,7 @@ const UserProfile = () => {
 
   if (fetching) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
           <p className="text-neutral-dark/60 font-medium">{t('common.loading')}</p>
@@ -204,7 +204,7 @@ const UserProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         
         {/* Header */}
@@ -227,14 +227,14 @@ const UserProfile = () => {
 
         {/* Alerts */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
             <p className="text-red-700 text-sm font-medium">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
             <p className="text-green-700 text-sm font-medium">{t('userProfile.saveSuccess')}</p>
           </div>
@@ -259,7 +259,7 @@ const UserProfile = () => {
                 <div className="flex items-center gap-5">
                   <div className="relative shrink-0">
                     <img
-                      src={avatarPreview || getAvatarUrl(user, '100x100')}
+                      src={avatarPreview || getAvatarUrl(user)}
                       alt="avatar"
                       className="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-sm"
                     />

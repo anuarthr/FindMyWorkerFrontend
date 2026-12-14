@@ -1,192 +1,113 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ShieldCheck, CreditCard, Star, MapPin, Search, UserCheck } from 'lucide-react';
+import { Wrench, Zap, BrickWall, PaintRoller, Hammer, ArrowRight } from 'lucide-react';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 
+// Los cinco oficios que cubre la plataforma (OTHER no se anuncia).
+const TRADES = [
+  { code: 'PLUMBER', icon: Wrench },
+  { code: 'ELECTRICIAN', icon: Zap },
+  { code: 'MASON', icon: BrickWall },
+  { code: 'PAINTER', icon: PaintRoller },
+  { code: 'CARPENTER', icon: Hammer },
+];
+
 export default function Landing() {
   const { t } = useTranslation();
-
-  const steps = [
-    {
-      number: '01',
-      icon: <Search size={26} />,
-      title: t('landing.step1Title'),
-      desc: t('landing.step1Desc'),
-    },
-    {
-      number: '02',
-      icon: <UserCheck size={26} />,
-      title: t('landing.step2Title'),
-      desc: t('landing.step2Desc'),
-    },
-    {
-      number: '03',
-      icon: <CreditCard size={26} />,
-      title: t('landing.step3Title'),
-      desc: t('landing.step3Desc'),
-    },
-  ];
-
-  const features = [
-    {
-      icon: <UserCheck size={26} />,
-      title: t('landing.feature1Title'),
-      desc: t('landing.feature1Desc'),
-    },
-    {
-      icon: <ShieldCheck size={26} />,
-      title: t('landing.feature2Title'),
-      desc: t('landing.feature2Desc'),
-    },
-    {
-      icon: <Star size={26} />,
-      title: t('landing.feature3Title'),
-      desc: t('landing.feature3Desc'),
-    },
-    {
-      icon: <MapPin size={26} />,
-      title: t('landing.feature4Title'),
-      desc: t('landing.feature4Desc'),
-    },
-  ];
+  const steps = [1, 2, 3].map((n) => ({
+    n,
+    title: t(`landing.step${n}Title`),
+    desc: t(`landing.step${n}Desc`),
+  }));
 
   return (
     <div className="min-h-screen flex flex-col bg-surface">
       <Header />
 
-      {/* ── HERO ── */}
-      <section className="relative bg-neutral-dark overflow-hidden">
-        {/* Decoración de fondo */}
-        <div className="absolute -top-24 -right-24 w-md h-112 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 -left-16 w-80 h-80 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
+      <main className="flex-1">
+        {/* Qué es y para quién */}
+        <section className="bg-neutral-light">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            <h1 className="font-heading text-3xl sm:text-5xl font-bold text-neutral-dark leading-tight max-w-3xl">
+              {t('landing.heroTitle')}
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-neutral-dark/80 max-w-2xl leading-relaxed">
+              {t('landing.heroSubtitle')}
+            </p>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-24 sm:py-32 text-center">
-          {/* Logo */}
-          <img
-            src="/FindMyWorkerLogoVect.png"
-            alt="FindMyWorker"
-            className="h-52 sm:h-64 w-auto mx-auto mb-8 brightness-0 invert"
-          />
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Link
+                to="/register?role=CLIENT"
+                className="inline-flex items-center justify-center min-h-11 bg-primary hover:bg-primary-hover text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+              >
+                {t('landing.ctaClient')}
+              </Link>
+              <Link
+                to="/register?role=WORKER"
+                className="inline-flex items-center justify-center min-h-11 bg-surface hover:border-neutral-dark/40 text-neutral-dark font-semibold px-6 py-3 rounded-lg border border-neutral-dark/20 transition-colors"
+              >
+                {t('landing.ctaWorker')}
+              </Link>
+            </div>
 
-          {/* Título principal */}
-          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
-            {t('landing.heroTitle')}{' '}
-            <span className="text-secondary">{t('landing.heroTitleHighlight')}</span>
-          </h1>
-
-          <p className="text-white/65 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed mb-10">
-            {t('landing.heroSubtitle')}
-          </p>
-
-          {/* Botones de acción */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-white font-semibold text-base px-8 py-3.5 rounded-xl transition-colors shadow-lg"
+            <ul
+              className="mt-10 pt-6 border-t border-neutral-dark/10 flex flex-wrap gap-x-6 gap-y-3"
+              aria-label={t('landing.tradesLabel')}
             >
-              {t('landing.ctaGetStarted')}
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white font-semibold text-base px-8 py-3.5 rounded-xl transition-colors border border-white/20"
-            >
-              {t('landing.ctaLogin')}
-            </Link>
+              {TRADES.map(({ code, icon }) => {
+                const Icon = icon;
+                return (
+                  <li key={code} className="flex items-center gap-2 text-sm font-medium text-neutral-dark">
+                    <Icon size={18} className="text-primary" aria-hidden="true" />
+                    {t(`professions.${code}`)}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
+        </section>
 
-
-        </div>
-      </section>
-
-      {/* CÓMO FUNCIONA */}
-      <section id="how-it-works" className="bg-neutral-light py-20 sm:py-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-14">
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-neutral-dark mb-3">
+        {/* Cómo funciona */}
+        <section id="how-it-works" className="scroll-mt-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-neutral-dark">
               {t('landing.howItWorksTitle')}
             </h2>
-            <p className="text-neutral-dark/55 text-base sm:text-lg">
-              {t('landing.howItWorksSubtitle')}
-            </p>
+            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
+              {steps.map(({ n, title, desc }) => (
+                <li key={n} className="border-t-2 border-neutral-dark pt-4">
+                  <span className="text-sm font-semibold text-primary">{t('landing.stepLabel', { n })}</span>
+                  <h3 className="mt-1 font-heading text-lg font-bold text-neutral-dark">{title}</h3>
+                  <p className="mt-2 text-sm text-neutral-dark/75 leading-relaxed">{desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
+        </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {steps.map(({ number, icon, title, desc }) => (
-              <div
-                key={number}
-                className="relative bg-surface rounded-2xl p-8 shadow-sm border border-neutral-dark/8 text-center"
-              >
-                {/* Número decorativo de fondo */}
-                <div className="absolute -top-4 left-6 font-heading font-extrabold text-6xl text-primary/8 leading-none select-none">
-                  {number}
-                </div>
-
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-5 mx-auto">
-                  {icon}
-                </div>
-                <h3 className="font-heading font-bold text-lg text-neutral-dark mb-2">{title}</h3>
-                <p className="text-neutral-dark/55 text-sm leading-relaxed">{desc}</p>
+        {/* Demo */}
+        <section className="pb-12 sm:pb-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <div className="rounded-xl border border-neutral-dark/15 p-6 sm:p-8 sm:flex sm:items-center sm:justify-between sm:gap-8">
+              <div className="max-w-xl">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold text-neutral-dark">
+                  {t('landing.demoTitle')}
+                </h2>
+                <p className="mt-2 text-neutral-dark/75 leading-relaxed">{t('landing.demoText')}</p>
+                <p className="mt-3 text-sm text-neutral-dark/60">{t('landing.portfolioNote')}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CARACTERÍSTICAS */}
-      <section className="bg-surface py-20 sm:py-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-14">
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-neutral-dark mb-3">
-              {t('landing.featuresTitle')}
-            </h2>
-            <p className="text-neutral-dark/55 text-base sm:text-lg">
-              {t('landing.featuresSubtitle')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map(({ icon, title, desc }) => (
-              <div
-                key={title}
-                className="group p-6 rounded-2xl border border-neutral-dark/10 hover:border-primary/30 hover:shadow-md transition-all duration-200"
+              <Link
+                to="/login"
+                className="mt-6 sm:mt-0 inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-11 shrink-0 bg-neutral-dark hover:bg-neutral-dark/90 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-200">
-                  {icon}
-                </div>
-                <h3 className="font-heading font-bold text-base text-neutral-dark mb-2">{title}</h3>
-                <p className="text-neutral-dark/55 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
+                {t('landing.demoCta')}
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* LLAMADA A LA ACCIÓN FINAL */}
-      <section className="bg-primary py-20">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white mb-4">
-            {t('landing.ctaSectionTitle')}
-          </h2>
-          <p className="text-white/75 text-lg mb-10 leading-relaxed">
-            {t('landing.ctaSectionSubtitle')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/register?role=CLIENT"
-              className="inline-flex items-center justify-center bg-white hover:bg-neutral-light text-primary font-semibold text-base px-8 py-3.5 rounded-xl transition-colors shadow-lg"
-            >
-              {t('landing.ctaSignupClient')}
-            </Link>
-            <Link
-              to="/register?role=WORKER"
-              className="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white font-semibold text-base px-8 py-3.5 rounded-xl transition-colors border border-white/30"
-            >
-              {t('landing.ctaSignupWorker')}
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <Footer />
     </div>

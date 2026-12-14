@@ -35,7 +35,7 @@ const ReviewSummary = ({
     return (
       <div className="flex items-center gap-3">
         <StarRating rating={rating} size="md" showNumber />
-        <span className="text-sm text-[#4A3B32]/60">
+        <span className="text-sm text-neutral-dark/60">
           ({getReviewsText(count)})
         </span>
       </div>
@@ -43,27 +43,27 @@ const ReviewSummary = ({
   }
 
   return (
-    <div className="bg-gradient-to-br from-[#EFE6DD] to-white rounded-2xl p-6 border border-[#4A3B32]/10">
+    <div className="bg-neutral-light/50 rounded-2xl p-6 border border-neutral-dark/10">
       <div className="flex items-center gap-4">
         <div className="text-center">
-          <div className="text-5xl font-bold text-[#C04A3E] mb-1">
+          <div className="text-5xl font-bold text-primary mb-1">
             {rating.toFixed(1)}
           </div>
           <div className="flex justify-center mb-2">
             <StarRating rating={rating} size="sm" />
           </div>
-          <p className="text-xs text-[#4A3B32]/60">
+          <p className="text-xs text-neutral-dark/60">
             {getReviewsText(count)}
           </p>
         </div>
 
-        <div className="h-20 w-px bg-[#4A3B32]/10"></div>
+        <div className="h-20 w-px bg-neutral-dark/10"></div>
 
         <div className="flex-1">
-          <h3 className="font-semibold text-[#4A3B32] mb-1">
+          <h3 className="font-semibold text-neutral-dark mb-1">
             {t('reviews.averageRating')}
           </h3>
-          <p className="text-sm text-[#4A3B32]/70">
+          <p className="text-sm text-neutral-dark/70">
             {getReviewsText(count)}
           </p>
         </div>

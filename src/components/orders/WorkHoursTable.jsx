@@ -74,7 +74,7 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus }) => {
         {canRegisterHours && (
           <button
             onClick={() => setShowModal(true)}
-            className="bg-gradient-to-r from-primary to-[#a83f34] text-white px-5 py-3 rounded-xl font-medium hover:shadow-lg transition-all flex items-center gap-2 group"
+            className="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-medium transition-colors flex items-center gap-2 group"
           >
             <Plus size={20} className="group-hover:rotate-90 transition-transform" />
             {t('orders.registerHours')}

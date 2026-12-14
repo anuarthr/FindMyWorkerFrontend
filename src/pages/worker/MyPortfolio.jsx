@@ -101,9 +101,9 @@ const MyPortfolio = () => {
     editingItem ? handleEditSubmit(payload, isMultipart) : handleCreateSubmit(payload, isMultipart);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white">
+    <div className="min-h-screen bg-neutral-light">
       {/* Header con gradiente */}
-      <div className="bg-gradient-to-r from-primary to-secondary text-white">
+      <div className="bg-neutral-dark text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <button
             onClick={() => navigate('/dashboard')}

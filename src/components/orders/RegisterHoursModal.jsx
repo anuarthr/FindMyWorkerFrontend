@@ -278,7 +278,7 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
           )}
 
           {/* Calculated Payment */}
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border border-green-200">
+          <div className="bg-green-50 rounded-xl p-4 border border-green-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <DollarSign className="text-green-700" size={20} />
@@ -305,7 +305,7 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
             <button
               type="submit"
               disabled={loading || !formData.date || !formData.hours || !formData.description}
-              className="flex-1 py-3 px-4 bg-primary text-white rounded-xl font-bold hover:bg-[#a83f34] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl cursor-pointer"
+              className="flex-1 py-3 px-4 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl cursor-pointer"
             >
               {loading ? t('common.saving') : (editData ? t('common.update') : t('orders.registerHours'))}
             </button>

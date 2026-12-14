@@ -81,7 +81,7 @@ const ForgotPassword = () => {
 
             {/* Error Alert */}
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3">
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
                 <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
                 <p className="text-red-700 text-sm font-medium">{error}</p>
               </div>
@@ -146,7 +146,7 @@ const ForgotPassword = () => {
               </p>
               <Link
                 to="/login"
-                className="inline-flex items-center text-primary hover:text-[#a83f34] font-semibold text-sm transition-colors"
+                className="inline-flex items-center text-primary hover:text-primary-hover font-semibold text-sm transition-colors"
               >
                 <ArrowLeft size={16} className="mr-2" />
                 {t('forgotPassword.backToLogin')}

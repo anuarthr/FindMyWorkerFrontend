@@ -72,7 +72,7 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
     <div className="space-y-3">
       <div className="flex justify-between items-center">
         <label className="block text-sm font-bold text-neutral-dark">
-          📍 {t('locationPicker.title')}
+          {t('locationPicker.title')}
         </label>
         <button
           onClick={handleGetCurrentLocation}

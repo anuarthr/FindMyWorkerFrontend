@@ -39,7 +39,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
 
   if (!request.in_scope) {
     return (
-      <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-md">
+      <div className="bg-amber-50 border border-amber-200 p-4 rounded-lg">
         <p className="font-bold text-amber-800 text-sm">{t('intake.outOfScopeTitle')}</p>
         <p className="text-amber-700 text-xs mt-1">{t('intake.outOfScopeText')}</p>
       </div>
@@ -50,11 +50,11 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
   const fromModel = source !== 'rules';
 
   return (
-    <div className="border border-[#4A3B32]/10 bg-[#EFE6DD]/40 rounded-lg p-4 space-y-3">
+    <div className="border border-neutral-dark/10 bg-neutral-light/40 rounded-lg p-4 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h3 className="font-bold text-[#4A3B32] text-sm">{t('intake.resultTitle')}</h3>
+        <h3 className="font-bold text-neutral-dark text-sm">{t('intake.resultTitle')}</h3>
         {fromModel && (
-          <span className="flex items-center gap-1 text-xs font-bold text-[#C04A3E]">
+          <span className="flex items-center gap-1 text-xs font-bold text-primary">
             <Sparkles size={12} />
             {t('intake.fromModel')}
           </span>
@@ -62,7 +62,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <span className="text-xs font-bold px-2 py-1 rounded-full bg-white border border-[#4A3B32]/10 text-[#4A3B32]">
+        <span className="text-xs font-bold px-2 py-1 rounded-full bg-white border border-neutral-dark/10 text-neutral-dark">
           {t('intake.trade')}: {t(`professions.${request.profession}`)}
         </span>
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${URGENCY_STYLES[request.urgency] || ''}`}>
@@ -71,7 +71,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
       </div>
 
       {fromModel && request.summary && (
-        <p className="text-sm text-[#4A3B32]">
+        <p className="text-sm text-neutral-dark">
           <span className="font-bold">{t('intake.summary')}: </span>
           {request.summary}
         </p>
@@ -79,8 +79,8 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
 
       {fromModel && request.questions?.length > 0 && (
         <div>
-          <p className="text-xs font-bold text-[#4A3B32]">{t('intake.questions')}</p>
-          <ul className="list-disc pl-5 mt-1 text-xs text-[#4A3B32]/80 space-y-0.5">
+          <p className="text-xs font-bold text-neutral-dark">{t('intake.questions')}</p>
+          <ul className="list-disc pl-5 mt-1 text-xs text-neutral-dark/80 space-y-0.5">
             {request.questions.map((question) => (
               <li key={question}>{question}</li>
             ))}
@@ -90,16 +90,16 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
 
       {!fromModel && <p className="text-xs text-gray-600">{t('intake.rulesNote')}</p>}
 
-      <div className="pt-3 border-t border-[#4A3B32]/10 space-y-3">
+      <div className="pt-3 border-t border-neutral-dark/10 space-y-3">
         <div>
-          <label htmlFor="problem-intake-trade" className="block text-xs font-bold text-[#4A3B32] mb-1">
+          <label htmlFor="problem-intake-trade" className="block text-xs font-bold text-neutral-dark mb-1">
             {t('intake.tradeFilter')}
           </label>
           <select
             id="problem-intake-trade"
             value={trade}
             onChange={(event) => setTrade(event.target.value)}
-            className="w-full px-3 py-2 border border-[#4A3B32]/20 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#C04A3E]"
+            className="w-full h-11 px-3 border border-neutral-dark/20 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">{t('intake.allTrades')}</option>
             {PROFESSION_CODES.map((code) => (
@@ -112,7 +112,7 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
           type="button"
           onClick={() => onSearch(request.search_query, trade)}
           disabled={searchDisabled || searching}
-          className="w-full py-2.5 bg-[#C04A3E] text-white font-bold rounded-lg hover:bg-[#A03A2E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {searching ? <Loader2 className="animate-spin" size={18} /> : <Search size={18} />}
           {searching ? t('search.searching') : t('intake.searchButton')}
@@ -168,17 +168,17 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-[#4A3B32]/10 p-6 space-y-4">
+    <div className="bg-white rounded-xl shadow-md border border-neutral-dark/10 p-6 space-y-4">
       <div>
-        <h2 className="font-bold text-[#4A3B32] flex items-center gap-2">
-          <MessageSquareText size={18} className="text-[#C04A3E]" />
+        <h2 className="font-bold text-neutral-dark flex items-center gap-2">
+          <MessageSquareText size={18} className="text-primary" />
           {t('intake.title')}
         </h2>
         <p className="text-xs text-gray-500 mt-1">{t('intake.subtitle')}</p>
       </div>
 
       <div>
-        <label htmlFor="problem-intake-text" className="block text-sm font-bold text-[#4A3B32] mb-2">
+        <label htmlFor="problem-intake-text" className="block text-sm font-bold text-neutral-dark mb-2">
           {t('intake.label')}
         </label>
         <textarea
@@ -189,7 +189,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
           placeholder={t('intake.placeholder')}
           maxLength={maxChars}
           rows={3}
-          className="w-full px-4 py-3 border border-[#4A3B32]/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C04A3E] focus:border-transparent resize-none"
+          className="w-full px-4 py-3 border border-neutral-dark/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
         />
         <div className="flex justify-between gap-3 text-xs text-gray-500 mt-1">
           <span>{t('intake.privacyNote')}</span>
@@ -199,7 +199,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
 
       {config?.examples?.length > 0 && (
         <div>
-          <p className="text-xs font-bold text-[#4A3B32] mb-2">{t('intake.examples')}</p>
+          <p className="text-xs font-bold text-neutral-dark mb-2">{t('intake.examples')}</p>
           <div className="flex flex-wrap gap-2">
             {config.examples.map((example) => (
               <button
@@ -207,7 +207,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
                 type="button"
                 onClick={() => pickExample(example)}
                 disabled={interpreting}
-                className="text-xs text-left px-3 py-1.5 rounded-full bg-[#EFE6DD] text-[#4A3B32] enabled:hover:bg-[#C04A3E] enabled:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-11 text-sm text-left px-3 py-2 rounded-2xl bg-neutral-light text-neutral-dark enabled:hover:bg-primary enabled:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {example}
               </button>
@@ -220,7 +220,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
         type="button"
         onClick={handleSubmit}
         disabled={!canSubmit}
-        className="w-full py-3 bg-[#C04A3E] text-white font-bold rounded-lg hover:bg-[#A03A2E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {interpreting ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
         {interpreting ? t('intake.interpreting') : t('intake.submit')}
@@ -231,7 +231,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
       )}
 
       {errorCode && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded-md" role="alert">
+        <div className="bg-red-50 border border-red-200 p-3 rounded-lg" role="alert">
           <p className="text-red-700 text-xs">
             {t(ERROR_KEYS[errorCode] || ERROR_KEYS.failed, { min: minChars, max: maxChars })}
           </p>

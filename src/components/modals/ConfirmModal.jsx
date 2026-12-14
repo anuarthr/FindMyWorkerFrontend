@@ -50,7 +50,7 @@ const ConfirmModal = ({
             {style.icon}
           </div>
           
-          <h3 className="text-xl font-bold text-[#4A3B32] mb-2">
+          <h3 className="text-xl font-bold text-neutral-dark mb-2">
             {title}
           </h3>
           

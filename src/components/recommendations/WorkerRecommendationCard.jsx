@@ -6,16 +6,15 @@
  * @param {string|null} logId - log_id de la búsqueda que devolvió este resultado
  */
 
-import { Star, MapPin, Lightbulb, ExternalLink, Sparkles } from 'lucide-react';
+import { Star, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
-import { PROFESSION_TRANSLATIONS } from '../../config/constants';
-import { getAvatarUrl } from '../../utils/profileHelpers';
+import { getAvatarUrl, getProfessionLabel } from '../../utils/profileHelpers';
 import { recordRecommendationClick } from '../../api/recommendations';
 
 const WorkerRecommendationCard = ({ worker, logId = null }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   
   // Datos del usuario y perfil
@@ -41,16 +40,12 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
   
   // Datos del perfil de trabajador
   const profile = worker.worker_profile || worker;
-  const profession = useMemo(() => {
-    const currentLang = i18n.language.startsWith('es') ? 'es' : 'en';
-    const professionKey = worker.profession || profile.service_category;
-    return PROFESSION_TRANSLATIONS[currentLang]?.[professionKey] || 
-           professionKey || 
-           t('workerCard.defaultProfession');
-  }, [i18n.language, worker.profession, profile.service_category, t]);
-  
-  const rating = parseFloat(worker.average_rating || profile.average_rating || 0).toFixed(1);
+  const profession = getProfessionLabel(t, worker.profession || profile.service_category);
+
+  const ratingNum = parseFloat(worker.average_rating || profile.average_rating || 0);
+  const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
   const hourlyRate = parseInt(worker.hourly_rate || profile.hourly_rate || 0).toLocaleString();
+  // La respuesta de recomendaciones no trae el número de reseñas: solo se muestra si llega.
   const reviewCount = worker.review_count || profile.total_reviews || 0;
   const bio = worker.bio || profile.bio || t('workerCard.defaultBio');
   const distanceKm = worker.distance_km != null ? worker.distance_km.toFixed(1) : null;
@@ -67,62 +62,64 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
   const relevanceClasses = relevancePct == null
     ? ''
     : relevancePct >= 70
-      ? 'bg-green-100 text-green-800 border-green-300'
+      ? 'bg-green-50 text-green-800 border-green-200'
       : relevancePct >= 40
-        ? 'bg-amber-100 text-amber-800 border-amber-300'
-        : 'bg-gray-100 text-gray-700 border-gray-300';
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : 'bg-neutral-light text-neutral-dark border-neutral-dark/15';
 
   return (
-    <div className="bg-white border border-[#4A3B32]/10 rounded-xl overflow-hidden hover:shadow-xl hover:border-[#C04A3E]/30 transition-all duration-300 flex flex-col h-full relative">
-      {relevancePct != null && (
-        <div
-          className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${relevanceClasses}`}
-          title={explanation || t('recommendations.scoreTooltip', { pct: relevancePct })}
-        >
-          <Sparkles size={11} />
-          {t('recommendations.relevanceBadge', { pct: relevancePct, defaultValue: '{{pct}}% relevante' })}
-        </div>
-      )}
-
-      <div className="p-5 flex items-start space-x-4">
+    <div className="bg-surface border border-neutral-dark/10 rounded-xl overflow-hidden hover:border-neutral-dark/25 transition-colors flex flex-col h-full">
+      <div className="p-5 flex items-start gap-4">
         <img
           src={avatarUrl}
           alt={fullName}
-          className="w-16 h-16 rounded-full object-cover border-2 border-[#C04A3E] shadow-sm flex-shrink-0"
+          className="w-14 h-14 rounded-full object-cover bg-neutral-light shrink-0"
         />
-        <div className="flex-1 min-w-0 pt-1 pr-20">
-          <h3 className="font-bold text-[#4A3B32] truncate text-lg capitalize">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-bold text-neutral-dark text-lg leading-snug capitalize break-words">
             {fullName}
           </h3>
-          <p className="text-xs uppercase tracking-wider font-bold text-[#C04A3E] mb-1">
+          <p className="text-sm font-semibold text-primary">
             {profession}
           </p>
-          <div className="flex items-center text-gray-500 text-xs gap-3 flex-wrap">
-            {distanceKm && (
-              <div className="flex items-center">
-                <MapPin size={12} className="mr-1" />
-                <span>{distanceKm} km</span>
-              </div>
+          <div className="mt-1.5 flex items-center text-neutral-dark/70 text-sm gap-x-3 gap-y-1 flex-wrap">
+            {rating ? (
+              <span className="inline-flex items-center gap-1">
+                <Star size={14} className="text-secondary fill-current" aria-hidden="true" />
+                <span className="font-semibold text-neutral-dark">{rating}</span>
+                {reviewCount > 0 && <span>({reviewCount})</span>}
+              </span>
+            ) : (
+              <span>{t('workerCard.noRating')}</span>
             )}
-            <div className="flex items-center bg-gray-100 px-2 py-0.5 rounded-md">
-              <Star size={12} className="text-[#E37B5B] fill-current mr-1" />
-              <span className="font-bold text-[#4A3B32]">{rating}</span>
-              <span className="text-gray-500 ml-1">({reviewCount})</span>
-            </div>
+            {distanceKm && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={14} aria-hidden="true" />
+                {distanceKm} km
+              </span>
+            )}
           </div>
+          {relevancePct != null && (
+            <span
+              className={`mt-2 inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${relevanceClasses}`}
+              title={t('recommendations.scoreTooltip', { pct: relevancePct })}
+            >
+              {t('recommendations.relevanceBadge', { pct: relevancePct })}
+            </span>
+          )}
         </div>
       </div>
 
       <div className="px-5 pb-3">
-        <p className="text-sm text-gray-600 line-clamp-2">
+        <p className="text-sm text-neutral-dark/70 line-clamp-2">
           {bio}
         </p>
       </div>
 
       {explanation && (
-        <div className="mx-5 mb-3 p-3 bg-[#EFE6DD]/60 border-l-4 border-[#C04A3E] rounded-r-md">
-          <p className="text-xs text-[#4A3B32] leading-relaxed">
-            <span className="font-bold">{t('recommendations.whyMatch', 'Por qué te lo recomendamos:')} </span>
+        <div className="mx-5 mb-3 p-3 bg-neutral-light/60 rounded-md">
+          <p className="text-sm text-neutral-dark leading-relaxed">
+            <span className="font-semibold">{t('recommendations.whyMatch')} </span>
             {explanation}
           </p>
         </div>
@@ -130,15 +127,14 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
 
       {matchedKeywords.length > 0 && (
         <div className="px-5 pb-4">
-          <p className="text-xs font-bold text-[#4A3B32] mb-2 flex items-center gap-1">
-            <Lightbulb size={12} className="text-[#E37B5B]" />
+          <p className="text-xs font-semibold text-neutral-dark/70 mb-2">
             {t('recommendations.matchedKeywords')}
           </p>
           <div className="flex flex-wrap gap-2">
             {matchedKeywords.slice(0, 5).map((keyword, i) => (
               <span
                 key={i}
-                className="px-2 py-1 bg-[#EFE6DD] text-[#4A3B32] text-xs rounded-md font-medium border border-[#C04A3E]/20"
+                className="px-2 py-1 bg-neutral-light text-neutral-dark text-xs rounded-md font-medium"
                 title={t('recommendations.keywordTooltip', { keyword })}
               >
                 {keyword}
@@ -148,28 +144,21 @@ const WorkerRecommendationCard = ({ worker, logId = null }) => {
         </div>
       )}
 
-      <div className="p-4 border-t border-[#4A3B32]/10 bg-gray-50 flex items-center justify-between gap-3 mt-auto">
+      <div className="px-5 py-4 border-t border-neutral-dark/10 flex items-center justify-between gap-3 mt-auto">
         <div>
-          <span className="text-xs text-gray-500 block">{t('workerCard.rateLabel')}</span>
-          <span className="text-lg font-bold text-[#C04A3E]">
+          <span className="text-xs text-neutral-dark/60 block">{t('workerCard.rateLabel')}</span>
+          <span className="text-lg font-bold text-neutral-dark">
             ${hourlyRate}
           </span>
         </div>
-        <div className="flex gap-2">
-          <button 
-            onClick={openProfile}
-            className="px-3 py-2 border border-[#4A3B32] text-[#4A3B32] text-xs font-medium rounded-lg hover:bg-[#4A3B32] hover:text-white transition-colors flex items-center gap-1"
-          >
-            <ExternalLink size={14} />
-            {t('workerCard.viewProfile')}
-          </button>
-          <button 
-            onClick={openProfile}
-            className="px-4 py-2 bg-[#C04A3E] text-white text-xs font-bold rounded-lg hover:bg-[#A03A2E] transition-colors"
-          >
-            {t('recommendations.hire')}
-          </button>
-        </div>
+        {/* Contratar se hace desde el perfil: un solo botón que lleva allí */}
+        <button
+          type="button"
+          onClick={openProfile}
+          className="min-h-11 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+        >
+          {t('workerCard.viewProfile')}
+        </button>
       </div>
     </div>
   );

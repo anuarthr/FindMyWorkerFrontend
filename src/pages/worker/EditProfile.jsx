@@ -48,12 +48,12 @@ const EditProfile = () => {
   });
 
   const professions = [
-    { value: 'PLUMBER', icon: '🔧' },
-    { value: 'ELECTRICIAN', icon: '⚡' },
-    { value: 'MASON', icon: '🧱' },
-    { value: 'PAINTER', icon: '🎨' },
-    { value: 'CARPENTER', icon: '🪚' },
-    { value: 'OTHER', icon: '🛠️' }
+    { value: 'PLUMBER' },
+    { value: 'ELECTRICIAN' },
+    { value: 'MASON' },
+    { value: 'PAINTER' },
+    { value: 'CARPENTER' },
+    { value: 'OTHER' }
   ];
 
   useEffect(() => {
@@ -169,7 +169,7 @@ const EditProfile = () => {
 
   if (fetching) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
           <p className="text-neutral-dark/60 font-medium">Cargando perfil...</p>
@@ -179,7 +179,7 @@ const EditProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-light to-white py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         
         {/* Header */}
@@ -202,14 +202,14 @@ const EditProfile = () => {
 
         {/* Alerts */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
             <p className="text-red-700 text-sm font-medium">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
             <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
             <p className="text-green-700 text-sm font-medium">{t('editProfile.success')}</p>
           </div>
@@ -234,7 +234,7 @@ const EditProfile = () => {
                 <div className="flex items-center gap-5">
                   <div className="relative shrink-0">
                     <img
-                      src={avatarPreview || getAvatarUrl(user, '100x100')}
+                      src={avatarPreview || getAvatarUrl(user)}
                       alt="avatar"
                       className="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-sm"
                     />
@@ -292,9 +292,9 @@ const EditProfile = () => {
                     required
                   >
                     <option value="">{t('professions.select')}</option>
-                    {professions.map(({ value, icon }) => (
+                    {professions.map(({ value }) => (
                       <option key={value} value={value}>
-                        {icon} {t(`professions.${value}`)}
+                        {t(`professions.${value}`)}
                       </option>
                     ))}
                   </select>
@@ -380,7 +380,7 @@ const EditProfile = () => {
           <button
             type="submit"
             disabled={loading || success}
-            className="w-full bg-primary hover:bg-[#a83f34] text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
+            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
           >
             {loading ? (
               <>

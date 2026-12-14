@@ -107,7 +107,7 @@ const HiringModal = ({
       <ModalContent maxWidth="max-w-2xl" className="max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 id="modal-title" className="text-xl font-bold text-[#4A3B32]">
+          <h2 id="modal-title" className="text-xl font-bold text-neutral-dark">
             {t('hiringModal.title', { name: workerName })}
           </h2>
           {status !== 'success' && (
@@ -135,7 +135,7 @@ const HiringModal = ({
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Tipo de pago */}
               <div>
-                <label className="block text-sm font-medium text-[#4A3B32] mb-3">
+                <label className="block text-sm font-medium text-neutral-dark mb-3">
                   {t('hiringModal.paymentTypeLabel')}
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -145,16 +145,16 @@ const HiringModal = ({
                     onClick={() => setPaymentType('HOURLY')}
                     className={`p-4 rounded-lg border-2 transition-all text-left cursor-pointer ${
                       paymentType === 'HOURLY'
-                        ? 'border-[#C04A3E] bg-[#C04A3E]/5 shadow-md'
-                        : 'border-gray-300 hover:border-[#C04A3E]/30 bg-white'
+                        ? 'border-primary bg-primary/5 shadow-md'
+                        : 'border-gray-300 hover:border-primary/30 bg-white'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-2">
                       <Clock 
                         size={24} 
-                        className={paymentType === 'HOURLY' ? 'text-[#C04A3E]' : 'text-gray-400'} 
+                        className={paymentType === 'HOURLY' ? 'text-primary' : 'text-gray-400'} 
                       />
-                      <h4 className="font-bold text-[#4A3B32]">
+                      <h4 className="font-bold text-neutral-dark">
                         {t('hiringModal.hourly')}
                       </h4>
                     </div>
@@ -162,7 +162,7 @@ const HiringModal = ({
                       {t('hiringModal.hourlyDesc')}
                     </p>
                     {workerHourlyRate && (
-                      <p className="text-sm font-bold text-[#C04A3E]">
+                      <p className="text-sm font-bold text-primary">
                         ${parseFloat(workerHourlyRate).toLocaleString('es-CO')}/hora
                       </p>
                     )}
@@ -174,16 +174,16 @@ const HiringModal = ({
                     onClick={() => setPaymentType('FIXED')}
                     className={`p-4 rounded-lg border-2 transition-all text-left cursor-pointer ${
                       paymentType === 'FIXED'
-                        ? 'border-[#C04A3E] bg-[#C04A3E]/5 shadow-md'
-                        : 'border-gray-300 hover:border-[#C04A3E]/30 bg-white'
+                        ? 'border-primary bg-primary/5 shadow-md'
+                        : 'border-gray-300 hover:border-primary/30 bg-white'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-2">
                       <DollarSign 
                         size={24} 
-                        className={paymentType === 'FIXED' ? 'text-[#C04A3E]' : 'text-gray-400'} 
+                        className={paymentType === 'FIXED' ? 'text-primary' : 'text-gray-400'} 
                       />
-                      <h4 className="font-bold text-[#4A3B32]">
+                      <h4 className="font-bold text-neutral-dark">
                         {t('hiringModal.fixed')}
                       </h4>
                     </div>
@@ -199,7 +199,7 @@ const HiringModal = ({
                 <div>
                   <label 
                     htmlFor="agreed-price" 
-                    className="block text-sm font-medium text-[#4A3B32] mb-2"
+                    className="block text-sm font-medium text-neutral-dark mb-2"
                   >
                     {t('hiringModal.agreedPrice')}
                   </label>
@@ -218,7 +218,7 @@ const HiringModal = ({
                         if (errorMessage) setErrorMessage('');
                       }}
                       placeholder="200000"
-                      className="w-full pl-8 pr-4 py-3 text-[#4A3B32] border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#C04A3E] focus:border-transparent text-lg font-semibold"
+                      className="w-full pl-8 pr-4 py-3 text-neutral-dark border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-lg font-semibold"
                       disabled={isLoading}
                       required={paymentType === 'FIXED'}
                     />
@@ -233,7 +233,7 @@ const HiringModal = ({
               <div>
                 <label 
                   htmlFor="job-description" 
-                  className="block text-sm font-medium text-[#4A3B32] mb-2"
+                  className="block text-sm font-medium text-neutral-dark mb-2"
                 >
                   {t('hiringModal.descriptionLabel')}
                 </label>
@@ -241,7 +241,7 @@ const HiringModal = ({
                   ref={textareaRef}
                   id="job-description"
                   rows="5"
-                  className="w-full px-3 py-2 text-[#4A3B32] border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#C04A3E] focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 text-neutral-dark border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
                   placeholder={t('hiringModal.descriptionPlaceholder')}
                   value={description}
                   onChange={(e) => {
@@ -262,20 +262,20 @@ const HiringModal = ({
 
               {/* Summary Card */}
               <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                <h4 className="font-bold text-[#4A3B32] mb-3 text-sm">
+                <h4 className="font-bold text-neutral-dark mb-3 text-sm">
                   {t('hiringModal.summary')}
                 </h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">{t('hiringModal.paymentMethod')}:</span>
-                    <span className="font-semibold text-[#4A3B32]">
+                    <span className="font-semibold text-neutral-dark">
                       {paymentType === 'HOURLY' ? t('hiringModal.hourly') : t('hiringModal.fixed')}
                     </span>
                   </div>
                   {paymentType === 'FIXED' && agreedPrice && (
                     <div className="flex justify-between pt-2 border-t border-gray-200">
                       <span className="text-gray-600">{t('hiringModal.total')}:</span>
-                      <span className="font-bold text-[#C04A3E] text-lg">
+                      <span className="font-bold text-primary text-lg">
                         ${parseFloat(agreedPrice).toLocaleString('es-CO')}
                       </span>
                     </div>
@@ -283,7 +283,7 @@ const HiringModal = ({
                   {paymentType === 'HOURLY' && workerHourlyRate && (
                     <div className="flex justify-between pt-2 border-t border-gray-200">
                       <span className="text-gray-600">{t('hiringModal.ratePerHour')}:</span>
-                      <span className="font-bold text-[#C04A3E]">
+                      <span className="font-bold text-primary">
                         ${parseFloat(workerHourlyRate).toLocaleString('es-CO')}/h
                       </span>
                     </div>
@@ -301,7 +301,7 @@ const HiringModal = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2 text-sm font-medium text-[#4A3B32] bg-gray-100 hover:bg-gray-200 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[#4A3B32] focus:ring-offset-2 cursor-pointer"
+                  className="px-5 py-2 text-sm font-medium text-neutral-dark bg-gray-100 hover:bg-gray-200 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-dark focus:ring-offset-2 cursor-pointer"
                   disabled={isLoading}
                 >
                   {t('hiringModal.cancelButton')}
@@ -314,13 +314,13 @@ const HiringModal = ({
                     description.length < 10 ||
                     (paymentType === 'FIXED' && (!agreedPrice || parseFloat(agreedPrice) <= 0))
                   }
-                  className={`px-5 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C04A3E] transition-all ${
+                  className={`px-5 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all ${
                     isLoading || 
                     !description.trim() || 
                     description.length < 10 ||
                     (paymentType === 'FIXED' && (!agreedPrice || parseFloat(agreedPrice) <= 0))
                       ? 'bg-gray-400 cursor-not-allowed' 
-                      : 'bg-[#C04A3E] hover:bg-[#a83f34] shadow-sm cursor-pointer'
+                      : 'bg-primary hover:bg-primary-hover shadow-sm cursor-pointer'
                   }`}
                 >
                   {isLoading ? (

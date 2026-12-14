@@ -57,7 +57,7 @@ const ChatRoom = ({ orderId, orderStatus, currentUser, onClose }) => {
 
   return (
     <div className="bg-white rounded-2xl shadow-lg border border-neutral-dark/10 flex flex-col h-[600px] max-h-[80vh]">
-      <div className="bg-gradient-to-r from-primary to-[#a83f34] text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
+      <div className="bg-neutral-dark text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="bg-white/20 p-2 rounded-lg">
             <MessageSquare size={24} />

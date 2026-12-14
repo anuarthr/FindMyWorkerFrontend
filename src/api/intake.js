@@ -31,7 +31,9 @@ export const getIntakeConfig = async () => {
 /**
  * Interpreta la descripción del problema.
  * @param {string} text - Descripción del cliente, entre minChars y maxChars caracteres
- * @returns {Promise<{intake_id: string, source: 'model'|'cache'|'rules', fallback_reason: string, request: Object}>}
+ * @returns {Promise<{intake_id: string, source: 'model'|'cache'|'rules'|'guard', fallback_reason: string, request: Object}>}
+ *   'guard': la descripción solo traía órdenes al asistente; sale fuera de alcance
+ *   (request.in_scope false) sin llamar al modelo.
  * @throws {Error} con `code`: 'throttled' (429), 'invalid' (400) o 'failed' (lo demás)
  */
 export const interpretProblem = async (text) => {

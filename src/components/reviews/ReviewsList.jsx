@@ -35,7 +35,7 @@ const ReviewsList = ({ workerId, pageSize = 10, showSummary = false }) => {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-white rounded-xl border border-[#4A3B32]/10 p-5 animate-pulse"
+            className="bg-white rounded-xl border border-neutral-dark/10 p-5 animate-pulse"
           >
             <div className="flex items-start gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-gray-200"></div>
@@ -67,14 +67,14 @@ const ReviewsList = ({ workerId, pageSize = 10, showSummary = false }) => {
 
   if (!loading && reviews.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-[#4A3B32]/10 p-12 text-center">
-        <div className="w-16 h-16 bg-[#EFE6DD] rounded-full flex items-center justify-center mx-auto mb-4">
-          <MessageSquare size={32} className="text-[#4A3B32]/40" />
+      <div className="bg-white rounded-xl border border-neutral-dark/10 p-12 text-center">
+        <div className="w-16 h-16 bg-neutral-light rounded-full flex items-center justify-center mx-auto mb-4">
+          <MessageSquare size={32} className="text-neutral-dark/40" />
         </div>
-        <h3 className="font-semibold text-[#4A3B32] text-lg mb-2">
+        <h3 className="font-semibold text-neutral-dark text-lg mb-2">
           {t('reviews.noReviews')}
         </h3>
-        <p className="text-[#4A3B32]/60 text-sm max-w-md mx-auto">
+        <p className="text-neutral-dark/60 text-sm max-w-md mx-auto">
           {t('reviews.noReviewsDescription')}
         </p>
       </div>
@@ -104,7 +104,7 @@ const ReviewsList = ({ workerId, pageSize = 10, showSummary = false }) => {
           <button
             onClick={loadMore}
             disabled={loadingMore}
-            className="px-6 py-3 bg-white border-2 border-[#C04A3E] text-[#C04A3E] rounded-lg font-medium hover:bg-[#C04A3E] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-6 py-3 bg-white border-2 border-primary text-primary rounded-lg font-medium hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {loadingMore ? (
               <>

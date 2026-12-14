@@ -53,7 +53,7 @@ const StarRating = ({ rating = 0, size = 'md', showNumber = false }) => {
               style={{ width: `${fillPercentage * 100}%` }}
             >
               <Star
-                className={`${sizeClasses[size]} text-[#C04A3E]`}
+                className={`${sizeClasses[size]} text-primary`}
                 fill="currentColor"
                 aria-hidden="true"
               />
@@ -77,7 +77,7 @@ const StarRating = ({ rating = 0, size = 'md', showNumber = false }) => {
       </div>
       
       {showNumber && (
-        <span className={`font-semibold text-[#4A3B32] ${textSizeClasses[size]}`}>
+        <span className={`font-semibold text-neutral-dark ${textSizeClasses[size]}`}>
           {normalizedRating.toFixed(2)}
         </span>
       )}

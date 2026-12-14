@@ -63,15 +63,39 @@ export const formatCurrency = (value, locale = 'es-CO', currency = 'COP') => {
 };
 
 /**
- * Obtiene URL de avatar con fallback a placeholder
- * Retorna avatar del usuario o genera un placeholder con iniciales
- * @param {Object} userData - Objeto de datos de usuario con propiedad avatar
- * @param {string} [size='100x100'] - Parámetro de tamaño para placeholder (ej., '100x100', '50x50')
- * @returns {string} URL del avatar o URL del placeholder
- * @example getAvatarUrl({avatar: 'https://cdn.com/avatar.jpg'}) // "https://cdn.com/avatar.jpg"
- * @example getAvatarUrl({}, '50x50') // "https://placehold.co/50x50?text=WK"
+ * Iniciales de nombre y apellido (solo letras), en mayúsculas.
+ * @param {Object} userData - Objeto con first_name y last_name
+ * @returns {string} Hasta dos letras, o "?" si no hay nombre
+ * @example getInitials({first_name: 'Lucía', last_name: 'Mendoza'}) // "LM"
  */
-export const getAvatarUrl = (userData, size = '100x100') => {
-  const resolved = resolveMediaUrl(userData?.avatar);
-  return resolved || `https://placehold.co/${size}?text=WK`;
+export const getInitials = (userData) => {
+  const first = (name) => (name || '').match(/\p{L}/u)?.[0] || '';
+  const initials = `${first(userData?.first_name)}${first(userData?.last_name)}`.toUpperCase();
+  return initials || '?';
 };
+
+/**
+ * Obtiene la URL del avatar. Sin foto, devuelve un SVG local con las iniciales
+ * (sin pedir nada a un servicio externo), en los colores de la marca.
+ * @param {Object} userData - Objeto de datos de usuario con avatar, first_name y last_name
+ * @returns {string} URL del avatar o data URI del SVG con iniciales
+ * @example getAvatarUrl({avatar: 'https://cdn.com/avatar.jpg'}) // "https://cdn.com/avatar.jpg"
+ * @example getAvatarUrl({first_name: 'Carlos', last_name: 'Ramírez'}) // "data:image/svg+xml,...CR..."
+ */
+export const getAvatarUrl = (userData) => {
+  const resolved = resolveMediaUrl(userData?.avatar);
+  if (resolved) return resolved;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#EFE6DD"/>`
+    + `<text x="50" y="50" dy=".35em" text-anchor="middle" font-family="system-ui, sans-serif" font-size="38" font-weight="600" fill="#4A3B32">${getInitials(userData)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
+/**
+ * Nombre del oficio en el idioma actual a partir de su código (PLUMBER, MASON...).
+ * @param {Function} t - Función de traducción
+ * @param {string|null} code - Código del oficio
+ * @returns {string} Nombre traducido, o el texto por defecto si no hay código
+ */
+export const getProfessionLabel = (t, code) => (
+  code ? t(`professions.${code}`, { defaultValue: code }) : t('workerCard.defaultProfession')
+);
