@@ -10,7 +10,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
     setFilters(prev => ({ ...prev, [name]: value }));
   };
 
-  const categories = ["Plomero", "Electricista", "Albañil", "Pintor", "Carpintero"];
+  const categories = ["PLUMBER", "ELECTRICIAN", "MASON", "PAINTER", "CARPENTER"];
 
   return (
     <>
@@ -77,7 +77,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, toggleSidebar }) => {
                     className="accent-primary w-4 h-4"
                   />
                   <span className={`text-sm ${filters.category === cat ? 'text-primary font-bold' : 'text-gray-600'}`}>
-                    {cat}
+                    {t(`professions.${cat}`)}
                   </span>
                 </label>
               ))}
