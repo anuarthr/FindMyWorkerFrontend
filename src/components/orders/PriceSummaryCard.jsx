@@ -1,92 +1,53 @@
-/**
- * Componente de resumen de costos de orden
- * Muestra horas aprobadas, horas pendientes y precio total acordado
- * 
- * @param {Object} summary - Resumen de costos con horas y pagos
- * @param {boolean} loading - Estado de carga del resumen
- */
-
-import { DollarSign, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+const money = (value) => `$${parseFloat(value || 0).toLocaleString('es-CO')}`;
+
+/**
+ * Cuenta de la orden: lo que el cliente ya aprobó, lo que falta por aprobar y
+ * el total aprobado, que el servidor calcula con las horas aprobadas.
+ *
+ * @param {Object} summary - Respuesta de /orders/:id/price-summary/
+ * @param {boolean} loading
+ */
 const PriceSummaryCard = ({ summary, loading }) => {
   const { t } = useTranslation();
 
-  if (loading) {
-    return (
-      <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200 animate-pulse">
-        <div className="h-6 bg-blue-200 rounded w-1/2 mb-4"></div>
-        <div className="space-y-3">
-          <div className="h-4 bg-blue-200 rounded w-3/4"></div>
-          <div className="h-4 bg-blue-200 rounded w-2/3"></div>
-        </div>
-      </div>
-    );
+  // Al refrescar se queda la cifra anterior en pantalla en vez de parpadear
+  if (!summary) {
+    return loading ? (
+      <div className="h-44 bg-surface rounded-xl border border-neutral-dark/10 animate-pulse" aria-hidden="true" />
+    ) : null;
   }
 
-  if (!summary) return null;
+  const rows = [
+    { label: t('orders.approvedHours'), hours: summary.total_hours_approved, amount: summary.payment_approved },
+    { label: t('orders.pendingHours'), hours: summary.total_hours_pending, amount: summary.payment_pending },
+  ];
 
   return (
-    <div className="bg-blue-50 rounded-2xl p-6 border border-blue-200">
-      <h3 className="font-heading text-xl font-bold text-neutral-dark mb-4 flex items-center gap-2">
-        <DollarSign className="text-primary" size={24} />
-        {t('orders.costSummary')}
-      </h3>
+    <section className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+        <h2 className="text-xl font-bold text-neutral-dark">{t('orders.costSummary')}</h2>
+        <p className="text-sm text-neutral-dark/65">
+          {t('orders.hourlyRate')}: {money(summary.worker_hourly_rate)}
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Horas Aprobadas */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <div className="flex items-center gap-2 text-green-600 mb-2">
-            <CheckCircle size={18} />
-            <p className="text-sm font-medium">{t('orders.approvedHours')}</p>
+      <dl className="text-sm" aria-live="polite">
+        {rows.map(({ label, hours, amount }) => (
+          <div key={label} className="flex items-baseline justify-between gap-3 py-2.5 border-t border-neutral-dark/10">
+            <dt className="text-neutral-dark/75">
+              {label} <span className="text-neutral-dark/60">({parseFloat(hours || 0).toFixed(1)} h)</span>
+            </dt>
+            <dd className="font-semibold text-neutral-dark tabular-nums">{money(amount)}</dd>
           </div>
-          <p className="text-2xl font-bold text-neutral-dark">
-            {parseFloat(summary.total_hours_approved || 0).toFixed(1)}h
-          </p>
-          <p className="text-sm text-gray-600 mt-1">
-            ${parseFloat(summary.payment_approved || 0).toLocaleString('es-CO')}
-          </p>
+        ))}
+        <div className="flex items-baseline justify-between gap-3 pt-3 border-t-2 border-neutral-dark/15">
+          <dt className="font-bold text-neutral-dark">{t('orders.totalApproved')}</dt>
+          <dd className="text-2xl font-bold text-primary tabular-nums">{money(summary.agreed_price)}</dd>
         </div>
-
-        {/* Horas Pendientes */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <div className="flex items-center gap-2 text-yellow-600 mb-2">
-            <Clock size={18} />
-            <p className="text-sm font-medium">{t('orders.pendingHours')}</p>
-          </div>
-          <p className="text-2xl font-bold text-neutral-dark">
-            {parseFloat(summary.total_hours_pending || 0).toFixed(1)}h
-          </p>
-          <p className="text-sm text-gray-600 mt-1">
-            ${parseFloat(summary.payment_pending || 0).toLocaleString('es-CO')}
-          </p>
-        </div>
-      </div>
-
-      {/* Precio Total */}
-      <div className="mt-4 pt-4 border-t border-blue-200">
-        <div className="flex justify-between items-center">
-          <span className="text-sm font-medium text-gray-700">
-            {t('orders.agreedPrice')}:
-          </span>
-          <span className="text-3xl font-bold text-primary">
-            ${parseFloat(summary.agreed_price || 0).toLocaleString('es-CO')}
-          </span>
-        </div>
-        
-        {summary.payment_pending > 0 && (
-          <p className="text-xs text-yellow-700 mt-2 flex items-center gap-1">
-            <AlertCircle size={14} />
-            {t('orders.pendingApproval')}: +${parseFloat(summary.payment_pending).toLocaleString('es-CO')}
-          </p>
-        )}
-      </div>
-
-      {/* Tarifa por Hora */}
-      <div className="mt-3 text-center text-xs text-gray-600">
-        {t('orders.hourlyRate')}: ${parseFloat(summary.worker_hourly_rate || 0).toLocaleString('es-CO')}/h
-      </div>
-    </div>
+      </dl>
+    </section>
   );
 };
 

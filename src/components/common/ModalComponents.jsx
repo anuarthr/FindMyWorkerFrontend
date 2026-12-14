@@ -54,11 +54,11 @@ export const SuccessMessage = ({ title, message, icon: Icon = CheckCircle }) => 
  * Alerta de mensaje de error
  */
 export const ErrorAlert = ({ title, message }) => (
-  <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+  <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
     <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
     <div>
-      <p className="text-red-800 font-medium text-sm">{title}</p>
-      {message && <p className="text-red-700 text-sm mt-1">{message}</p>}
+      {title && <p className="text-red-800 font-medium text-sm mb-1">{title}</p>}
+      {message && <p className="text-red-700 text-sm whitespace-pre-line">{message}</p>}
     </div>
   </div>
 );
@@ -78,9 +78,10 @@ export const LoadingButton = ({ text, icon: Icon = Loader2 }) => (
  */
 export const ModalCloseButton = ({ onClick, disabled, label = 'Cerrar' }) => (
   <button
+    type="button"
     onClick={onClick}
     disabled={disabled}
-    className="text-neutral-dark/60 hover:text-neutral-dark transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded"
+    className="w-11 h-11 shrink-0 flex items-center justify-center cursor-pointer text-neutral-dark/60 hover:text-neutral-dark transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded"
     aria-label={label}
   >
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

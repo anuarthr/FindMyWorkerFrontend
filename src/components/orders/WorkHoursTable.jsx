@@ -1,19 +1,30 @@
 import { useState, useCallback } from 'react';
-import { Plus, Clock, Loader2 } from 'lucide-react';
+import { Plus, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useWorkHours } from '../../hooks/useWorkHours';
 import RegisterHoursModal from './RegisterHoursModal';
-import { DateCell, HoursBadge, ApprovalStatusBadge, PaymentAmount, WorkerActions, EmptyHoursState } from './HourRow';
+import HoursList from './HoursList';
+import { WorkerActions, EmptyHoursState } from './HourRow';
+import { isOrderOpen } from '../../utils/orderHelpers';
 
-const WorkHoursTable = ({ orderId, workerRate, orderStatus }) => {
+/**
+ * Horas de la orden vistas por el trabajador, que las registra y las corrige
+ * mientras el cliente no las haya aprobado.
+ *
+ * @param {string} orderId
+ * @param {number} workerRate - Tarifa por hora de la orden
+ * @param {string} orderStatus
+ * @param {Function} onHoursChanged - Se llama tras registrar, editar o borrar horas
+ */
+const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) => {
   const { t } = useTranslation();
   const { hours, loading, registerHours, updateHours, deleteHours } = useWorkHours(orderId);
   const [showModal, setShowModal] = useState(false);
   const [editingHour, setEditingHour] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const validWorkerRate = parseFloat(workerRate) || 0;
-  const canRegisterHours = ['ACCEPTED', 'IN_ESCROW'].includes(orderStatus);
+  const canRegisterHours = isOrderOpen(orderStatus);
 
   const handleEdit = useCallback((hour) => {
     setEditingHour(hour);
@@ -26,13 +37,14 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus }) => {
     try {
       setDeletingId(hourId);
       await deleteHours(hourId);
-      toast.success(t('orders.hoursDeleted', 'Horas eliminadas'));
-    } catch (err) {
+      toast.success(t('orders.hoursDeleted'));
+      await onHoursChanged?.();
+    } catch {
       toast.error(t('orders.errorDeletingHours'));
     } finally {
       setDeletingId(null);
     }
-  }, [deleteHours, t]);
+  }, [deleteHours, onHoursChanged, t]);
 
   const handleSubmit = useCallback(async (data) => {
     if (editingHour) {
@@ -40,104 +52,60 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus }) => {
     } else {
       await registerHours(data);
     }
-  }, [editingHour, updateHours, registerHours]);
+    await onHoursChanged?.();
+  }, [editingHour, updateHours, registerHours, onHoursChanged]);
 
   const handleCloseModal = useCallback(() => {
     setShowModal(false);
     setEditingHour(null);
   }, []);
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-8 text-center">
-        <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
-        <p className="text-gray-600">{t('common.loading')}</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-      
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+    <section className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-neutral-dark flex items-center gap-2">
-            <Clock className="text-primary" size={28} />
-            {t('orders.workHours')}
-          </h2>
-          <p className="text-sm text-gray-600 mt-1">
-            {t('orders.registerDailyHours')}
-          </p>
+          <h2 className="text-xl font-bold text-neutral-dark">{t('orders.workHours')}</h2>
+          {canRegisterHours && (
+            <p className="text-sm text-neutral-dark/65 mt-1">{t('orders.registerDailyHours')}</p>
+          )}
         </div>
-        
+
         {canRegisterHours && (
           <button
+            type="button"
             onClick={() => setShowModal(true)}
-            className="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-medium transition-colors flex items-center gap-2 group"
+            className="min-h-11 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Plus size={20} className="group-hover:rotate-90 transition-transform" />
+            <Plus size={18} aria-hidden="true" />
             {t('orders.registerHours')}
           </button>
         )}
       </div>
 
-      {/* Empty State */}
-      {hours.length === 0 ? (
-        <EmptyHoursState 
+      {loading && hours.length === 0 ? (
+        <div className="py-8 text-center">
+          <Loader2 className="animate-spin text-primary mx-auto mb-3" size={32} aria-hidden="true" />
+          <p className="text-sm text-neutral-dark/65">{t('common.loading')}</p>
+        </div>
+      ) : hours.length === 0 ? (
+        <EmptyHoursState
           message={t('orders.noHoursRegistered')}
-          subtitle={t('orders.clickRegisterToStart')}
+          subtitle={canRegisterHours ? t('orders.clickRegisterToStart') : null}
         />
       ) : (
-        /* Table */
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b-2 border-gray-200">
-                <th className="text-left py-3 px-4 font-semibold text-gray-700">{t('orders.date')}</th>
-                <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('orders.hours')}</th>
-                <th className="text-left py-3 px-4 font-semibold text-gray-700">{t('orders.description')}</th>
-                <th className="text-right py-3 px-4 font-semibold text-gray-700">{t('orders.payment')}</th>
-                <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('orders.status')}</th>
-                <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {hours.map((log) => (
-                <tr key={log.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                  <td className="py-4 px-4">
-                    <div className="flex items-center gap-2">
-                      <DateCell date={log.date} />
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 text-center">
-                    <HoursBadge hours={log.hours} />
-                  </td>
-                  <td className="py-4 px-4">
-                    <p className="text-sm text-gray-700 line-clamp-2">{log.description}</p>
-                  </td>
-                  <td className="py-4 px-4 text-right">
-                    <PaymentAmount amount={log.calculated_payment} />
-                  </td>
-                  <td className="py-4 px-4 text-center">
-                    <ApprovalStatusBadge approved={log.approved_by_client} />
-                  </td>
-                  <td className="py-4 px-4">
-                    <WorkerActions
-                      hour={log}
-                      isDeletingThis={deletingId === log.id}
-                      onEdit={handleEdit}
-                      onDelete={handleDelete}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <HoursList
+          hours={hours}
+          renderActions={canRegisterHours ? (log) => (
+            <WorkerActions
+              hour={log}
+              isDeletingThis={deletingId === log.id}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          ) : undefined}
+        />
       )}
 
-      {/* Modal */}
       {showModal && (
         <RegisterHoursModal
           orderId={orderId}
@@ -147,7 +115,7 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus }) => {
           editData={editingHour}
         />
       )}
-    </div>
+    </section>
   );
 };
 

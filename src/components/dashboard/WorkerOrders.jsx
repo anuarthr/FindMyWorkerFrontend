@@ -6,11 +6,11 @@ import { listMyOrders, updateOrderStatus } from '../../api/orders';
 import { Clock, CheckCircle, XCircle, User, FileText, ArrowRight, MessageSquare } from 'lucide-react';
 import ConfirmModal from '../modals/ConfirmModal';
 import { useChat } from '../../context/ChatContext';
-import { getStatusLabel, getStatusBadgeClasses, formatDate } from '../../utils/orderHelpers';
+import { getStatusLabel, getStatusBadgeClasses, formatDate, getDateLocale } from '../../utils/orderHelpers';
 import { OrdersListSkeleton } from '../common/Skeletons';
 
 const WorkerOrders = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { openChat } = useChat();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -155,7 +155,7 @@ const WorkerOrders = () => {
                           <p className="font-bold text-neutral-dark break-all">{order.client_email}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Clock size={12} />
-                            {formatDate(order.created_at, 'es-ES')}
+                            {formatDate(order.created_at, getDateLocale(i18n.language))}
                           </p>
                         </div>
                       </div>
@@ -171,7 +171,7 @@ const WorkerOrders = () => {
 
                     {order.agreed_price && parseFloat(order.agreed_price) > 0 && (
                       <p className="text-sm text-gray-600">
-                        <span className="font-medium">{t('workerOrders.agreedPrice')}:</span> ${Number(order.agreed_price).toLocaleString()}
+                        <span className="font-medium">{t('workerOrders.agreedPrice')}:</span> ${Number(order.agreed_price).toLocaleString('es-CO')}
                       </p>
                     )}
                   </div>

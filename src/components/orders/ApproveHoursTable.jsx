@@ -1,135 +1,76 @@
 import { useState, useCallback } from 'react';
-import { Clock, Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useWorkHours } from '../../hooks/useWorkHours';
-import PriceSummaryCard from './PriceSummaryCard';
-import { usePriceSummary } from '../../hooks/usePriceSummary';
-import { DateCell, HoursBadge, ApprovalStatusBadge, PaymentAmount, ApprovalActions, EmptyHoursState } from './HourRow';
+import HoursList from './HoursList';
+import { ApprovalActions, EmptyHoursState } from './HourRow';
+import { isOrderOpen } from '../../utils/orderHelpers';
 
-const ApproveHoursTable = ({ orderId, orderStatus }) => {
+/**
+ * Horas de la orden vistas por el cliente, que las aprueba o las revoca.
+ *
+ * @param {string} orderId
+ * @param {string} orderStatus
+ * @param {Function} onHoursChanged - Se llama tras aprobar o revocar: el precio de la orden cambia
+ */
+const ApproveHoursTable = ({ orderId, orderStatus, onHoursChanged }) => {
   const { t } = useTranslation();
   const { hours, loading, approveHours } = useWorkHours(orderId);
-  const { summary, loading: summaryLoading, refreshSummary } = usePriceSummary(orderId);
   const [approvingId, setApprovingId] = useState(null);
 
-  const canApproveHours = ['ACCEPTED', 'IN_ESCROW'].includes(orderStatus);
+  const canApproveHours = isOrderOpen(orderStatus);
+  // Con todo por aprobar ya avisa «Siguiente paso»; aquí solo cuando hay una parte aprobada
+  const isPartlyApproved = hours.some((log) => log.approved_by_client) && hours.some((log) => !log.approved_by_client);
 
   const handleApprove = useCallback(async (hourId, approved) => {
     try {
       setApprovingId(hourId);
       await approveHours(hourId, approved);
-      await refreshSummary();
-    } catch (err) {
+      await onHoursChanged?.();
+    } catch {
       toast.error(t('orders.errorApprovingHours'));
     } finally {
       setApprovingId(null);
     }
-  }, [approveHours, refreshSummary, t]);
-
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-8 text-center">
-        <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
-        <p className="text-gray-600">{t('common.loading')}</p>
-      </div>
-    );
-  }
+  }, [approveHours, onHoursChanged, t]);
 
   return (
-    <div className="space-y-6">
-      
-      {/* Price Summary */}
-      <PriceSummaryCard summary={summary} loading={summaryLoading} />
+    <section className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6">
+      <h2 className="text-xl font-bold text-neutral-dark">{t('orders.registeredHours')}</h2>
+      <p className="text-sm text-neutral-dark/65 mt-1 mb-4">
+        {canApproveHours ? t('orders.reviewAndApproveHours') : null}
+      </p>
 
-      {/* Hours Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-        
-        {/* Header */}
-        <div className="mb-6">
-          <h2 className="font-heading text-2xl font-bold text-neutral-dark flex items-center gap-2">
-            <Clock className="text-primary" size={28} />
-            {t('orders.registeredHours')}
-          </h2>
-          <p className="text-sm text-gray-600 mt-1">
-            {t('orders.reviewAndApproveHours')}
-          </p>
+      {loading && hours.length === 0 ? (
+        <div className="py-8 text-center">
+          <Loader2 className="animate-spin text-primary mx-auto mb-3" size={32} aria-hidden="true" />
+          <p className="text-sm text-neutral-dark/65">{t('common.loading')}</p>
         </div>
+      ) : hours.length === 0 ? (
+        <EmptyHoursState
+          message={t('orders.noHoursRegistered')}
+          subtitle={canApproveHours ? t('orders.workerWillRegisterSoon') : null}
+        />
+      ) : (
+        <HoursList
+          hours={hours}
+          renderActions={canApproveHours ? (log) => (
+            <ApprovalActions hour={log} isApproving={approvingId === log.id} onApprove={handleApprove} />
+          ) : undefined}
+        />
+      )}
 
-        {/* Empty State */}
-        {hours.length === 0 ? (
-          <EmptyHoursState 
-            message={t('orders.noHoursRegistered')}
-            subtitle={t('orders.workerWillRegisterSoon')}
-          />
-        ) : (
-          /* Table */
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b-2 border-gray-200">
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">{t('orders.date')}</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('orders.hours')}</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">{t('orders.description')}</th>
-                  <th className="text-right py-3 px-4 font-semibold text-gray-700">{t('orders.payment')}</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('orders.status')}</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700">{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {hours.map((log) => (
-                  <tr key={log.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                    <td className="py-4 px-4">
-                      <DateCell date={log.date} />
-                    </td>
-                    <td className="py-4 px-4 text-center">
-                      <HoursBadge hours={log.hours} />
-                    </td>
-                    <td className="py-4 px-4">
-                      <p className="text-sm text-gray-700">{log.description}</p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        {t('orders.workerName')}: {log.worker_name}
-                      </p>
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <PaymentAmount amount={log.calculated_payment} />
-                    </td>
-                    <td className="py-4 px-4 text-center">
-                      <ApprovalStatusBadge approved={log.approved_by_client} />
-                    </td>
-                    <td className="py-4 px-4 text-center">
-                      <ApprovalActions
-                        hour={log}
-                        isApproving={approvingId === log.id}
-                        onApprove={handleApprove}
-                        canApprove={canApproveHours}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {canApproveHours && isPartlyApproved && (
+        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-3">
+          <AlertTriangle className="text-yellow-700 shrink-0 mt-0.5" size={18} aria-hidden="true" />
+          <div className="text-sm text-yellow-900">
+            <p className="font-semibold">{t('orders.pendingApprovalWarning')}</p>
+            <p className="mt-0.5">{t('orders.approvePendingHoursToPayment')}</p>
           </div>
-        )}
-
-        {/* Footer Info */}
-        {hours.length > 0 && summary && summary.payment_pending > 0 && canApproveHours && (
-          <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="text-yellow-600 shrink-0 mt-0.5" size={20} />
-              <div>
-                <p className="text-yellow-800 font-semibold text-sm mb-1">
-                  {t('orders.pendingApprovalWarning')}
-                </p>
-                <p className="text-yellow-700 text-xs">
-                  {t('orders.approvePendingHoursToPayment')}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </section>
   );
 };
 
