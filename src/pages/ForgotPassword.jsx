@@ -1,160 +1,88 @@
 /**
  * Página de solicitud de recuperación de contraseña
- * Permite a usuarios solicitar un token para resetear su contraseña
+ * Permite a usuarios solicitar un enlace para elegir otra contraseña
  * @module pages/ForgotPassword
  */
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { requestPasswordReset } from '../api/users';
-import { 
-  Mail, ArrowLeft, Loader2, CheckCircle, AlertCircle, ShieldCheck
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import LanguageSwitcher from '../components/common/LanguageSwitcher';
+import { requestPasswordReset } from '../api/users';
+import AuthLayout from '../components/forms/AuthLayout';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import { TextInput } from '../components/ui/Field';
+import { useFormErrors } from '../hooks/useFormErrors';
+import { isEmail } from '../utils/formErrors';
 
-/**
- * Componente de solicitud de recuperación de contraseña
- */
 const ForgotPassword = () => {
   const { t } = useTranslation();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
   /**
-   * Maneja envío del formulario. El enlace para elegir la contraseña nueva
-   * llega por correo (en local, el backend lo imprime en su consola); la
-   * respuesta del API nunca trae el token.
+   * El enlace llega por correo (en local, el backend lo imprime en su consola);
+   * la respuesta del API nunca trae el token.
    */
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const address = email.trim();
+    const hasErrors = showErrors({
+      email: (!address && t('auth.emailRequired')) || (!isEmail(address) && t('auth.emailInvalid')),
+    });
+    if (hasErrors) return;
+
     setLoading(true);
     setError('');
-    setSuccess(false);
-
     try {
-      await requestPasswordReset(email);
+      await requestPasswordReset(address);
       setSuccess(true);
     } catch (err) {
       console.error('Error solicitando reset:', err);
-      // Por seguridad, siempre mostramos éxito incluso si hay error
-      // Para no revelar si el email existe
-      setSuccess(true);
+      // El backend contesta 200 exista o no el correo, así que avisar de un 429 o de un 5xx no
+      // revela nada; en esos casos no salió ningún enlace y hay que decirlo.
+      const status = err.response?.status;
+      if (!status) setError(t('errors.network'));
+      else if (status === 429) setError(t('forgotPassword.tooMany'));
+      else if (status >= 500) setError(t('forgotPassword.failed'));
+      else setSuccess(true);
     } finally {
       setLoading(false);
     }
-  }, [email]);
+  };
 
   return (
-    <div className="min-h-screen bg-neutral-light flex items-center justify-center p-4">
-      <div className="bg-surface w-full max-w-md p-5 sm:p-8 rounded-xl border border-neutral-dark/10">
-        
-        {/* Back to Login */}
-        <div className="flex items-center justify-between gap-3 mb-6">
-        <Link 
-          to="/login" 
-          className="inline-flex items-center min-h-11 text-neutral-dark/70 hover:text-primary text-sm font-medium transition-colors"
-        >
-          <ArrowLeft size={16} className="mr-2 shrink-0" aria-hidden="true" />
-          {t('forgotPassword.backToLogin')}
-        </Link>
-        <LanguageSwitcher />
-        </div>
-
-        {/* Header */}
-        {!success ? (
-          <>
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary mb-4">
-                <ShieldCheck size={24} />
-              </div>
-              <h1 className="text-2xl font-bold text-neutral-dark mb-2">
-                {t('forgotPassword.title')}
-              </h1>
-              <p className="text-neutral-dark/60 text-sm">
-                {t('forgotPassword.subtitle')}
-              </p>
-            </div>
-
-            {/* Error Alert */}
-            {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
-                <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
-                <p className="text-red-700 text-sm font-medium">{error}</p>
-              </div>
-            )}
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <Mail size={16} />
-                  {t('forgotPassword.emailLabel')}
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="usuario@ejemplo.com"
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  required
-                  disabled={loading}
-                />
-                <p className="text-xs text-neutral-dark/50 mt-1.5">
-                  {t('forgotPassword.emailHint')}
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="animate-spin" size={20} />
-                    {t('common.sending')}
-                  </>
-                ) : (
-                  <>
-                    <Mail size={20} className="group-hover:scale-110 transition-transform" />
-                    {t('forgotPassword.sendButton')}
-                  </>
-                )}
-              </button>
-            </form>
-          </>
-        ) : (
-          /* Success State */
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 text-green-600 mb-4">
-              <CheckCircle size={32} />
-            </div>
-            <h2 className="text-2xl font-bold text-neutral-dark mb-3">
-              {t('forgotPassword.successTitle')}
-            </h2>
-            <p className="text-neutral-dark/60 mb-6">
-              {t('forgotPassword.successMessage')}
-            </p>
-
-            <div className="space-y-3">
-              <p className="text-sm text-neutral-dark/60">
-                {t('forgotPassword.checkSpam')}
-              </p>
-              <Link
-                to="/login"
-                className="inline-flex items-center text-primary hover:text-primary-hover font-semibold text-sm transition-colors"
-              >
-                <ArrowLeft size={16} className="mr-2" />
-                {t('forgotPassword.backToLogin')}
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <AuthLayout
+      title={success ? t('forgotPassword.successTitle') : t('forgotPassword.title')}
+      subtitle={success ? t('forgotPassword.successMessage') : t('forgotPassword.subtitle')}
+    >
+      {success ? (
+        <p className="text-muted" role="status">{t('forgotPassword.checkSpam')}</p>
+      ) : (
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
+          {error && <Alert>{error}</Alert>}
+          <TextInput
+            type="email"
+            name="email"
+            label={t('forgotPassword.emailLabel')}
+            error={errors.email}
+            value={email}
+            onChange={(event) => { setEmail(event.target.value); clearError('email'); }}
+            autoComplete="email"
+            disabled={loading}
+          />
+          <Button type="submit" className="w-full min-h-12" loading={loading}>
+            {loading ? t('common.sending') : t('forgotPassword.sendButton')}
+          </Button>
+        </form>
+      )}
+      <Link to="/login" className="mt-4 inline-flex items-center min-h-11 text-primary font-semibold hover:underline">
+        {t('forgotPassword.backToLogin')}
+      </Link>
+    </AuthLayout>
   );
 };
 

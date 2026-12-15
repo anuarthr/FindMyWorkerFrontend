@@ -1,11 +1,16 @@
 import { useState, useCallback } from 'react';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useWorkHours } from '../../hooks/useWorkHours';
 import RegisterHoursModal from './RegisterHoursModal';
 import HoursList from './HoursList';
-import { WorkerActions, EmptyHoursState } from './HourRow';
+import { WorkerActions } from './HourRow';
+import ConfirmModal from '../modals/ConfirmModal';
+import Button from '../ui/Button';
+import Card from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import Loading from '../ui/Loading';
 import { isOrderOpen } from '../../utils/orderHelpers';
 
 /**
@@ -22,6 +27,7 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
   const { hours, loading, registerHours, updateHours, deleteHours } = useWorkHours(orderId);
   const [showModal, setShowModal] = useState(false);
   const [editingHour, setEditingHour] = useState(null);
+  const [hourToDelete, setHourToDelete] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const validWorkerRate = parseFloat(workerRate) || 0;
   const canRegisterHours = isOrderOpen(orderStatus);
@@ -32,8 +38,6 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
   }, []);
 
   const handleDelete = useCallback(async (hourId) => {
-    if (!confirm(t('orders.confirmDeleteHours'))) return;
-
     try {
       setDeletingId(hourId);
       await deleteHours(hourId);
@@ -52,8 +56,9 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
     } else {
       await registerHours(data);
     }
+    toast.success(t(editingHour ? 'orders.hoursUpdated' : 'orders.hoursSaved'));
     await onHoursChanged?.();
-  }, [editingHour, updateHours, registerHours, onHoursChanged]);
+  }, [t, editingHour, updateHours, registerHours, onHoursChanged]);
 
   const handleCloseModal = useCallback(() => {
     setShowModal(false);
@@ -61,37 +66,19 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
   }, []);
 
   return (
-    <section className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-        <div>
-          <h2 className="text-xl font-bold text-neutral-dark">{t('orders.workHours')}</h2>
-          {canRegisterHours && (
-            <p className="text-sm text-neutral-dark/65 mt-1">{t('orders.registerDailyHours')}</p>
-          )}
-        </div>
-
-        {canRegisterHours && (
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="min-h-11 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Plus size={18} aria-hidden="true" />
-            {t('orders.registerHours')}
-          </button>
-        )}
-      </div>
-
+    <Card
+      title={t('orders.workHours')}
+      description={canRegisterHours && t('orders.registerDailyHours')}
+      action={canRegisterHours && (
+        <Button icon={Plus} onClick={() => setShowModal(true)}>{t('orders.registerHours')}</Button>
+      )}
+    >
       {loading && hours.length === 0 ? (
-        <div className="py-8 text-center">
-          <Loader2 className="animate-spin text-primary mx-auto mb-3" size={32} aria-hidden="true" />
-          <p className="text-sm text-neutral-dark/65">{t('common.loading')}</p>
-        </div>
+        <Loading />
       ) : hours.length === 0 ? (
-        <EmptyHoursState
-          message={t('orders.noHoursRegistered')}
-          subtitle={canRegisterHours ? t('orders.clickRegisterToStart') : null}
-        />
+        <EmptyState title={t('orders.noHoursRegistered')}>
+          {canRegisterHours && t('orders.clickRegisterToStart')}
+        </EmptyState>
       ) : (
         <HoursList
           hours={hours}
@@ -100,7 +87,7 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
               hour={log}
               isDeletingThis={deletingId === log.id}
               onEdit={handleEdit}
-              onDelete={handleDelete}
+              onDelete={setHourToDelete}
             />
           ) : undefined}
         />
@@ -115,7 +102,16 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
           editData={editingHour}
         />
       )}
-    </section>
+      <ConfirmModal
+        isOpen={hourToDelete !== null}
+        onClose={() => setHourToDelete(null)}
+        onConfirm={() => handleDelete(hourToDelete)}
+        title={t('orders.deleteHoursTitle')}
+        message={t('orders.confirmDeleteHours')}
+        confirmText={t('common.delete')}
+        variant="danger"
+      />
+    </Card>
   );
 };
 

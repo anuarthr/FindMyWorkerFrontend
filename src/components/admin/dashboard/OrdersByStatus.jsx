@@ -1,62 +1,41 @@
 import { useTranslation } from 'react-i18next';
-import { formatCurrency, formatNumber } from '../../../utils/dashboardHelpers';
+import { formatNumber } from '../../../utils/dashboardHelpers';
+import { formatPesos } from '../../../utils/profileHelpers';
+import StatusBadge from '../../orders/StatusBadge';
+import Card from '../../ui/Card';
 
 const STATUS_ORDER = ['PENDING', 'ACCEPTED', 'IN_ESCROW', 'COMPLETED', 'CANCELLED'];
 
-// Clases de Tailwind que referencian las variables CSS definidas en index.css
-const STATUS_STYLES = {
-  COMPLETED: 'bg-status-completed/10 text-status-completed border-status-completed/20',
-  PENDING:   'bg-status-pending/10   text-status-pending   border-status-pending/20',
-  ACCEPTED:  'bg-status-accepted/10  text-status-accepted  border-status-accepted/20',
-  IN_ESCROW: 'bg-status-inEscrow/10  text-status-inEscrow  border-status-inEscrow/20',
-  CANCELLED: 'bg-status-cancelled/10 text-status-cancelled border-status-cancelled/20',
-};
-
-/**
- * Lista de filas por estado de orden con conteo e ingresos.
- * Muestra etiquetas de estado como badges de colores siguiendo la paleta del sistema de diseño.
- */
+/** Cuántas órdenes hay en cada estado y cuánto suman */
 const OrdersByStatus = ({ byStatus }) => {
   const { t } = useTranslation();
+  const rows = STATUS_ORDER.filter((status) => byStatus[status]);
 
   return (
-    <section
-      role="region"
-      aria-labelledby="orders-status-heading"
-      className="bg-surface border border-neutral-dark/10 shadow-sm rounded-2xl p-6"
-    >
-      <h2
-        id="orders-status-heading"
-        className="text-lg font-heading font-semibold text-neutral-dark mb-6"
-      >
-        {t('adminDashboard.ordersByStatus')}
-      </h2>
-
-      <div className="flex flex-col gap-3">
-        {STATUS_ORDER.map((status) => {
-          const entry = byStatus[status];
-          if (!entry) return null;
-          return (
-            <div
-              key={status}
-              className="flex items-center justify-between p-4 bg-neutral-light/60 rounded-xl border border-neutral-dark/5 hover:shadow-sm transition"
-            >
-              <div className="flex items-center gap-3 flex-wrap min-w-0">
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold font-sans border ${STATUS_STYLES[status]} flex-shrink-0`}>
-                  {t(`adminDashboard.orderStatus.${status}`)}
-                </span>
-                <span className="text-neutral-dark font-sans font-medium text-sm truncate">
-                  {formatNumber(entry.count)} {t('adminDashboard.orders').toLowerCase()}
-                </span>
-              </div>
-              <span className="text-neutral-dark font-heading font-bold text-sm ml-4 flex-shrink-0">
-                {formatCurrency(entry.revenue)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+    <Card title={t('adminDashboard.ordersByStatus')}>
+      {rows.length === 0 ? (
+        <p className="text-muted">{t('adminDashboard.noDataYet')}</p>
+      ) : (
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-line text-sm text-muted">
+              <th scope="col" className="py-2 text-left font-medium">{t('adminDashboard.status')}</th>
+              <th scope="col" className="py-2 text-right font-medium">{t('adminDashboard.orders')}</th>
+              <th scope="col" className="py-2 text-right font-medium">{t('adminDashboard.value')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line tabular-nums text-neutral-dark">
+            {rows.map((status) => (
+              <tr key={status}>
+                <th scope="row" className="py-3 text-left"><StatusBadge status={status} /></th>
+                <td className="py-3 text-right">{formatNumber(byStatus[status].count)}</td>
+                <td className="py-3 text-right font-semibold">{formatPesos(byStatus[status].revenue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
   );
 };
 

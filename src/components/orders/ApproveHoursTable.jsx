@@ -1,10 +1,13 @@
 import { useState, useCallback } from 'react';
-import { Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useWorkHours } from '../../hooks/useWorkHours';
 import HoursList from './HoursList';
-import { ApprovalActions, EmptyHoursState } from './HourRow';
+import { ApprovalActions } from './HourRow';
+import Alert from '../ui/Alert';
+import Card from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import Loading from '../ui/Loading';
 import { isOrderOpen } from '../../utils/orderHelpers';
 
 /**
@@ -36,22 +39,13 @@ const ApproveHoursTable = ({ orderId, orderStatus, onHoursChanged }) => {
   }, [approveHours, onHoursChanged, t]);
 
   return (
-    <section className="bg-surface rounded-xl border border-neutral-dark/10 p-4 sm:p-6">
-      <h2 className="text-xl font-bold text-neutral-dark">{t('orders.registeredHours')}</h2>
-      <p className="text-sm text-neutral-dark/65 mt-1 mb-4">
-        {canApproveHours ? t('orders.reviewAndApproveHours') : null}
-      </p>
-
+    <Card title={t('orders.registeredHours')} description={canApproveHours && t('orders.reviewAndApproveHours')}>
       {loading && hours.length === 0 ? (
-        <div className="py-8 text-center">
-          <Loader2 className="animate-spin text-primary mx-auto mb-3" size={32} aria-hidden="true" />
-          <p className="text-sm text-neutral-dark/65">{t('common.loading')}</p>
-        </div>
+        <Loading />
       ) : hours.length === 0 ? (
-        <EmptyHoursState
-          message={t('orders.noHoursRegistered')}
-          subtitle={canApproveHours ? t('orders.workerWillRegisterSoon') : null}
-        />
+        <EmptyState title={t('orders.noHoursRegistered')}>
+          {canApproveHours && t('orders.workerWillRegisterSoon')}
+        </EmptyState>
       ) : (
         <HoursList
           hours={hours}
@@ -62,15 +56,11 @@ const ApproveHoursTable = ({ orderId, orderStatus, onHoursChanged }) => {
       )}
 
       {canApproveHours && isPartlyApproved && (
-        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-3">
-          <AlertTriangle className="text-yellow-700 shrink-0 mt-0.5" size={18} aria-hidden="true" />
-          <div className="text-sm text-yellow-900">
-            <p className="font-semibold">{t('orders.pendingApprovalWarning')}</p>
-            <p className="mt-0.5">{t('orders.approvePendingHoursToPayment')}</p>
-          </div>
-        </div>
+        <Alert tone="warning" title={t('orders.pendingApprovalWarning')} className="mt-4">
+          {t('orders.approvePendingHoursToPayment')}
+        </Alert>
       )}
-    </section>
+    </Card>
   );
 };
 

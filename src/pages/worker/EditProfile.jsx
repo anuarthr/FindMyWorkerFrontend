@@ -4,22 +4,25 @@
  * @module pages/worker/EditProfile
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../api/axios';
-import LocationPicker from '../../components/LocationPicker';
-import {
-  Save, ArrowLeft, Loader2, Briefcase, Clock,
-  DollarSign, FileText, MapPin, CheckCircle, AlertCircle,
-  Camera, X
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context/AuthContext';
-import { getAvatarUrl } from '../../utils/profileHelpers';
+import toast from 'react-hot-toast';
+import api from '../../api/axios';
 import { updateUserProfile } from '../../api/users';
+import { PROFESSION_CODES } from '../../config/constants';
+import { useAuth } from '../../context/AuthContext';
+import LocationPicker from '../../components/LocationPicker';
+import AvatarInput from '../../components/forms/AvatarInput';
+import Alert from '../../components/ui/Alert';
+import Button from '../../components/ui/Button';
+import { Select, TextArea, TextInput } from '../../components/ui/Field';
+import { FormActions, FormSection, FormSheet, Page, PageHeader, PageLoading } from '../../components/ui/Page';
+import { useFormErrors } from '../../hooks/useFormErrors';
+import { usePhotoFile } from '../../hooks/usePhotoFile';
+import { readApiErrors } from '../../utils/formErrors';
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const BIO_MAX_LENGTH = 500;
 
 /**
  * Componente de edición de perfil de trabajador
@@ -29,15 +32,11 @@ const EditProfile = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
+  const photo = usePhotoFile();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-
-  const [avatarFile, setAvatarFile] = useState(null);
-  const [avatarPreview, setAvatarPreview] = useState(null);
-  const avatarInputRef = useRef(null);
-
   const [formData, setFormData] = useState({
     profession: '',
     years_experience: 0,
@@ -46,15 +45,6 @@ const EditProfile = () => {
     latitude: null,
     longitude: null,
   });
-
-  const professions = [
-    { value: 'PLUMBER' },
-    { value: 'ELECTRICIAN' },
-    { value: 'MASON' },
-    { value: 'PAINTER' },
-    { value: 'CARPENTER' },
-    { value: 'OTHER' }
-  ];
 
   useEffect(() => {
     const fetchWorkerProfile = async () => {
@@ -65,12 +55,12 @@ const EditProfile = () => {
           years_experience: data.years_experience || 0,
           hourly_rate: parseFloat(data.hourly_rate) || '',
           bio: data.bio || '',
-          latitude: data.latitude, 
+          latitude: data.latitude,
           longitude: data.longitude,
         });
       } catch (err) {
-        console.error("Error cargando perfil:", err);
-        setError(t('editProfile.error'));
+        console.error('Error cargando perfil:', err);
+        setError(t('userProfile.loadError'));
       } finally {
         setFetching(false);
       }
@@ -78,330 +68,134 @@ const EditProfile = () => {
     fetchWorkerProfile();
   }, [t]);
 
-  /**
-   * Maneja cambio de ubicación desde el mapa
-   */
   const handleLocationChange = useCallback((lat, lng) => {
-    setFormData(prev => ({
-      ...prev,
-      latitude: lat,
-      longitude: lng
-    }));
+    setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
   }, []);
 
-  const handleAvatarChange = useCallback((e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!ACCEPTED_AVATAR_TYPES.includes(file.type)) {
-      setError(t('userProfile.avatarTypeError', 'Formato no soportado. Usa JPG, PNG o WEBP.'));
-      e.target.value = '';
-      return;
-    }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setError(t('userProfile.avatarSizeError', 'La imagen excede 5MB.'));
-      e.target.value = '';
-      return;
-    }
-    setError('');
-    setAvatarFile(file);
-    setAvatarPreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
-  }, [t]);
+  const handleChange = ({ target: { name, value } }) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    clearError(name);
+  };
 
-  const handleAvatarClear = useCallback(() => {
-    setAvatarFile(null);
-    setAvatarPreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    if (avatarInputRef.current) avatarInputRef.current.value = '';
-  }, []);
-
-  useEffect(() => () => {
-    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
-  }, [avatarPreview]);
+  const field = (name) => ({
+    name,
+    value: formData[name],
+    error: errors[name],
+    onChange: handleChange,
+    disabled: loading,
+  });
 
   /**
    * Maneja envío del formulario de edición.
    * El avatar vive en User (no en WorkerProfile), así que va en una request
    * separada multipart a /users/me/ antes del PATCH al worker profile.
    */
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-    setSuccess(false);
+
+    const hasErrors = showErrors({
+      profession: !formData.profession && t('editProfile.professionRequired'),
+      years_experience: !(parseInt(formData.years_experience, 10) >= 0) && t('editProfile.experienceRequired'),
+      hourly_rate: !(parseFloat(formData.hourly_rate) > 0) && t('editProfile.rateRequired'),
+    });
+    if (hasErrors) return;
 
     const payload = {
       profession: formData.profession,
-      years_experience: parseInt(formData.years_experience) || 0,
-      hourly_rate: parseFloat(formData.hourly_rate) || 0,
+      years_experience: parseInt(formData.years_experience, 10),
+      hourly_rate: parseFloat(formData.hourly_rate),
       bio: formData.bio,
     };
-
     if (formData.latitude !== null && formData.longitude !== null) {
       payload.latitude = parseFloat(formData.latitude);
       payload.longitude = parseFloat(formData.longitude);
     }
 
+    setLoading(true);
     try {
-      if (avatarFile) {
-        const fd = new FormData();
-        fd.append('avatar', avatarFile);
-        const updatedUser = await updateUserProfile(fd);
-        setUser(prev => ({ ...prev, ...updatedUser }));
+      if (photo.file) {
+        const avatarData = new FormData();
+        avatarData.append('avatar', photo.file);
+        const updatedUser = await updateUserProfile(avatarData);
+        setUser((prev) => ({ ...prev, ...updatedUser }));
       }
       await api.patch('workers/me/', payload);
-      setSuccess(true);
-      handleAvatarClear();
-      setTimeout(() => navigate('/dashboard'), 1500);
+      toast.success(t('editProfile.success'));
+      navigate('/dashboard');
     } catch (err) {
-      const errorMsg = err.response?.data?.detail ||
-                       Object.values(err.response?.data || {}).flat().join(', ') ||
-                       t('editProfile.error');
-      setError(errorMsg);
-    } finally {
+      const { fields, general } = readApiErrors(
+        err,
+        ['profession', 'years_experience', 'hourly_rate', 'bio'],
+        err.response ? t('editProfile.error') : t('errors.network'),
+      );
+      setError(general);
+      setTimeout(() => showErrors(fields));
       setLoading(false);
     }
-  }, [formData, avatarFile, setUser, navigate, t, handleAvatarClear]);
+  };
 
-  if (fetching) {
-    return (
-      <div className="min-h-screen bg-neutral-light flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="animate-spin text-primary mx-auto mb-4" size={48} />
-          <p className="text-neutral-dark/60 font-medium">Cargando perfil...</p>
-        </div>
-      </div>
-    );
-  }
+  if (fetching) return <PageLoading />;
 
   return (
-    <div className="min-h-screen bg-neutral-light py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
-        
-        {/* Header */}
-        <div className="mb-6">
-          <button 
-            onClick={() => navigate('/dashboard')} 
-            className="flex items-center min-h-11 text-neutral-dark/70 hover:text-primary mb-2 text-sm font-medium transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={16} className="mr-2" aria-hidden="true" />
-            {t('common.backToDashboard')}
-          </button>
+    <Page width="form">
+      <PageHeader title={t('editProfile.title')} subtitle={t('editProfile.subtitle')} />
 
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6">
-            <h1 className="font-heading text-3xl font-bold text-neutral-dark mb-2">
-              {t('editProfile.title')}
-            </h1>
-            <p className="text-neutral-dark/60">{t('editProfile.subtitle')}</p>
-          </div>
-        </div>
-
-        {/* Alerts */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
-            <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
-            <p className="text-red-700 text-sm font-medium">{error}</p>
-          </div>
-        )}
-
-        {success && (
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
-            <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={20} />
-            <p className="text-green-700 text-sm font-medium">{t('editProfile.success')}</p>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
-          {/* Professional Info Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6 hover:shadow-md transition-shadow">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-6 flex items-center gap-2">
-              <Briefcase size={24} className="text-primary" />
-              {t('editProfile.professionalInfoTitle')}
-            </h2>
-
-            <div className="space-y-5">
-              {/* Avatar */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-3">
-                  {t('userProfile.avatarLabel', 'Foto de perfil')}
-                </label>
-                <div className="flex items-center gap-5">
-                  <div className="relative shrink-0">
-                    <img
-                      src={avatarPreview || getAvatarUrl(user)}
-                      alt="avatar"
-                      className="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-sm"
-                    />
-                    {avatarPreview && (
-                      <button
-                        type="button"
-                        onClick={handleAvatarClear}
-                        className="absolute -top-1 -right-1 bg-white border border-neutral-dark/20 rounded-full p-1 shadow hover:bg-red-50 hover:border-red-300 transition-colors"
-                        title={t('userProfile.avatarRemove', 'Quitar selección')}
-                      >
-                        <X size={14} className="text-red-600" />
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <input
-                      ref={avatarInputRef}
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleAvatarChange}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => avatarInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 min-h-11 px-3 sm:px-4 rounded-xl border border-neutral-dark/20 hover:border-primary hover:bg-primary/5 text-sm font-semibold text-neutral-dark transition-all"
-                    >
-                      <Camera size={18} className="shrink-0" aria-hidden="true" />
-                      {avatarFile
-                        ? t('userProfile.avatarChange', 'Cambiar imagen')
-                        : t('userProfile.avatarUpload', 'Subir nueva imagen')}
-                    </button>
-                    <p className="text-xs text-neutral-dark/50 mt-2">
-                      {t('userProfile.avatarHint', 'JPG, PNG o WEBP. Máximo 5MB.')}
-                    </p>
-                    {avatarFile && (
-                      <p className="text-xs text-primary mt-1 font-medium truncate max-w-xs">
-                        {avatarFile.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Profession */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  {t('editProfile.professionLabel')}
-                </label>
-                <div className="relative">
-                  <select
-                    value={formData.profession}
-                    onChange={(e) => setFormData({...formData, profession: e.target.value})}
-                    className="w-full p-3.5 pl-4 pr-10 border border-neutral-dark/20 rounded-xl bg-white hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none cursor-pointer font-medium"
-                    required
-                  >
-                    <option value="">{t('professions.select')}</option>
-                    {professions.map(({ value }) => (
-                      <option key={value} value={value}>
-                        {t(`professions.${value}`)}
-                      </option>
-                    ))}
-                  </select>
-                  <Briefcase className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-dark/30 pointer-events-none" size={20} />
-                </div>
-              </div>
-
-              {/* Experience & Rate */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                    <Clock size={16} />
-                    {t('editProfile.experienceLabel')}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.years_experience}
-                    onChange={(e) => setFormData({...formData, years_experience: parseInt(e.target.value) || 0})}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                    <DollarSign size={16} />
-                    {t('editProfile.rateLabel')}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    value={formData.hourly_rate}
-                    onChange={(e) => setFormData({...formData, hourly_rate: e.target.value})}
-                    className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="50000"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Bio */}
-              <div>
-                <label className="block text-sm font-semibold text-neutral-dark mb-2 flex items-center gap-2">
-                  <FileText size={16} />
-                  {t('editProfile.bioLabel')}
-                </label>
-                <textarea
-                  rows="4"
-                  value={formData.bio}
-                  onChange={(e) => setFormData({...formData, bio: e.target.value})}
-                  placeholder={t('editProfile.bioPlaceholder')}
-                  className="w-full p-3.5 border border-neutral-dark/20 rounded-xl hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
-                ></textarea>
-                <p className="text-xs text-neutral-dark/50 mt-1.5">
-                  {formData.bio.length} / 500 {t('hiringModal.characters')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Location Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-dark/5 p-6 hover:shadow-md transition-shadow">
-            <h2 className="font-heading text-xl font-bold text-neutral-dark mb-2 flex items-center gap-2">
-              <MapPin size={24} className="text-primary" />
-              {t('editProfile.mapTitle')}
-            </h2>
-            <p className="text-sm text-neutral-dark/60 mb-4">
-              {t('editProfile.mapSubtitle')}
-            </p>
-            
-            <div className="bg-gray-50 p-2 rounded-xl border border-neutral-dark/10 overflow-hidden">
-              <LocationPicker 
-                latitude={formData.latitude} 
-                longitude={formData.longitude} 
-                onLocationChange={handleLocationChange} 
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+        <FormSheet>
+          <FormSection title={t('editProfile.professionalInfoTitle')}>
+            <AvatarInput user={user} photo={photo} disabled={loading} />
+            <Select label={t('editProfile.professionLabel')} {...field('profession')}>
+              <option value="">{t('professions.select')}</option>
+              {PROFESSION_CODES.map((code) => (
+                <option key={code} value={code}>{t(`professions.${code}`)}</option>
+              ))}
+            </Select>
+            <div className="grid sm:grid-cols-2 gap-x-4 gap-y-5">
+              <TextInput
+                type="number"
+                inputMode="numeric"
+                min="0"
+                label={t('editProfile.experienceLabel')}
+                {...field('years_experience')}
+              />
+              <TextInput
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1000"
+                prefix="$"
+                label={t('editProfile.rateLabel')}
+                hint={t('editProfile.rateHint')}
+                {...field('hourly_rate')}
               />
             </div>
-          </div>
+            <TextArea
+              label={t('editProfile.bioLabel')}
+              optional
+              hint={t('editProfile.bioPlaceholder')}
+              rows={5}
+              maxLength={BIO_MAX_LENGTH}
+              {...field('bio')}
+            />
+          </FormSection>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading || success}
-            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg group"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={22} />
-                {t('editProfile.saving')}
-              </>
-            ) : success ? (
-              <>
-                <CheckCircle size={22} />
-                {t('editProfile.success')}
-              </>
-            ) : (
-              <>
-                <Save size={22} className="group-hover:scale-110 transition-transform" />
-                {t('editProfile.saveBtn')}
-              </>
-            )}
-          </button>
-        </form>
-      </div>
-    </div>
+          <FormSection title={t('editProfile.mapTitle')} description={t('editProfile.mapSubtitle')}>
+            <LocationPicker
+              latitude={formData.latitude}
+              longitude={formData.longitude}
+              onLocationChange={handleLocationChange}
+            />
+          </FormSection>
+
+          <FormActions message={error && <Alert>{error}</Alert>}>
+            <Button type="submit" loading={loading}>
+              {loading ? t('common.saving') : t('editProfile.saveBtn')}
+            </Button>
+          </FormActions>
+        </FormSheet>
+      </form>
+    </Page>
   );
 };
 

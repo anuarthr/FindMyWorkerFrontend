@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import ClientHome from '../components/dashboard/ClientHome';
 import WorkerHome from '../components/dashboard/WorkerHome';
-import AppNavbar from '../components/common/AppNavbar';
+import { Page } from '../components/ui/Page';
 import { isPlatformAdmin } from '../utils/roles';
 
 const Dashboard = () => {
@@ -30,18 +30,9 @@ const Dashboard = () => {
   if (isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-neutral-light">
-      <AppNavbar />
-
-      {/* pb-20 en el teléfono: espacio para el botón de la bandeja de chats */}
-      <main className="max-w-6xl mx-auto px-4 pt-6 pb-20 sm:pt-8 md:pb-8">
-        {user?.role === 'WORKER' ? (
-          <WorkerHome user={user} />
-        ) : (
-          <ClientHome user={user} />
-        )}
-      </main>
-    </div>
+    <Page className="sm:pt-8">
+      {user?.role === 'WORKER' ? <WorkerHome user={user} /> : <ClientHome user={user} />}
+    </Page>
   );
 };
 

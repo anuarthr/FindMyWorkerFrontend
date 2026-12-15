@@ -6,13 +6,17 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, MessageSquareText, Search, Sparkles } from 'lucide-react';
 import { PROFESSION_CODES } from '../../config/constants';
+import { useFormErrors } from '../../hooks/useFormErrors';
+import Alert from '../ui/Alert';
+import Button from '../ui/Button';
+import Card from '../ui/Card';
+import { Select, TextArea } from '../ui/Field';
 
 const URGENCY_STYLES = {
-  URGENT: 'bg-red-100 text-red-700',
-  SOON: 'bg-amber-100 text-amber-800',
-  FLEXIBLE: 'bg-green-100 text-green-700',
+  URGENT: 'text-red-800',
+  SOON: 'text-amber-900',
+  FLEXIBLE: 'text-green-800',
 };
 
 const ERROR_KEYS = {
@@ -38,89 +42,66 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
   const [trade, setTrade] = useState(request.profession === 'OTHER' ? '' : request.profession);
 
   if (!request.in_scope) {
-    return (
-      <div className="bg-amber-50 border border-amber-200 p-4 rounded-lg">
-        <p className="font-bold text-amber-800 text-sm">{t('intake.outOfScopeTitle')}</p>
-        <p className="text-amber-700 text-xs mt-1">{t('intake.outOfScopeText')}</p>
-      </div>
-    );
+    return <Alert tone="warning" title={t('intake.outOfScopeTitle')}>{t('intake.outOfScopeText')}</Alert>;
   }
 
   // Con las reglas el resumen repite el texto y no hay preguntas: solo se muestran oficio y urgencia.
   const fromModel = source !== 'rules';
 
   return (
-    <div className="border border-neutral-dark/10 bg-neutral-light/40 rounded-lg p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h3 className="font-bold text-neutral-dark text-sm">{t('intake.resultTitle')}</h3>
-        {fromModel && (
-          <span className="flex items-center gap-1 text-xs font-bold text-primary">
-            <Sparkles size={12} />
-            {t('intake.fromModel')}
-          </span>
+    <div className="border-t border-line pt-5 space-y-4">
+      <div>
+        <h3 className="font-bold text-neutral-dark">{t('intake.resultTitle')}</h3>
+        <p className="text-sm text-muted">{fromModel ? t('intake.fromModel') : t('intake.rulesNote')}</p>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-4">
+        <div>
+          <dt className="text-sm text-muted">{t('intake.trade')}</dt>
+          <dd className="font-semibold text-neutral-dark">{t(`professions.${request.profession}`)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted">{t('intake.urgency')}</dt>
+          <dd className={`font-semibold ${URGENCY_STYLES[request.urgency] || ''}`}>{t(`intake.urgency_${request.urgency}`)}</dd>
+        </div>
+        {fromModel && request.summary && (
+          <div className="col-span-2">
+            <dt className="text-sm text-muted">{t('intake.summary')}</dt>
+            <dd className="text-neutral-dark break-words">{request.summary}</dd>
+          </div>
         )}
-      </div>
+        {fromModel && request.questions?.length > 0 && (
+          <div className="col-span-2">
+            <dt className="text-sm text-muted">{t('intake.questions')}</dt>
+            <dd>
+              <ul className="list-disc pl-5 text-neutral-dark">
+                {request.questions.map((question) => (
+                  <li key={question}>{question}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
 
-      <div className="flex flex-wrap gap-2">
-        <span className="text-xs font-bold px-2 py-1 rounded-full bg-white border border-neutral-dark/10 text-neutral-dark">
-          {t('intake.trade')}: {t(`professions.${request.profession}`)}
-        </span>
-        <span className={`text-xs font-bold px-2 py-1 rounded-full ${URGENCY_STYLES[request.urgency] || ''}`}>
-          {t('intake.urgency')}: {t(`intake.urgency_${request.urgency}`)}
-        </span>
-      </div>
+      <Select label={t('intake.tradeFilter')} value={trade} onChange={(event) => setTrade(event.target.value)}>
+        <option value="">{t('intake.allTrades')}</option>
+        {PROFESSION_CODES.map((code) => (
+          <option key={code} value={code}>{t(`professions.${code}`)}</option>
+        ))}
+      </Select>
 
-      {fromModel && request.summary && (
-        <p className="text-sm text-neutral-dark">
-          <span className="font-bold">{t('intake.summary')}: </span>
-          {request.summary}
-        </p>
-      )}
-
-      {fromModel && request.questions?.length > 0 && (
-        <div>
-          <p className="text-xs font-bold text-neutral-dark">{t('intake.questions')}</p>
-          <ul className="list-disc pl-5 mt-1 text-xs text-neutral-dark/80 space-y-0.5">
-            {request.questions.map((question) => (
-              <li key={question}>{question}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {!fromModel && <p className="text-xs text-gray-600">{t('intake.rulesNote')}</p>}
-
-      <div className="pt-3 border-t border-neutral-dark/10 space-y-3">
-        <div>
-          <label htmlFor="problem-intake-trade" className="block text-xs font-bold text-neutral-dark mb-1">
-            {t('intake.tradeFilter')}
-          </label>
-          <select
-            id="problem-intake-trade"
-            value={trade}
-            onChange={(event) => setTrade(event.target.value)}
-            className="w-full h-11 px-3 border border-neutral-dark/20 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="">{t('intake.allTrades')}</option>
-            {PROFESSION_CODES.map((code) => (
-              <option key={code} value={code}>{t(`professions.${code}`)}</option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          type="button"
+      <div>
+        <Button
           onClick={() => onSearch(request.search_query, trade)}
-          disabled={searchDisabled || searching}
-          className="w-full py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabled={searchDisabled}
+          loading={searching}
+          className="w-full sm:w-auto"
         >
-          {searching ? <Loader2 className="animate-spin" size={18} /> : <Search size={18} />}
           {searching ? t('search.searching') : t('intake.searchButton')}
-        </button>
-
-        {searchDisabled && <p className="text-xs text-center text-gray-500">{t('search.waitingModel')}</p>}
-        {!searchDisabled && !hasLocation && (
-          <p className="text-xs text-center text-gray-500">{t('intake.locationHint')}</p>
+        </Button>
+        {(searchDisabled || !hasLocation) && (
+          <p className="text-sm text-muted mt-2">{searchDisabled ? t('search.waitingModel') : t('intake.locationHint')}</p>
         )}
       </div>
     </div>
@@ -137,109 +118,85 @@ const IntakeResult = ({ result, onSearch, searchDisabled, searching, hasLocation
  */
 const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocation }) => {
   const { t } = useTranslation();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
   const [text, setText] = useState('');
   const { config, result, interpreting, errorCode, interpret, reset } = intake;
 
   const minChars = config?.minChars ?? 10;
   const maxChars = config?.maxChars ?? 1000;
   const trimmed = text.trim();
-  const canSubmit = trimmed.length >= minChars && trimmed.length <= maxChars && !interpreting;
 
-  const handleSubmit = () => {
-    if (canSubmit) interpret(trimmed);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (interpreting) return;
+    const hasErrors = showErrors({ problem: trimmed.length < minChars && t('intake.minChars', { min: minChars }) });
+    if (!hasErrors) interpret(trimmed);
   };
 
   const handleChange = (event) => {
     setText(event.target.value);
+    clearError('problem');
     // La tarjeta (o el análisis en curso) deja de corresponder al texto en cuanto este cambia.
     if (result || errorCode || interpreting) reset();
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      handleSubmit();
-    }
+    if (event.key === 'Enter' && !event.shiftKey) handleSubmit(event);
   };
 
   const pickExample = (example) => {
     setText(example);
+    clearError('problem');
     interpret(example);
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-neutral-dark/10 p-6 space-y-4">
-      <div>
-        <h2 className="font-bold text-neutral-dark flex items-center gap-2">
-          <MessageSquareText size={18} className="text-primary" />
-          {t('intake.title')}
-        </h2>
-        <p className="text-xs text-gray-500 mt-1">{t('intake.subtitle')}</p>
-      </div>
-
-      <div>
-        <label htmlFor="problem-intake-text" className="block text-sm font-bold text-neutral-dark mb-2">
-          {t('intake.label')}
-        </label>
-        <textarea
-          id="problem-intake-text"
+    <Card title={t('intake.title')} description={t('intake.subtitle')}>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+        <TextArea
+          name="problem"
+          label={t('intake.label')}
+          hint={t('intake.privacyNote')}
+          error={errors.problem}
+          placeholder={t('intake.placeholder')}
           value={text}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder={t('intake.placeholder')}
           maxLength={maxChars}
-          rows={3}
-          className="w-full px-4 py-3 border border-neutral-dark/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
         />
-        <div className="flex justify-between gap-3 text-xs text-gray-500 mt-1">
-          <span>{t('intake.privacyNote')}</span>
-          <span className="shrink-0">{text.length}/{maxChars}</span>
-        </div>
-      </div>
 
-      {config?.examples?.length > 0 && (
-        <div>
-          <p className="text-xs font-bold text-neutral-dark mb-2">{t('intake.examples')}</p>
-          <div className="flex flex-wrap gap-2">
-            {config.examples.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => pickExample(example)}
-                disabled={interpreting}
-                className="min-h-11 text-sm text-left px-3 py-2 rounded-2xl bg-neutral-light text-neutral-dark enabled:hover:bg-primary enabled:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {example}
-              </button>
-            ))}
+        {config?.examples?.length > 0 && !result && (
+          <div>
+            <p className="text-sm text-muted">{t('intake.examples')}</p>
+            <ul className="mt-1">
+              {config.examples.map((example) => (
+                <li key={example}>
+                  <button
+                    type="button"
+                    onClick={() => pickExample(example)}
+                    disabled={interpreting}
+                    className="min-h-11 py-2 text-left text-neutral-dark underline decoration-line-strong underline-offset-4 enabled:hover:text-primary enabled:hover:decoration-primary transition-colors disabled:opacity-60"
+                  >
+                    {example}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      )}
+        )}
 
-      <button
-        type="button"
-        onClick={handleSubmit}
-        disabled={!canSubmit}
-        className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-      >
-        {interpreting ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
-        {interpreting ? t('intake.interpreting') : t('intake.submit')}
-      </button>
+        {/* Con la respuesta a la vista, el botón principal pasa a ser el de buscar */}
+        <Button type="submit" variant={result ? 'secondary' : 'primary'} loading={interpreting} className="w-full sm:w-auto">
+          {interpreting ? t('intake.interpreting') : t('intake.submit')}
+        </Button>
 
-      {!interpreting && trimmed.length > 0 && trimmed.length < minChars && (
-        <p className="text-xs text-center text-gray-500">{t('intake.minChars', { min: minChars })}</p>
-      )}
-
-      {errorCode && (
-        <div className="bg-red-50 border border-red-200 p-3 rounded-lg" role="alert">
-          <p className="text-red-700 text-xs">
-            {t(ERROR_KEYS[errorCode] || ERROR_KEYS.failed, { min: minChars, max: maxChars })}
-          </p>
-        </div>
-      )}
+        {errorCode && (
+          <Alert>{t(ERROR_KEYS[errorCode] || ERROR_KEYS.failed, { min: minChars, max: maxChars })}</Alert>
+        )}
+      </form>
 
       {/* Se anuncia a los lectores de pantalla cuando aparece la tarjeta. */}
-      <div aria-live="polite">
+      <div aria-live="polite" className={result ? 'mt-5' : ''}>
         {result && (
           <IntakeResult
             key={result.intake_id}
@@ -252,7 +209,7 @@ const ProblemIntake = ({ intake, onSearch, searchDisabled, searching, hasLocatio
           />
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 

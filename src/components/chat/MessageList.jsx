@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { Loader2, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Button from '../ui/Button';
+import Loading from '../ui/Loading';
 import MessageBubble from './MessageBubble';
 
 const MessageList = ({
   messages,
   currentUserId,
-  currentUserRole,
   loading,
   hasMore = false,
   loadingOlder = false,
@@ -47,58 +47,32 @@ const MessageList = ({
 
   const hasMessages = useMemo(() => messages && messages.length > 0, [messages]);
 
-  if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-[300px]">
-        <Loader2 className="animate-spin text-primary" size={32} />
-        <span className="ml-3 text-neutral-dark/60">{t('chat.loadingMessages')}</span>
-      </div>
-    );
-  }
+  if (loading) return <Loading label={t('chat.loadingMessages')} className="h-72" />;
 
   if (!hasMessages) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-[300px]">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-neutral-light rounded-full flex items-center justify-center mx-auto mb-3">
-            <MessageSquare size={28} className="text-neutral-dark/40" aria-hidden="true" />
-          </div>
-          <p className="text-neutral-dark/60 text-sm">
-            {t('chat.noMessages')}
-          </p>
-          <p className="text-neutral-dark/40 text-xs mt-1">
-            {t('chat.startConversation')}
-          </p>
-        </div>
+      <div className="h-72 px-6 flex flex-col items-center justify-center text-center">
+        <p className="font-semibold text-neutral-dark">{t('chat.noMessages')}</p>
+        <p className="text-sm text-muted mt-1">{t('chat.startConversation')}</p>
       </div>
     );
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="flex-1 overflow-y-auto px-4 py-6 space-y-2"
-      style={{ maxHeight: '400px', minHeight: '300px' }}
-    >
+    <div ref={containerRef} className="h-full min-h-72 max-h-[25rem] overflow-y-auto overscroll-contain px-4 pb-4" role="log">
       {hasMore && onLoadOlder && (
-        <div className="flex justify-center pb-2">
-          <button
-            type="button"
-            onClick={handleLoadOlder}
-            disabled={loadingOlder}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60 disabled:no-underline"
-          >
-            {loadingOlder && <Loader2 className="animate-spin" size={14} />}
+        <div className="flex justify-center pt-2">
+          <Button variant="quiet" className="px-3 text-sm" loading={loadingOlder} onClick={handleLoadOlder}>
             {t('chat.loadOlder')}
-          </button>
+          </Button>
         </div>
       )}
-      {messages.map((message) => (
+      {messages.map((message, index) => (
         <MessageBubble
           key={message.id}
           message={message}
           isOwn={message.sender === currentUserId}
-          currentUserRole={currentUserRole}
+          showSender={messages[index - 1]?.sender !== message.sender}
         />
       ))}
       <div ref={messagesEndRef} />

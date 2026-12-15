@@ -1,24 +1,87 @@
 /**
- * @fileoverview Modal de creación de evaluación con validación de formulario
- * Permite a los clientes calificar trabajadores después de completar una orden
+ * @fileoverview Formulario con el que el cliente evalúa al trabajador al completar una orden
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Loader2, Camera, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
-import StarRatingInput from '../reviews/StarRatingInput';
 import useCreateReview from '../../hooks/useCreateReview';
-import { useModalBehavior } from '../../hooks/useModalBehavior';
-import { ModalBackdrop, ModalContent, SuccessMessage, ErrorAlert, ModalCloseButton } from '../common/ModalComponents';
+import { useFormErrors } from '../../hooks/useFormErrors';
+import { usePhotoFile } from '../../hooks/usePhotoFile';
+import PhotoInput from '../forms/PhotoInput';
+import StarRatingInput from '../reviews/StarRatingInput';
+import Alert from '../ui/Alert';
+import Button from '../ui/Button';
+import { TextArea } from '../ui/Field';
+import Modal from '../ui/Modal';
 
-const MAX_REVIEW_IMAGE_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_REVIEW_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MIN_COMMENT = 10;
+
+const ReviewForm = ({ onClose, orderId, workerName, onSuccess }) => {
+  const { t } = useTranslation();
+  const { errors, showErrors, clearError, formRef } = useFormErrors();
+  const { submitReview, submitting, error, fieldErrors } = useCreateReview(orderId);
+  const photo = usePhotoFile();
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const hasErrors = showErrors({
+      rating: !rating && t('reviews.ratingRequired'),
+      comment: comment.trim().length < MIN_COMMENT && t('reviews.commentRequired'),
+    });
+    if (hasErrors) return;
+
+    const review = await submitReview({ rating, comment, image: photo.file });
+    if (!review) return;
+    toast.success(t('reviews.successTitle'));
+    onSuccess(review);
+    onClose();
+  };
+
+  return (
+    <Modal
+      title={t('reviews.evaluateName', { name: workerName })}
+      onClose={onClose}
+      busy={submitting}
+      onSubmit={handleSubmit}
+      formRef={formRef}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={submitting}>{t('reviews.cancel')}</Button>
+          <Button type="submit" loading={submitting}>
+            {submitting ? t('reviews.submitting') : t('reviews.submitReview')}
+          </Button>
+        </>
+      }
+    >
+      {error && <Alert>{error}</Alert>}
+      <StarRatingInput
+        value={rating}
+        onChange={(value) => { setRating(value); clearError('rating'); }}
+        disabled={submitting}
+        error={errors.rating || fieldErrors.rating}
+      />
+      <TextArea
+        name="comment"
+        label={t('reviews.comment')}
+        hint={t('reviews.commentPlaceholder')}
+        error={errors.comment || fieldErrors.comment}
+        rows={5}
+        value={comment}
+        onChange={(event) => { setComment(event.target.value); clearError('comment'); }}
+        disabled={submitting}
+      />
+      <PhotoInput label={t('reviews.imageLabel')} optional photo={photo} disabled={submitting} />
+    </Modal>
+  );
+};
 
 /**
  * ReviewModal - Diálogo modal para crear evaluaciones de trabajadores
- * 
+ *
  * @param {Object} props
  * @param {boolean} props.isOpen - Visibilidad del modal
  * @param {Function} props.onClose - Callback de cierre
@@ -26,279 +89,7 @@ const ACCEPTED_REVIEW_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
  * @param {string} props.workerName - Nombre completo del trabajador
  * @param {Function} props.onSuccess - Callback de éxito con la evaluación creada
  */
-const ReviewModal = ({ 
-  isOpen, 
-  onClose, 
-  orderId, 
-  workerName,
-  onSuccess 
-}) => {
-  const { t } = useTranslation();
-  // OrderDetail monta el modal solo mientras está abierto: cada apertura
-  // empieza con el estado inicial, sin efectos que lo reinicien.
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState('');
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
-  const imageInputRef = useRef(null);
-
-  const {
-    submitReview,
-    submitting,
-    error,
-    fieldErrors,
-    success,
-    createdReview,
-  } = useCreateReview(orderId);
-
-  const showSuccess = Boolean(success && createdReview);
-
-  // Declarado antes de useModalBehavior: usarlo antes de su declaración
-  // lanzaba un ReferenceError al montar el modal y dejaba la página en blanco.
-  const handleClose = useCallback(() => {
-    if (!submitting) {
-      onClose();
-    }
-  }, [submitting, onClose]);
-
-  const { handleBackdropClick } = useModalBehavior(isOpen, handleClose, !submitting);
-
-  useEffect(() => () => {
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
-  }, [imagePreview]);
-
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!ACCEPTED_REVIEW_IMAGE_TYPES.includes(file.type)) {
-      toast.error(t('reviews.imageTypeError', 'Formato no soportado. Usa JPG, PNG o WEBP.'));
-      e.target.value = '';
-      return;
-    }
-    if (file.size > MAX_REVIEW_IMAGE_BYTES) {
-      toast.error(t('reviews.imageSizeError', 'La imagen excede 5MB.'));
-      e.target.value = '';
-      return;
-    }
-    setImageFile(file);
-    setImagePreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
-  };
-
-  const handleImageClear = () => {
-    setImageFile(null);
-    setImagePreview(prev => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    if (imageInputRef.current) imageInputRef.current.value = '';
-  };
-
-  useEffect(() => {
-    if (success && createdReview) {
-      const timer = setTimeout(() => {
-        onSuccess(createdReview);
-        onClose();
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [success, createdReview, onSuccess, onClose]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await submitReview({ rating, comment, image: imageFile });
-  };
-
-  if (!isOpen) return null;
-
-  const commentLength = comment.trim().length;
-  const isCommentValid = commentLength >= 10;
-  const canSubmit = rating > 0 && isCommentValid && !submitting;
-
-  return (
-    <ModalBackdrop onClick={handleBackdropClick}>
-      <ModalContent maxWidth="max-w-lg" className="rounded-2xl max-h-[90vh] overflow-y-auto">
-        
-        {showSuccess ? (
-          <SuccessMessage 
-            title={t('reviews.successTitle')}
-            message={t('reviews.successMessage')}
-          />
-        ) : (
-          <>
-            <div className="border-b border-neutral-dark/10 p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-neutral-dark">
-                    {t('reviews.evaluateWorker')}
-                  </h2>
-                  <p className="text-sm text-neutral-dark/60 mt-1">
-                    {workerName}
-                  </p>
-                </div>
-                <ModalCloseButton 
-                  onClick={handleClose}
-                  disabled={submitting}
-                  label={t('common.close')}
-                />
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              
-              {error && (
-                <ErrorAlert 
-                  title={t('reviews.errorTitle')}
-                  message={error}
-                />
-              )}
-
-              <div>
-                <StarRatingInput
-                  value={rating}
-                  onChange={setRating}
-                  disabled={submitting}
-                  error={fieldErrors.rating}
-                />
-              </div>
-
-              <div>
-                <label 
-                  htmlFor="comment" 
-                  className="block text-sm font-medium text-neutral-dark mb-2"
-                >
-                  {t('reviews.comment')}
-                </label>
-                <textarea
-                  id="comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  disabled={submitting}
-                  placeholder={t('reviews.commentPlaceholder')}
-                  rows={5}
-                  className={`w-full px-4 py-3 border rounded-lg resize-none focus:outline-none focus:ring-2 transition-colors ${
-                    fieldErrors.comment
-                      ? 'border-red-300 focus:ring-red-500'
-                      : 'border-neutral-dark/20 focus:ring-primary'
-                  } disabled:opacity-50 disabled:cursor-not-allowed`}
-                  aria-describedby="comment-hint comment-error"
-                />
-                
-                <div className="flex items-center justify-between mt-2">
-                  <p 
-                    id="comment-hint"
-                    className={`text-xs ${
-                      isCommentValid 
-                        ? 'text-green-600' 
-                        : commentLength > 0 
-                          ? 'text-amber-600' 
-                          : 'text-neutral-dark/60'
-                    }`}
-                  >
-                    {isCommentValid 
-                      ? '✓ ' + t('reviews.charactersMin', { count: 10 })
-                      : t('reviews.charactersCount', { current: commentLength, min: 10 })
-                    }
-                  </p>
-                </div>
-
-                {/* Error de campo */}
-                {fieldErrors.comment && (
-                  <p id="comment-error" className="text-sm text-red-600 mt-2">
-                    {fieldErrors.comment}
-                  </p>
-                )}
-              </div>
-
-              {/* Foto opcional */}
-              <div>
-                <label className="block text-sm font-medium text-neutral-dark mb-2">
-                  {t('reviews.imageLabel', 'Foto del trabajo')}
-                  <span className="ml-1 text-xs font-normal text-gray-400">
-                    ({t('common.optional')})
-                  </span>
-                </label>
-                <input
-                  ref={imageInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleImageChange}
-                  disabled={submitting}
-                  className="hidden"
-                />
-                {!imagePreview ? (
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    disabled={submitting}
-                    className="w-full rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-primary/5 hover:border-primary px-4 py-5 text-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Camera className="mx-auto mb-1.5 h-6 w-6 text-gray-400" />
-                    <p className="text-sm font-medium text-gray-700">
-                      {t('reviews.imageUpload', 'Adjuntar foto')}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {t('reviews.imageHint', 'JPG, PNG o WEBP. Máximo 5MB.')}
-                    </p>
-                  </button>
-                ) : (
-                  <div className="relative">
-                    <img
-                      src={imagePreview}
-                      alt="review"
-                      className="w-full h-44 object-cover rounded-lg border border-gray-200"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleImageClear}
-                      disabled={submitting}
-                      className="absolute top-2 right-2 bg-white border border-neutral-dark/20 rounded-full p-1.5 shadow hover:bg-red-50 hover:border-red-300 transition-colors disabled:opacity-50"
-                      title={t('reviews.imageRemove', 'Quitar foto')}
-                    >
-                      <X size={16} className="text-red-600" />
-                    </button>
-                    <p className="text-xs text-primary mt-2 font-medium truncate">
-                      {imageFile?.name}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  disabled={submitting}
-                  className="flex-1 px-6 py-3 border-2 border-neutral-dark/20 text-neutral-dark rounded-xl font-medium hover:bg-neutral-dark/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {t('reviews.cancel')}
-                </button>
-                
-                <button
-                  type="submit"
-                  disabled={!canSubmit}
-                  className="flex-1 px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md flex items-center justify-center gap-2"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="animate-spin" size={18} />
-                      {t('reviews.submitting')}
-                    </>
-                  ) : (
-                    t('reviews.submitReview')
-                  )}
-                </button>
-              </div>
-            </form>
-          </>
-        )}
-      </ModalContent>
-    </ModalBackdrop>
-  );
-};
+const ReviewModal = ({ isOpen, ...props }) => (isOpen ? <ReviewForm {...props} /> : null);
 
 ReviewModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,

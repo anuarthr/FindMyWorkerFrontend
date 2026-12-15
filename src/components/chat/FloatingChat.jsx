@@ -1,16 +1,22 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { MessageSquare, Minimize2, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { MessageSquare, Minus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useWebSocketChat } from '../../hooks/useWebSocketChat';
 import { canChatInStatus } from '../../utils/websocket';
 import { useChatHistory } from '../../hooks/useChatHistory';
 import { useChat } from '../../context/ChatContext';
+import Alert from '../ui/Alert';
+import Button from '../ui/Button';
 import ConnectionStatus from './ConnectionStatus';
 import MessageList from './MessageList';
 import ChatInput from './ChatInput';
 
+const ICON_BUTTON = 'w-11 h-11 flex items-center justify-center rounded-lg text-muted hover:text-neutral-dark hover:bg-neutral-light/60 transition-colors';
+
 const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { refreshUnread } = useChat();
   const [isMinimized, setIsMinimized] = useState(false);
   const isChatEnabled = useMemo(() => canChatInStatus(orderStatus), [orderStatus]);
@@ -42,78 +48,53 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
   const toggleMinimize = useCallback(() => setIsMinimized(prev => !prev), []);
 
   if (isMinimized) {
+    // El perfil de un trabajador tiene su propia barra abajo en el teléfono
+    const aboveBar = pathname.startsWith('/worker/') && pathname !== '/worker/portfolio';
     return (
-      <div className="fixed bottom-3 right-3 md:bottom-6 md:right-6 z-50">
-        <button
-          type="button"
-          onClick={toggleMinimize}
-          className="min-h-12 bg-primary hover:bg-primary-hover text-white px-5 rounded-full shadow-lg flex items-center gap-3 transition-colors"
-        >
-          <MessageSquare size={24} />
-          <span className="font-bold">{t('chat.title')}</span>
-          {messages.length > 0 && (
-            <span className="bg-white text-primary w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">
-              {messages.length}
-            </span>
-          )}
-        </button>
-      </div>
+      <Button
+        icon={MessageSquare}
+        onClick={toggleMinimize}
+        className={`fixed right-3 md:bottom-6 md:right-6 z-40 min-h-12 px-5 shadow-lg ${aboveBar ? 'bottom-20' : 'bottom-3'}`}
+      >
+        {t('chat.title')}
+      </Button>
     );
   }
 
   const alertMessage = !isChatEnabled
     ? (orderStatus === 'PENDING' ? t('chat.waitForAcceptance') : t('chat.orderClosed'))
-    : wsError;
+    : wsError && t(wsError);
 
   return (
-    <div className="fixed inset-x-3 bottom-3 md:inset-x-auto md:bottom-6 md:right-6 z-50 md:w-[420px] max-h-[calc(100dvh-1.5rem)] md:max-h-[600px] flex flex-col bg-surface rounded-2xl shadow-2xl border border-neutral-dark/10 animate-in slide-in-from-bottom-5">
-      <div className="bg-neutral-dark text-white pl-4 pr-1 py-1 rounded-t-2xl flex items-center justify-between">
-        <div className="min-w-0 py-1">
-          <h3 className="font-bold text-sm truncate">
-            {t('chat.title')} <span className="font-normal text-white/80">{t('chat.orderNumber', { number: orderId })}</span>
-          </h3>
-          <ConnectionStatus
-            isConnected={isConnected}
-            isReconnecting={isReconnecting}
-          />
+    <section
+      aria-label={t('chat.title')}
+      className="fixed inset-x-3 bottom-3 md:inset-x-auto md:bottom-6 md:right-6 z-50 md:w-[26rem] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-surface rounded-xl shadow-2xl border border-line overflow-hidden"
+    >
+      <div className="shrink-0 border-b border-line pl-4 pr-1 py-1 flex items-center justify-between">
+        <div className="min-w-0 py-1.5">
+          <h2 className="font-bold text-neutral-dark">{t('chat.title')}</h2>
+          <p className="text-sm text-muted">
+            {t('chat.orderNumber', { number: orderId })} · <ConnectionStatus isConnected={isConnected} isReconnecting={isReconnecting} />
+          </p>
         </div>
-
         <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={toggleMinimize}
-            className="w-11 h-11 flex items-center justify-center hover:bg-white/20 rounded-lg transition-colors"
-            aria-label={t('chat.minimize')}
-          >
-            <Minimize2 size={18} aria-hidden="true" />
+          <button type="button" onClick={toggleMinimize} className={ICON_BUTTON} aria-label={t('chat.minimize')}>
+            <Minus size={20} aria-hidden="true" />
           </button>
-          
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-11 h-11 flex items-center justify-center hover:bg-white/20 rounded-lg transition-colors"
-            aria-label={t('common.close')}
-          >
-            <X size={18} aria-hidden="true" />
+          <button type="button" onClick={onClose} className={ICON_BUTTON} aria-label={t('common.close')}>
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {alertMessage && (
-        <div className={`border-b px-4 py-2 text-xs ${
-          !isChatEnabled 
-            ? 'bg-amber-50 border-amber-200 text-amber-800' 
-            : 'bg-red-50 border-red-200 text-red-700'
-        }`}>
-          {t(alertMessage) || alertMessage}
-        </div>
+        <Alert tone={isChatEnabled ? 'error' : 'warning'} className="m-3 mb-0">{alertMessage}</Alert>
       )}
 
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden">
         <MessageList
           messages={messages}
           currentUserId={currentUser?.id}
-          currentUserRole={currentUser?.role}
           loading={historyLoading}
           hasMore={hasMore}
           loadingOlder={loadingOlder}
@@ -121,13 +102,8 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
         />
       </div>
 
-      <ChatInput
-        onSendMessage={sendMessage}
-        disabled={!isChatEnabled}
-        isConnected={isConnected}
-        placeholder={t('chat.typeMessage')}
-      />
-    </div>
+      {isChatEnabled && <ChatInput onSendMessage={sendMessage} isConnected={isConnected} />}
+    </section>
   );
 };
 

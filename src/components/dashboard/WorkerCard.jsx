@@ -1,122 +1,113 @@
-import { Star, ShieldCheck, ShieldOff } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Star, MapPin, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { recordRecommendationClick } from '../../api/recommendations';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
+import Button from '../ui/Button';
 
-const WorkerCard = ({ worker }) => {
+/** Porcentaje de coincidencia (entero 0–100), o null si el backend no lo manda */
+const getMatch = (score) => {
+  const value = Number(score);
+  return score != null && Number.isFinite(value) && value > 0 ? Math.min(100, Math.round(value)) : null;
+};
+
+/**
+ * Ficha de un trabajador, igual en el panel del cliente y en los resultados de una búsqueda.
+ * @param {Object} worker - Como llega de /workers/ o de /users/workers/recommend/
+ * @param {string|null} [logId] - log_id de la búsqueda que devolvió este resultado
+ */
+const WorkerCard = ({ worker, logId = null }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const userData = worker.user || worker;
+  const profile = worker.worker_profile || worker;
 
-  const fullName = getFullName(userData, t('workerCard.defaultName'));
-  const avatarUrl = getAvatarUrl(userData);
+  const name = getFullName(userData, t('workerCard.defaultName'));
+  const rating = parseFloat(worker.average_rating || profile.average_rating || 0);
+  const hourlyRate = formatHourlyRate(worker.hourly_rate || profile.hourly_rate);
+  const match = getMatch(worker.recommendation_score);
+  const keywords = worker.matched_keywords?.slice(0, 5) || [];
 
-  const profession = getProfessionLabel(t, worker.profession);
-  const ratingNum = parseFloat(worker.average_rating || 0);
-  const rating = ratingNum > 0 ? ratingNum.toFixed(1) : null;
-  const hourlyRate = formatHourlyRate(worker.hourly_rate);
-  const isVerified = Boolean(worker.is_verified);
-
-  // Score TF-IDF cuando la lista viene de /api/users/workers/?search=.
-  // Contrato del backend: entero 0–100, o null si está por debajo del
-  // umbral interno. Sin ?search= viene siempre null y el badge se oculta.
-  const scoreRaw = worker.recommendation_score;
-  const scoreNum = scoreRaw != null ? Number(scoreRaw) : null;
-  const matchPct = scoreNum != null && Number.isFinite(scoreNum) && scoreNum > 0
-    ? Math.max(0, Math.min(100, Math.round(scoreNum)))
-    : null;
-  const matchTone = matchPct == null
-    ? ''
-    : matchPct >= 70
-      ? 'bg-green-50 text-green-800 border-green-200'
-      : matchPct >= 40
-        ? 'bg-amber-50 text-amber-800 border-amber-200'
-        : 'bg-neutral-light text-neutral-dark border-neutral-dark/15';
-
-  // Atenuar visualmente la card si el worker aún no está verificado.
-  // El backend ya los manda al final del listado (-is_verified), aquí sólo
-  // los marcamos para que el cliente vea la diferencia.
-  const cardClasses = isVerified
-    ? "bg-surface border border-neutral-dark/10 rounded-xl overflow-hidden hover:border-neutral-dark/25 transition-colors flex flex-col h-full"
-    : "bg-surface/70 border border-neutral-dark/10 rounded-xl overflow-hidden hover:border-neutral-dark/25 transition-colors flex flex-col h-full";
+  // Abrir el perfil desde un resultado cuenta como clic en la búsqueda, y el
+  // perfil recibe el log_id para que la orden que salga de ahí cuente como
+  // contratación de esa búsqueda.
+  const profileLink = {
+    to: `/worker/${worker.id}`,
+    ...(logId && {
+      state: { recommendationLogId: logId },
+      onClick: () => recordRecommendationClick(logId, worker.id),
+    }),
+  };
 
   return (
-    <div className={cardClasses}>
-
-      {/* Header */}
-      <div className="p-5 flex items-start gap-4">
-        <img
-          src={avatarUrl}
-          alt={fullName}
-          className="w-14 h-14 rounded-full object-cover bg-neutral-light shrink-0"
-        />
+    <li className="bg-surface border border-line rounded-xl p-4 sm:p-5 flex flex-col">
+      <div className="flex items-start gap-4">
+        <img src={getAvatarUrl(userData)} alt="" className="w-14 h-14 rounded-full object-cover bg-neutral-light shrink-0" />
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-neutral-dark text-lg leading-snug capitalize break-words">
-            {fullName}
+          <h3 className="text-lg font-bold text-neutral-dark leading-snug capitalize break-words">
+            <Link {...profileLink} className="hover:text-primary transition-colors">{name}</Link>
           </h3>
-          <p className="text-sm font-semibold text-primary">
-            {profession}
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            {rating ? (
-              <span className="inline-flex items-center gap-1 text-neutral-dark">
-                <Star size={14} className="text-secondary fill-current" aria-hidden="true" />
-                <span className="font-semibold">{rating}</span>
+          <p className="text-neutral-dark">{getProfessionLabel(t, worker.profession || profile.service_category)}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            {rating > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <Star size={14} className="text-primary fill-current" aria-hidden="true" />
+                <span className="font-semibold text-neutral-dark">{rating.toFixed(1)}</span>
                 <span className="sr-only">{t('workerCard.outOfFive')}</span>
               </span>
             ) : (
-              <span className="text-neutral-dark/60">{t('workerCard.noRating')}</span>
+              <span>{t('workerCard.noRating')}</span>
             )}
-            {isVerified ? (
-              <span
-                className="inline-flex items-center gap-1 text-green-700 font-medium"
-                title={t('workerCard.verifiedTooltip')}
-              >
+            {worker.distance_km != null && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={14} aria-hidden="true" />
+                {worker.distance_km.toFixed(1)} km
+              </span>
+            )}
+            {/* Las recomendaciones solo traen trabajadores verificados y no mandan el campo */}
+            {worker.is_verified === true && (
+              <span className="inline-flex items-center gap-1 text-green-800" title={t('workerCard.verifiedTooltip')}>
                 <ShieldCheck size={14} aria-hidden="true" />
                 {t('workerCard.verified')}
               </span>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1 text-neutral-dark/60"
-                title={t('workerCard.unverifiedTooltip')}
-              >
-                <ShieldOff size={14} aria-hidden="true" />
-                {t('workerCard.unverified')}
-              </span>
+            )}
+            {worker.is_verified === false && (
+              <span title={t('workerCard.unverifiedTooltip')}>{t('workerCard.unverified')}</span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Presentación */}
-      <div className="px-5 pb-4 flex-grow">
-        <p className="text-sm text-neutral-dark/70 line-clamp-2">
-          {worker.bio || t('workerCard.defaultBio')}
-        </p>
-      </div>
+      <p className="mt-3 text-sm text-neutral-dark line-clamp-2 break-words">
+        {worker.bio || profile.bio || <span className="text-muted">{t('workerCard.defaultBio')}</span>}
+      </p>
 
-      {/* Footer */}
-      <div className="px-5 py-4 border-t border-neutral-dark/10 flex items-center justify-between mt-auto gap-2">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-neutral-dark/60 block">{t('workerCard.rateLabel')}</span>
-          <span className={hourlyRate ? 'text-lg font-bold text-neutral-dark' : 'text-sm text-neutral-dark/70'}>
-            {hourlyRate || t('workerCard.noRate')}
-          </span>
-          {matchPct != null && (
-            <span
-              className={`inline-flex items-center px-2 py-0.5 mt-1 text-xs font-medium rounded-full border w-fit ${matchTone}`}
-              title={t('workerCard.matchTooltip')}
-            >
-              {t('workerCard.matchBadge', { pct: matchPct })}
-            </span>
+      {/* La explicación ya viene redactada («Coincide con: plomero. A 0.4 km...») */}
+      {worker.explanation && <p className="mt-3 text-sm text-muted break-words">{worker.explanation}</p>}
+      {!worker.explanation && keywords.length > 0 && (
+        <p className="mt-3 text-sm text-muted break-words">
+          <span className="font-semibold text-neutral-dark">{t('recommendations.matchedKeywords')}</span> {keywords.join(', ')}
+        </p>
+      )}
+
+      <div className="mt-auto pt-4 flex items-end justify-between gap-3">
+        <div>
+          {match != null && (
+            <p className="text-sm text-muted" title={t('workerCard.matchTooltip')}>{t('workerCard.matchBadge', { pct: match })}</p>
           )}
+          <p>
+            {hourlyRate ? (
+              <>
+                <span className="text-lg font-bold text-neutral-dark tabular-nums">{hourlyRate}</span>{' '}
+                <span className="text-sm text-muted">{t('workerCard.perHour')}</span>
+              </>
+            ) : (
+              <span className="text-sm text-muted">{t('workerCard.noRate')}</span>
+            )}
+          </p>
         </div>
-        <button type="button" className="min-h-11 px-4 bg-neutral-dark text-white text-sm font-semibold rounded-lg hover:bg-[#2A211C] transition-colors cursor-pointer shrink-0"
-            onClick={() => navigate(`/worker/${worker.id}`)}>
-          {t('workerCard.viewProfile')}
-        </button>
+        <Button variant="secondary" className="px-4 shrink-0" {...profileLink}>{t('workerCard.viewProfile')}</Button>
       </div>
-    </div>
+    </li>
   );
 };
 

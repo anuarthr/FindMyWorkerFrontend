@@ -14,6 +14,7 @@ import { Navigation } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
+import Button from './ui/Button';
 // Side effect: configura el L.Icon.Default con los assets bundleados,
 // arreglando el marker roto en producción cuando no se pasa `icon` prop.
 import '../utils/mapIcons';
@@ -35,14 +36,13 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
   }, [latitude, longitude]);
 
   // Obtener ubicación actual del GPS del dispositivo
-  const handleGetCurrentLocation = useCallback((e) => {
-    e.preventDefault();
+  const handleGetCurrentLocation = useCallback(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((pos) => {
         const newPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setPosition(newPos);
         onLocationChange(newPos.lat, newPos.lng);
-      });
+      }, () => toast.error(t('search.locationError')));
     } else {
       toast.error(t('locationPicker.gpsNotSupported'));
     }
@@ -69,22 +69,8 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
   }, [position, onLocationChange]);
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap justify-between items-center gap-x-3">
-        <p className="text-sm font-bold text-neutral-dark">
-          {t('locationPicker.title')}
-        </p>
-        <button
-          onClick={handleGetCurrentLocation}
-          className="flex items-center gap-2 min-h-11 text-sm font-semibold text-primary hover:text-primary-hover transition-colors cursor-pointer"
-          type="button"
-        >
-          <Navigation size={14} />
-          {t('locationPicker.useGps')}
-        </button>
-      </div>
-
-      <div className="h-64 w-full rounded-xl overflow-hidden border border-neutral-dark/20 shadow-inner z-0 relative">
+    <div>
+      <div className="h-72 w-full rounded-lg overflow-hidden border border-line-strong z-0 relative">
         <MapContainer 
           center={defaultCenter} 
           zoom={13} 
@@ -97,9 +83,12 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
           <MapController />
         </MapContainer>
       </div>
-      <p className="text-xs text-gray-500">
-        {t('locationPicker.hint')}
-      </p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+        <p className="text-sm text-muted">{t('locationPicker.hint')}</p>
+        <Button variant="quiet" icon={Navigation} className="-mx-3 px-3 text-sm" onClick={handleGetCurrentLocation}>
+          {t('locationPicker.useGps')}
+        </Button>
+      </div>
     </div>
   );
 };

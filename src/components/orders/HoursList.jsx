@@ -13,14 +13,14 @@ const HoursList = ({ hours, renderActions }) => {
 
   return (
     <>
-      <ul className="md:hidden divide-y divide-neutral-dark/10 border-y border-neutral-dark/10">
+      <ul className="md:hidden divide-y divide-line border-t border-line -mb-4">
         {hours.map((log) => (
           <li key={log.id} className="py-4">
             <div className="flex items-baseline justify-between gap-3">
               <DateCell date={log.date} />
               <PaymentAmount amount={log.calculated_payment} />
             </div>
-            <p className="mt-1 text-sm text-neutral-dark/75 break-words">{log.description}</p>
+            <p className="mt-1 text-sm text-muted break-words">{log.description}</p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <HoursBadge hours={log.hours} />
@@ -34,7 +34,7 @@ const HoursList = ({ hours, renderActions }) => {
 
       <table className="hidden md:table w-full text-sm">
         <thead>
-          <tr className="border-b border-neutral-dark/15 text-neutral-dark/70">
+          <tr className="border-b border-line text-muted">
             <th scope="col" className="text-left py-3 pr-4 font-semibold">{t('orders.date')}</th>
             <th scope="col" className="text-left py-3 px-4 font-semibold">{t('orders.hours')}</th>
             <th scope="col" className="text-left py-3 px-4 font-semibold">{t('orders.description')}</th>
@@ -45,12 +45,12 @@ const HoursList = ({ hours, renderActions }) => {
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-dark/10">
+        <tbody className="divide-y divide-line">
           {hours.map((log) => (
             <tr key={log.id}>
               <td className="py-4 pr-4 whitespace-nowrap"><DateCell date={log.date} /></td>
               <td className="py-4 px-4"><HoursBadge hours={log.hours} /></td>
-              <td className="py-4 px-4 text-neutral-dark/75">{log.description}</td>
+              <td className="py-4 px-4 text-neutral-dark">{log.description}</td>
               <td className="py-4 px-4 text-right"><PaymentAmount amount={log.calculated_payment} /></td>
               <td className="py-4 px-4"><ApprovalStatusBadge approved={log.approved_by_client} /></td>
               {renderActions && (
