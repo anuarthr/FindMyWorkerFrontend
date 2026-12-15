@@ -56,8 +56,9 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
     } else {
       await registerHours(data);
     }
+    toast.success(t(editingHour ? 'orders.hoursUpdated' : 'orders.hoursSaved'));
     await onHoursChanged?.();
-  }, [editingHour, updateHours, registerHours, onHoursChanged]);
+  }, [t, editingHour, updateHours, registerHours, onHoursChanged]);
 
   const handleCloseModal = useCallback(() => {
     setShowModal(false);

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../../../utils/dashboardHelpers';
 
 /**
@@ -7,7 +8,10 @@ import { formatNumber } from '../../../utils/dashboardHelpers';
  * @param {number} [total] - Si llega, junto a la cifra sale el porcentaje
  */
 const BarList = ({ items, total }) => {
+  const { i18n } = useTranslation();
   const max = Math.max(...items.map((item) => item.value), 1);
+  // «66,7 %» en español y «66.7%» en inglés
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 });
 
   return (
     <ul className="space-y-4">
@@ -19,7 +23,7 @@ const BarList = ({ items, total }) => {
               {formatNumber(value)}
               {total > 0 && (
                 <span className="inline-block w-16 text-right text-sm font-normal text-muted">
-                  {((value / total) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %
+                  {percent.format(value / total)}
                 </span>
               )}
             </span>

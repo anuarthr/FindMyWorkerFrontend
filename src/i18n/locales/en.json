@@ -37,7 +37,8 @@
     "loadErrorTitle": "We could not load the workers",
     "loadErrorText": "Check your connection and try again.",
     "viewLabel": "How to show the workers",
-    "filtersCount": "Filters ({{count}})"
+    "filtersCount": "Filters ({{count}})",
+    "noWorkersYet": "There are no workers available yet"
   },
   "workerCard": {
     "defaultName": "No name",
@@ -88,7 +89,8 @@
     "clear": "Clear filters",
     "verifiedOnly": "Verified only",
     "anyRating": "Any",
-    "fiveStars": "5 stars"
+    "fiveStars": "5 stars",
+    "clearShort": "Clear"
   },
   "workerHome": {
     "hello": "Hello, {{name}}",
@@ -216,7 +218,9 @@
     "backToLogin": "Back to login",
     "successTitle": "Check your email",
     "successMessage": "If there is an account with that email, you will get a link to choose a new password.",
-    "checkSpam": "It can take a few minutes. If it doesn’t show up, check your spam folder."
+    "checkSpam": "It can take a few minutes. If it doesn’t show up, check your spam folder.",
+    "tooMany": "You already asked for several links in the last hour. Wait a while and try again.",
+    "failed": "We couldn't send the link. Try again in a few minutes."
   },
   "resetPassword": {
     "title": "Choose a new password",
@@ -239,7 +243,7 @@
     "approveBtn": "Approve",
     "approveSuccess": "Worker approved",
     "approveError": "The worker could not be approved. Try again.",
-    "loadError": "We could not load the pending profiles. Reload the page.",
+    "loadError": "We couldn't load the pending profiles.",
     "ratePerHour": "{{rate}} per hour",
     "noRate": "No rate set",
     "yearsExperience_one": "1 year of experience",
@@ -449,7 +453,9 @@
     "hoursInvalid": "Enter between 0.1 and 24 hours.",
     "descriptionRequired": "Say what you did that day.",
     "saveHours": "Save hours",
-    "deleteHoursTitle": "Delete these hours"
+    "deleteHoursTitle": "Delete these hours",
+    "hoursSaved": "Hours logged",
+    "hoursUpdated": "Hours updated"
   },
   "chat": {
     "loadOlder": "Load earlier messages",

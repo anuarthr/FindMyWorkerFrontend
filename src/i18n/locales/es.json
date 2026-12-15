@@ -37,7 +37,8 @@
     "loadErrorTitle": "No pudimos cargar los trabajadores",
     "loadErrorText": "Revisa tu conexión e inténtalo de nuevo.",
     "viewLabel": "Cómo ver los trabajadores",
-    "filtersCount": "Filtros ({{count}})"
+    "filtersCount": "Filtros ({{count}})",
+    "noWorkersYet": "Todavía no hay trabajadores disponibles"
   },
   "workerCard": {
     "defaultName": "Sin nombre",
@@ -88,7 +89,8 @@
     "clear": "Limpiar filtros",
     "verifiedOnly": "Solo verificados",
     "anyRating": "Cualquiera",
-    "fiveStars": "5 estrellas"
+    "fiveStars": "5 estrellas",
+    "clearShort": "Limpiar"
   },
   "workerHome": {
     "hello": "Hola, {{name}}",
@@ -216,7 +218,9 @@
     "backToLogin": "Volver al inicio de sesión",
     "successTitle": "Revisa tu correo",
     "successMessage": "Si hay una cuenta con ese correo, te llegará un enlace para elegir otra contraseña.",
-    "checkSpam": "Puede tardar unos minutos. Si no aparece, mira en la carpeta de spam."
+    "checkSpam": "Puede tardar unos minutos. Si no aparece, mira en la carpeta de spam.",
+    "tooMany": "Ya pediste varios enlaces en la última hora. Espera un rato y vuelve a intentarlo.",
+    "failed": "No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos."
   },
   "resetPassword": {
     "title": "Elige una contraseña nueva",
@@ -239,7 +243,7 @@
     "approveBtn": "Aprobar",
     "approveSuccess": "Trabajador aprobado",
     "approveError": "No se pudo aprobar. Inténtalo de nuevo.",
-    "loadError": "No pudimos cargar los perfiles pendientes. Recarga la página.",
+    "loadError": "No pudimos cargar los perfiles pendientes.",
     "ratePerHour": "{{rate}} por hora",
     "noRate": "Tarifa sin definir",
     "yearsExperience_one": "1 año de experiencia",
@@ -449,7 +453,9 @@
     "hoursInvalid": "Escribe entre 0,1 y 24 horas.",
     "descriptionRequired": "Cuenta qué hiciste ese día.",
     "saveHours": "Guardar horas",
-    "deleteHoursTitle": "Eliminar estas horas"
+    "deleteHoursTitle": "Eliminar estas horas",
+    "hoursSaved": "Horas registradas",
+    "hoursUpdated": "Horas actualizadas"
   },
   "chat": {
     "loadOlder": "Cargar mensajes anteriores",

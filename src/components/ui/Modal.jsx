@@ -66,8 +66,10 @@ const Modal = ({ title, description, onClose, busy = false, size = 'md', footer,
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-2 pb-5 space-y-5">{children}</div>
 
+        {/* En el teléfono los botones llenan el pie y cada uno parte de su texto, así el
+            principal, que suele ser más largo, no se parte en dos líneas */}
         {footer && (
-          <div className="shrink-0 border-t border-line px-4 sm:px-6 py-3 flex justify-end gap-3 *:flex-1 sm:*:flex-none">
+          <div className="shrink-0 border-t border-line px-4 sm:px-6 py-3 flex justify-end gap-3 *:flex-auto sm:*:flex-none">
             {footer}
           </div>
         )}

@@ -85,7 +85,7 @@ const FiltersSidebar = ({ filters, setFilters, isOpen, onClose, resultCount }) =
           onClose={onClose}
           footer={
             <>
-              <Button variant="secondary" onClick={clear} disabled={!hasFilters}>{t('filtersSidebar.clear')}</Button>
+              <Button variant="secondary" onClick={clear} disabled={!hasFilters}>{t('filtersSidebar.clearShort')}</Button>
               <Button onClick={onClose}>{t('filtersSidebar.showResults', { count: resultCount })}</Button>
             </>
           }

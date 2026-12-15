@@ -206,7 +206,7 @@ const ClientHome = ({ user }) => {
               <WorkerGridSkeleton />
             ) : workers.length === 0 ? (
               <EmptyState
-                title={t('clientHome.noWorkers')}
+                title={activeFilters > 0 || filters.search ? t('clientHome.noWorkers') : t('clientHome.noWorkersYet')}
                 action={(activeFilters > 0 || filters.search) && (
                   <Button variant="secondary" onClick={() => setFilters((prev) => ({ ...prev, ...EMPTY_FILTERS, search: '' }))}>
                     {t('filtersSidebar.clear')}

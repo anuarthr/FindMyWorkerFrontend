@@ -48,6 +48,8 @@ const AdminDashboard = () => {
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  // Sube con «Reintentar» y vuelve a lanzar la carga
+  const [attempt, setAttempt] = useState(0);
 
   // 1. Cargar lista de pendientes al montar
   useEffect(() => {
@@ -72,7 +74,13 @@ const AdminDashboard = () => {
     };
 
     fetchPendingWorkers();
-  }, [navigate]);
+  }, [navigate, attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setAttempt((n) => n + 1);
+  };
 
   // 2. Manejar la acción de Aprobar
   const handleApprove = async (workerId) => {
@@ -101,7 +109,9 @@ const AdminDashboard = () => {
       {loading ? (
         <Loading className="py-16" />
       ) : loadFailed ? (
-        <Alert>{t('admin.loadError')}</Alert>
+        <Alert action={<Button variant="secondary" className="px-4" onClick={retry}>{t('common.retry')}</Button>}>
+          {t('admin.loadError')}
+        </Alert>
       ) : workers.length === 0 ? (
         <EmptyState title={t('admin.emptyStateTitle')}>{t('admin.emptyStateBody')}</EmptyState>
       ) : (

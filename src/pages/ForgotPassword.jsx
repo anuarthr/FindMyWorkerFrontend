@@ -42,10 +42,13 @@ const ForgotPassword = () => {
       setSuccess(true);
     } catch (err) {
       console.error('Error solicitando reset:', err);
-      // Si el servidor contesta un error, la pantalla es la misma que si todo fue bien, para
-      // no revelar si el correo existe. Si no contesta, no se envió nada y hay que decirlo.
-      if (err.response) setSuccess(true);
-      else setError(t('errors.network'));
+      // El backend contesta 200 exista o no el correo, así que avisar de un 429 o de un 5xx no
+      // revela nada; en esos casos no salió ningún enlace y hay que decirlo.
+      const status = err.response?.status;
+      if (!status) setError(t('errors.network'));
+      else if (status === 429) setError(t('forgotPassword.tooMany'));
+      else if (status >= 500) setError(t('forgotPassword.failed'));
+      else setSuccess(true);
     } finally {
       setLoading(false);
     }
