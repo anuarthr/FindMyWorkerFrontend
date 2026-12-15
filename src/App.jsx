@@ -23,6 +23,7 @@ const EditProfile = lazy(() => import('./pages/worker/EditProfile'));
 const MyPortfolio = lazy(() => import('./pages/worker/MyPortfolio'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AIQualityPage = lazy(() => import('./pages/admin/AIQualityPage'));
 const WorkerPublicProfile = lazy(() => import('./components/dashboard/WorkerPublicProfile'));
 const OrderDetail = lazy(() => import('./pages/OrderDetail'));
 
@@ -132,6 +133,15 @@ function App() {
               element={
                 <ProtectedRoute requiredRole="ADMIN">
                   <AdminDashboardPage />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/admin/ai-quality" 
+              element={
+                <ProtectedRoute requiredRole="ADMIN">
+                  <AIQualityPage />
                 </ProtectedRoute>
               } 
             />

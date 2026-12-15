@@ -251,7 +251,8 @@
     "loading": "Loading...",
     "metricsBtn": "Metrics",
     "pendingRequests_one": "1 profile to check",
-    "pendingRequests_other": "{{count}} profiles to check"
+    "pendingRequests_other": "{{count}} profiles to check",
+    "aiQualityBtn": "AI quality"
   },
   "editProfile": {
     "title": "Edit professional profile",
@@ -654,6 +655,141 @@
     "month": "Month",
     "status": "Status",
     "value": "Value"
+  },
+  "aiQuality": {
+    "title": "AI quality",
+    "subtitle": "How «Tell me what's wrong» and the search answer in production, according to their logs.",
+    "subtitleUpdated": "From the production logs. Updated {{when}}",
+    "missing": "no data",
+    "filters": {
+      "title": "What to look at",
+      "description": "Dates in Colombian time, both days included.",
+      "from": "From",
+      "to": "To",
+      "version": "Prompt version",
+      "allVersions": "All versions",
+      "option_one": "{{version}} (1 interpretation)",
+      "option_other": "{{version}} ({{count}} interpretations)",
+      "currentOption_one": "{{version}}, the current one (1 interpretation)",
+      "currentOption_other": "{{version}}, the current one ({{count}} interpretations)",
+      "apply": "Show figures",
+      "required": "Choose a date.",
+      "order": "It must be before «To» or the same day.",
+      "tooLong": "A year at most between the two dates."
+    },
+    "intake": {
+      "title": "Tell me what's wrong",
+      "description": "The assistant that turns the client's description into a request to find a worker.",
+      "empty": "There were no interpretations on these dates.",
+      "calls": "Interpretations",
+      "modelCalls_zero": "no calls to the model",
+      "modelCalls_one": "1 call to the model",
+      "modelCalls_other": "{{value}} calls to the model",
+      "answeredByModel": "Answered by the model",
+      "fromCache": "{{value}} of them from the cache",
+      "p95": "p95 latency",
+      "mean": "mean {{value}}",
+      "tokensPerAnswer": "Tokens per answer",
+      "tokensSplit": "{{prompt}} in and {{completion}} out",
+      "noAnswers": "no model answer spent quota"
+    },
+    "sources": {
+      "title": "Who answered",
+      "description": "When the model cannot, the keyword rules answer.",
+      "all": "All",
+      "model": "The model",
+      "cache": "The model, from the cache",
+      "rules": "The fallback rules",
+      "guard": "The instruction filter"
+    },
+    "reasons": {
+      "title": "Why the rules answered",
+      "description": "Each reason, out of all the interpretations.",
+      "none": "The rules did not have to answer.",
+      "disabled": "The model is turned off",
+      "no_key": "The provider key is missing",
+      "daily_limit": "The day's quota ran out",
+      "cooling_down": "Paused after too many requests",
+      "rate_limited": "The provider asked to wait",
+      "timeout": "The model took too long",
+      "http_error": "The provider returned an error",
+      "unreachable": "The provider could not be reached",
+      "bad_response": "Unreadable answer",
+      "invalid_output": "Answer in another format",
+      "not_recorded": "No recorded answer (simulated)"
+    },
+    "latency": {
+      "title": "Latency",
+      "description": "How long it takes to interpret the text, without the client's network. The p95 is the time not exceeded 95 % of the time.",
+      "source": "Who answered",
+      "calls": "Times",
+      "mean": "Mean",
+      "p95": "p95"
+    },
+    "privacy": {
+      "title": "Personal data and filter",
+      "description": "What is removed from the text before sending it to the model.",
+      "redactions": "Personal data hidden",
+      "blocked": "Sentences removed by the filter",
+      "guard": "Texts with only orders to the assistant",
+      "guardHint": "The filter answered them without asking the model.",
+      "inCalls_zero": "in no interpretation",
+      "inCalls_one": "in 1 interpretation ({{share}})",
+      "inCalls_other": "in {{value}} interpretations ({{share}})"
+    },
+    "daily": {
+      "title": "Use per day",
+      "description": "Model calls and tokens spent each day, against our own limit and the provider's free quota.",
+      "calls": "Calls to the model",
+      "tokens": "Tokens, in and out",
+      "limit": "limit: {{value}}",
+      "quota": "quota: {{value}}",
+      "peak_zero": "Peak: {{value}} on {{day}}, against {{limit}}. No day went over the limit.",
+      "peak_one": "Peak: {{value}} on {{day}}, against {{limit}}. 1 day went over the limit.",
+      "peak_other": "Peak: {{value}} on {{day}}, against {{limit}}. {{count}} days went over the limit.",
+      "callsCount_one": "1 call",
+      "callsCount_other": "{{value}} calls",
+      "tokensCount": "{{value}} tokens",
+      "day": "Day",
+      "turnedAwayColumn": "Over quota",
+      "turnedAway_one": "On 1 day the quota ran out and the rules answered.",
+      "turnedAway_other": "On {{count}} days the quota ran out and the rules answered."
+    },
+    "versions": {
+      "title": "By prompt version",
+      "description": "Every version on these dates, even if you chose one.",
+      "current": "current",
+      "span": "from {{from}} to {{to}}",
+      "modelP95": "Model p95"
+    },
+    "search": {
+      "title": "Search",
+      "description": "The worker search. The prompt version does not change it: every search on these dates counts.",
+      "empty": "There were no searches on these dates.",
+      "ctr": "Searches with a click",
+      "ctrHint": "opened a profile from the results (CTR)",
+      "conversion": "Conversion",
+      "conversionHint": "ended in a hire",
+      "mrr": "MRR",
+      "mrrHint": "1 if the click went to the first result; only searches with a click",
+      "queries": "Searches",
+      "queriesHint": "mean time {{value}}"
+    },
+    "strategies": {
+      "title": "By strategy",
+      "queriesCount_one": "1 search",
+      "queriesCount_other": "{{value}} searches",
+      "ctr": "Clicked",
+      "conversion": "Conversion",
+      "time": "Mean time",
+      "tfidf": "By text",
+      "hybrid": "Mixed",
+      "fallback": "Distance and rating"
+    },
+    "errors": {
+      "badRange": "Check the dates: the server did not accept that range.",
+      "serverError": "We could not load the AI figures."
+    }
   },
   "validation": {
     "minLength": "Must be at least {{count}} characters",

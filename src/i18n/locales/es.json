@@ -251,7 +251,8 @@
     "loading": "Cargando...",
     "metricsBtn": "Métricas",
     "pendingRequests_one": "1 perfil por verificar",
-    "pendingRequests_other": "{{count}} perfiles por verificar"
+    "pendingRequests_other": "{{count}} perfiles por verificar",
+    "aiQualityBtn": "Calidad de la IA"
   },
   "editProfile": {
     "title": "Editar perfil profesional",
@@ -654,6 +655,141 @@
     "month": "Mes",
     "status": "Estado",
     "value": "Valor"
+  },
+  "aiQuality": {
+    "title": "Calidad de la IA",
+    "subtitle": "Cómo contestan «Cuéntame qué pasa» y el buscador en producción, según sus registros.",
+    "subtitleUpdated": "Según los registros de producción. Actualizado {{when}}",
+    "missing": "sin datos",
+    "filters": {
+      "title": "Qué mirar",
+      "description": "Fechas en hora de Colombia, con los dos días incluidos.",
+      "from": "Desde",
+      "to": "Hasta",
+      "version": "Versión del prompt",
+      "allVersions": "Todas las versiones",
+      "option_one": "{{version}} (1 interpretación)",
+      "option_other": "{{version}} ({{count}} interpretaciones)",
+      "currentOption_one": "{{version}}, la actual (1 interpretación)",
+      "currentOption_other": "{{version}}, la actual ({{count}} interpretaciones)",
+      "apply": "Ver cifras",
+      "required": "Elige una fecha.",
+      "order": "Tiene que ser anterior a «Hasta» o el mismo día.",
+      "tooLong": "Como mucho, un año entre las dos fechas."
+    },
+    "intake": {
+      "title": "Cuéntame qué pasa",
+      "description": "El asistente que convierte la descripción del cliente en una solicitud para buscar trabajador.",
+      "empty": "No hubo interpretaciones en estas fechas.",
+      "calls": "Interpretaciones",
+      "modelCalls_zero": "ninguna llamada al modelo",
+      "modelCalls_one": "1 llamada al modelo",
+      "modelCalls_other": "{{value}} llamadas al modelo",
+      "answeredByModel": "Contestó el modelo",
+      "fromCache": "{{value}} de ellas, desde la caché",
+      "p95": "Latencia p95",
+      "mean": "media de {{value}}",
+      "tokensPerAnswer": "Tokens por respuesta",
+      "tokensSplit": "{{prompt}} de entrada y {{completion}} de salida",
+      "noAnswers": "ninguna respuesta del modelo gastó cuota"
+    },
+    "sources": {
+      "title": "Quién contestó",
+      "description": "Si el modelo no puede, contestan las reglas de palabras clave.",
+      "all": "Todas",
+      "model": "El modelo",
+      "cache": "El modelo, desde la caché",
+      "rules": "Las reglas de respaldo",
+      "guard": "El filtro de órdenes"
+    },
+    "reasons": {
+      "title": "Por qué contestaron las reglas",
+      "description": "Cada motivo, sobre el total de interpretaciones.",
+      "none": "Las reglas no tuvieron que contestar.",
+      "disabled": "El modelo está apagado",
+      "no_key": "Falta la clave del proveedor",
+      "daily_limit": "Se acabó el cupo del día",
+      "cooling_down": "Pausa tras pedir demasiado",
+      "rate_limited": "El proveedor pidió esperar",
+      "timeout": "El modelo tardó demasiado",
+      "http_error": "El proveedor devolvió un error",
+      "unreachable": "No se pudo llegar al proveedor",
+      "bad_response": "Respuesta ilegible",
+      "invalid_output": "Respuesta con otro formato",
+      "not_recorded": "Sin respuesta grabada (simulado)"
+    },
+    "latency": {
+      "title": "Latencia",
+      "description": "Lo que tarda en interpretar el texto, sin contar la red del cliente. El p95 es el tiempo que no supera el 95 % de las veces.",
+      "source": "Quién contestó",
+      "calls": "Veces",
+      "mean": "Media",
+      "p95": "p95"
+    },
+    "privacy": {
+      "title": "Datos personales y filtro",
+      "description": "Lo que se quita del texto antes de mandarlo al modelo.",
+      "redactions": "Datos personales tapados",
+      "blocked": "Frases quitadas por el filtro",
+      "guard": "Textos que solo traían órdenes al asistente",
+      "guardHint": "Los contestó el filtro, sin preguntar al modelo.",
+      "inCalls_zero": "en ninguna interpretación",
+      "inCalls_one": "en 1 interpretación ({{share}})",
+      "inCalls_other": "en {{value}} interpretaciones ({{share}})"
+    },
+    "daily": {
+      "title": "Uso por día",
+      "description": "Llamadas al modelo y tokens gastados cada día, frente al tope propio y a la cuota gratuita del proveedor.",
+      "calls": "Llamadas al modelo",
+      "tokens": "Tokens, de entrada y de salida",
+      "limit": "tope: {{value}}",
+      "quota": "cuota: {{value}}",
+      "peak_zero": "Máximo: {{value}}, el {{day}}, frente a {{limit}}. Ningún día pasó del límite.",
+      "peak_one": "Máximo: {{value}}, el {{day}}, frente a {{limit}}. 1 día pasó del límite.",
+      "peak_other": "Máximo: {{value}}, el {{day}}, frente a {{limit}}. {{count}} días pasaron del límite.",
+      "callsCount_one": "1 llamada",
+      "callsCount_other": "{{value}} llamadas",
+      "tokensCount": "{{value}} tokens",
+      "day": "Día",
+      "turnedAwayColumn": "Sin cupo",
+      "turnedAway_one": "1 día se acabó el cupo y contestaron las reglas.",
+      "turnedAway_other": "{{count}} días se acabó el cupo y contestaron las reglas."
+    },
+    "versions": {
+      "title": "Por versión del prompt",
+      "description": "Todas las versiones de estas fechas, aunque hayas elegido una.",
+      "current": "la actual",
+      "span": "del {{from}} al {{to}}",
+      "modelP95": "p95 del modelo"
+    },
+    "search": {
+      "title": "Búsqueda",
+      "description": "El buscador de trabajadores. La versión del prompt no lo cambia: cuentan todas las búsquedas de estas fechas.",
+      "empty": "No hubo búsquedas en estas fechas.",
+      "ctr": "Búsquedas con clic",
+      "ctrHint": "abrieron un perfil de los resultados (CTR)",
+      "conversion": "Conversión",
+      "conversionHint": "acabaron en una contratación",
+      "mrr": "MRR",
+      "mrrHint": "1 si el clic fue al primer resultado; solo búsquedas con clic",
+      "queries": "Búsquedas",
+      "queriesHint": "tiempo medio de {{value}}"
+    },
+    "strategies": {
+      "title": "Por estrategia",
+      "queriesCount_one": "1 búsqueda",
+      "queriesCount_other": "{{value}} búsquedas",
+      "ctr": "Con clic",
+      "conversion": "Conversión",
+      "time": "Tiempo medio",
+      "tfidf": "Por texto",
+      "hybrid": "Mixta",
+      "fallback": "Cercanía y calificación"
+    },
+    "errors": {
+      "badRange": "Revisa las fechas: el servidor no aceptó ese rango.",
+      "serverError": "No pudimos cargar las cifras de la IA."
+    }
   },
   "validation": {
     "minLength": "Debe tener al menos {{count}} caracteres",
