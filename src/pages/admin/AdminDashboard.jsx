@@ -103,7 +103,12 @@ const AdminDashboard = () => {
         backTo={null}
         title={t('admin.dashboardTitle')}
         subtitle={t('admin.dashboardSubtitle')}
-        actions={<Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>}
+        actions={(
+          <>
+            <Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>
+            <Button variant="secondary" to="/admin/ai-quality">{t('admin.aiQualityBtn')}</Button>
+          </>
+        )}
       />
 
       {loading ? (
