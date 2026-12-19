@@ -30,9 +30,9 @@ const OrderDetail = lazy(() => import('./pages/OrderDetail'));
 const RouteFallback = () => <Loading className="min-h-screen" />;
 
 function App() {
-  // Dispara un ping silencioso al backend al montar la app para empezar
-  // a despertar Render mientras el usuario lee la landing/login. Si ya
-  // está despierto, es un no-op.
+  // Empieza a despertar el backend al montar la app, mientras el usuario lee
+  // la portada o el login: pregunta a /api/health/ hasta que contesta. Las
+  // peticiones de la app esperan a esa misma respuesta (api/backendWake.js).
   useEffect(() => {
     wakeBackend();
   }, []);

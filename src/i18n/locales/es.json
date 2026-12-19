@@ -2,7 +2,7 @@
   "common": {
     "loading": "Cargando...",
     "optional": "opcional",
-    "coldStart": "El servidor está despertando, esto puede tardar hasta un minuto la primera vez…",
+    "coldStart": "El servidor está despertando. La primera visita puede tardar un par de minutos…",
     "currency": "$",
     "role_ADMIN": "Administrador",
     "role_CLIENT": "Cliente",

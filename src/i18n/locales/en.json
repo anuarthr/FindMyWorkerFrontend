@@ -3,7 +3,7 @@
     "loading": "Loading...",
     "optional": "optional",
     "currency": "$",
-    "coldStart": "The server is waking up, this may take up to a minute on the first request…",
+    "coldStart": "The server is waking up. The first visit can take a couple of minutes…",
     "role_ADMIN": "Admin",
     "role_CLIENT": "Client",
     "role_WORKER": "Worker",

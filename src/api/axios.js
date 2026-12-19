@@ -2,35 +2,67 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import i18n from '../i18n';
 import { API_CONFIG, STORAGE_KEYS } from '../config/constants';
+import { createBackendWake } from './backendWake';
 
 /**
- * Backend en Render free se duerme tras ~15 min sin tráfico y tarda
- * 30–60s en despertar. La primera request post-sleep cae como
- * ERR_NETWORK o timeout. Con esta bandera mostramos un toast amable
- * y reintentamos una vez con timeout extendido para no asustar al
- * reclutador con un "Network Error" genérico.
+ * El backend en el plan gratuito de Render se duerme tras 15 minutos sin
+ * tráfico y tarda un par de minutos en despertar (ver backendWake.js). Al abrir
+ * la app, y si lleva 14 minutos sin contestar (la pestaña quedó abierta), las
+ * peticiones esperan a que GET /api/health/ conteste antes de salir, en vez de
+ * cortarse a los 60 s y fallar con un error de conexión.
  */
+const backend = createBackendWake({ origin: API_CONFIG.BACKEND_ORIGIN });
+
+/** Si la espera pasa de esto, el backend estaba dormido: se avisa al usuario. */
+const COLD_START_TOAST_DELAY_MS = 3000;
+
 let coldStartToastId = null;
-let isWarmedUp = false;
+
+const showColdStartToast = () => {
+  if (coldStartToastId) return;
+  coldStartToastId = toast.loading(
+    i18n.t('common.coldStart', 'El servidor está despertando. La primera visita puede tardar un par de minutos…')
+  );
+};
+
+const dismissColdStartToast = () => {
+  if (!coldStartToastId) return;
+  toast.dismiss(coldStartToastId);
+  coldStartToastId = null;
+};
 
 /**
- * "Pinea" al backend silenciosamente para arrancar el despertar antes
- * de que el usuario haga una request real. Idempotente: una vez que
- * recibe respuesta, no vuelve a despertar.
- *
- * Usa /admin/login/ porque devuelve HTML pequeño sin auth, perfecto
- * para wake-up. Errores se ignoran (el ping es best-effort).
+ * Espera a que el backend conteste y, si tarda, muestra el aviso mientras tanto.
+ * @returns {Promise<{awake: boolean}>} awake: contestó dentro del plazo
  */
-export const wakeBackend = () => {
-  if (isWarmedUp) return Promise.resolve();
-  return fetch(`${API_CONFIG.BACKEND_ORIGIN}/admin/login/`, {
-    method: 'GET',
-    credentials: 'omit',
-    mode: 'no-cors',
-  })
-    .then(() => { isWarmedUp = true; })
-    .catch(() => { /* best-effort */ });
+const waitForBackend = async () => {
+  if (backend.isAwake()) return { awake: true };
+  const timer = setTimeout(showColdStartToast, COLD_START_TOAST_DELAY_MS);
+  try {
+    const awake = await backend.wait();
+    return { awake };
+  } finally {
+    clearTimeout(timer);
+    dismissColdStartToast();
+  }
 };
+
+/**
+ * Empieza a despertar el backend sin esperar a que el usuario pida algo: App lo
+ * llama al montar, mientras se lee la portada o el login. Sin aviso ni errores.
+ * @returns {Promise<boolean>} true si el backend contestó dentro del plazo
+ */
+export const wakeBackend = () => backend.wait();
+
+/**
+ * Peticiones que se pueden repetir sin riesgo si se cortaron mientras el backend
+ * despertaba: las de lectura y el inicio de sesión. Otra escritura (crear una
+ * orden, por ejemplo) no se repite sola, por si llegó: el usuario la vuelve a mandar.
+ */
+const SAFE_TO_REPEAT_METHODS = new Set(['get', 'head', 'options']);
+const isSafeToRepeat = (config) =>
+  SAFE_TO_REPEAT_METHODS.has((config.method || 'get').toLowerCase()) ||
+  (config.url || '').includes('auth/login/');
 
 /**
  * Instancia configurada de Axios para comunicación con el backend.
@@ -108,10 +140,18 @@ const performTokenRefresh = async () => {
 };
 
 /**
- * Interceptor de request: añade token de autenticación y lenguaje a todas las peticiones.
+ * Interceptor de request: espera a que el backend esté despierto y añade token de
+ * autenticación y lenguaje a todas las peticiones.
  */
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
+    if (!backend.isAwake()) {
+      const { awake } = await waitForBackend();
+      // Si no despertó en el plazo, la petición sale igual y falla como siempre,
+      // sin una segunda espera en el interceptor de response.
+      if (!awake) config._wakeRetry = true;
+    }
+
     const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
@@ -141,47 +181,26 @@ api.interceptors.request.use(
  */
 api.interceptors.response.use(
   (response) => {
-    // Primera respuesta exitosa = backend despierto. Limpiamos cualquier
-    // toast de cold start que siga visible y cerramos el flag.
-    if (!isWarmedUp) {
-      isWarmedUp = true;
-      if (coldStartToastId) {
-        toast.dismiss(coldStartToastId);
-        coldStartToastId = null;
-      }
-    }
+    backend.noteAnswer();
     return response;
   },
   async (error) => {
     const original = error.config;
     const isNetworkOrTimeout = error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK' || error.message === 'Network Error';
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
-    // Cold start de Render: la primera request post-sleep falla con
-    // ERR_NETWORK o timeout. Mostramos toast amigable y reintentamos
-    // UNA vez con timeout extendido. Solo aplica al primer fallo de
-    // red de la sesión — luego se asume backend despierto.
-    if (isNetworkOrTimeout && original && !original._coldStartRetry && !isWarmedUp) {
-      original._coldStartRetry = true;
-      if (!coldStartToastId) {
-        coldStartToastId = toast.loading(
-          i18n.t('common.coldStart', 'El servidor está despertando, esto puede tardar hasta un minuto la primera vez…'),
-          { duration: 90000 }
-        );
+    // El backend se durmió con la página abierta (15 minutos sin tráfico) y esta
+    // petición se cortó mientras despertaba: se espera a que conteste y se repite
+    // una vez si es seguro repetirla. Sin internet no hay nada que esperar.
+    if (isNetworkOrTimeout && original && !original._wakeRetry && !isOffline) {
+      original._wakeRetry = true;
+      backend.markAsleep();
+      const { awake } = await waitForBackend();
+      if (awake && isSafeToRepeat(original)) {
+        return api(original);
       }
-      // Dispara wake-up explícito en paralelo (en caso de no haberlo
-      // hecho antes) y reintenta con timeout más largo.
-      wakeBackend();
-      original.timeout = 90000;
-      try {
-        const retry = await api(original);
-        return retry;
-      } catch (retryErr) {
-        if (coldStartToastId) {
-          toast.dismiss(coldStartToastId);
-          coldStartToastId = null;
-        }
-        return Promise.reject(retryErr);
-      }
+    } else if (error.response && error.response.status < 500) {
+      backend.noteAnswer(); // Django contestó (401, 404...): está despierto
     }
 
     if (error.code === 'ECONNABORTED') {
