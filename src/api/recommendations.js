@@ -1,11 +1,12 @@
 import api from './axios';
 
 /**
- * Busca trabajadores usando búsqueda semántica con TF-IDF + geolocalización
+ * Busca trabajadores con la estrategia híbrida del backend, que suma el parecido
+ * del texto, el oficio, la calificación y, si se conoce la ubicación, la cercanía.
  * @param {Object} params - Parámetros de búsqueda
  * @param {string} params.searchQuery - Texto de búsqueda en lenguaje natural
- * @param {number} params.lat - Latitud del usuario
- * @param {number} params.lon - Longitud del usuario
+ * @param {number} [params.lat] - Latitud del usuario
+ * @param {number} [params.lon] - Longitud del usuario
  * @param {string} [params.language] - Idioma de búsqueda: 'es' (solo español soportado)
  * @param {string} [params.serviceCategory] - Categoría de servicio/profesión
  * @param {number} [params.maxDistanceKm] - Radio máximo en km
@@ -31,7 +32,9 @@ export const searchWorkers = async ({
     const body = {
       query: searchQuery,
       language: 'es',
-      strategy: hasLocation ? 'hybrid' : 'tfidf',
+      // También sin ubicación: la cercanía suma 0, pero el oficio y la calificación
+      // ordenan mejor que el texto solo (medido en users/search_eval/README.md del backend).
+      strategy: 'hybrid',
       top_n: Math.min(pageSize, 20),
       ...(serviceCategory && { profession: serviceCategory }),
       ...(hasLocation && {

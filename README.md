@@ -7,9 +7,8 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 ### 🤖 Búsqueda Inteligente con IA
 - **Motor de búsqueda semántica** usando TF-IDF
 - Consultas en **lenguaje natural** (ej: "necesito un plomero urgente para reparar fuga")
-- Sistema híbrido: **50% similitud semántica + 30% rating + 20% proximidad**
-- Estrategia automática (TF-IDF solo o híbrida con geolocalización)
-- Ubicación **opcional** - funciona con o sin GPS
+- Sistema híbrido: suma **similitud semántica, oficio, rating y proximidad**
+- Ubicación **opcional** - funciona con o sin GPS (sin ella, la proximidad no suma)
 - Traducción automática de profesiones (español/inglés)
 - Keywords coincidentes destacados en resultados
 
@@ -121,6 +120,7 @@ npm run dev       # Servidor de desarrollo (localhost:5173)
 npm run build     # Build para producción
 npm run preview   # Preview de build de producción
 npm run lint      # Linter (ESLint)
+npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 ```
 
 ## 📁 Estructura del Proyecto
@@ -207,23 +207,26 @@ src/
 - Keywords coincidentes mostrados en cada tarjeta
 - Sin porcentajes ni badges técnicos - UX limpia y natural
 
-**Estrategias:**
-- `tfidf`: Solo similitud semántica + rating (sin ubicación)
-- `hybrid`: 50% TF-IDF + 30% rating + 20% proximidad (con ubicación)
+**Estrategia:** la web pide siempre `hybrid`, con ubicación o sin ella.
+- Si la consulta nombra un oficio: 40% TF-IDF + 30% oficio + 20% rating + 10% proximidad
+- Si no lo nombra: 50% TF-IDF + 30% rating + 20% proximidad
+- Sin ubicación, la proximidad suma 0
 
 **Ejemplo de uso:**
 ```javascript
-// Búsqueda sin ubicación (solo similitud)
+// Búsqueda sin ubicación
 {
   "query": "electricista para instalar lámparas",
   "language": "es",
+  "strategy": "hybrid",
   "top_n": 10
 }
 
-// Búsqueda con ubicación (híbrida)
+// Búsqueda con ubicación
 {
   "query": "plomero urgente",
   "language": "es",
+  "strategy": "hybrid",
   "latitude": 11.2403,
   "longitude": -74.2110,
   "max_distance_km": 20,
