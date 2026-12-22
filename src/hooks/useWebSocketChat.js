@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useEffectEvent, useRef, useCallback } from 'react';
 import { buildWebSocketURL, WEBSOCKET_CONFIG, CLOSE_CODES, ERROR_MESSAGES } from '../utils/websocket';
 import { mergeMessagesById } from '../utils/chatMessages';
 
@@ -29,6 +29,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [error, setError] = useState(null);
   const [connectionAttempts, setConnectionAttempts] = useState(0);
+  const [mergedHistory, setMergedHistory] = useState(null); // Último historial unido a messages
 
   // Referencias para manejar el ciclo de vida del WebSocket
   const socketRef = useRef(null);                    // Instancia del WebSocket
@@ -38,11 +39,10 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
 
   // Unir el historial con lo recibido en vivo. Antes se reemplazaba la lista:
   // al cargar mensajes anteriores se habrían perdido los llegados por el socket.
-  useEffect(() => {
-    if (initialMessages.length > 0) {
-      setMessages((current) => mergeMessagesById(initialMessages, current));
-    }
-  }, [initialMessages]);
+  if (initialMessages.length > 0 && initialMessages !== mergedHistory) {
+    setMergedHistory(initialMessages);
+    setMessages((current) => mergeMessagesById(initialMessages, current));
+  }
 
   /**
    * Envía un mensaje a través del WebSocket
@@ -64,7 +64,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
         message: messageText.trim()
       }));
       return true;
-    } catch (err) {
+    } catch {
       if (isMountedRef.current) {
         setError('Error al enviar el mensaje');
       }
@@ -88,9 +88,11 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
   }, []);
 
   /**
-   * Establece la conexión WebSocket y configura los event handlers
+   * Establece la conexión WebSocket y configura los event handlers.
+   * Los reintentos repiten esta misma función, con el `connectionAttempts` que había al
+   * conectar: por eso MAX_RETRIES no corta una racha de fallos.
    */
-  const connect = useCallback(() => {
+  const connect = () => {
     // Evitar conexiones múltiples simultáneas
     if (isConnectingRef.current) {
       return;
@@ -143,13 +145,13 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
         } else if (data.type === 'error') {
           setError(data.message);
         }
-      } catch (err) {
+      } catch {
         // Error al parsear JSON, ignorar mensaje mal formado
       }
     };
 
     // Handler: error en la conexión
-    ws.onerror = (event) => {
+    ws.onerror = () => {
       if (!isMountedRef.current) return;
       
       setError('Error de conexión');
@@ -199,7 +201,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
     };
 
     socketRef.current = ws;
-  }, [orderId, token, enabled, connectionAttempts, addMessage]);
+  };
 
   /**
    * Desconecta el WebSocket y limpia recursos
@@ -230,15 +232,19 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
     setMessages([]);
   }, []);
 
-  // Effect: conectar al montar y desconectar al desmontar
+  // El efecto llama al `connect` de este render sin depender de él: cambia con cada
+  // intento contado, y como dependencia cerraría y abriría la conexión cada vez.
+  const openConnection = useEffectEvent(connect);
+
+  // Effect: conectar al montar o si cambian la orden, el token o `enabled`, y desconectar al desmontar
   useEffect(() => {
     isMountedRef.current = true;
-    connect();
+    openConnection();
 
     return () => {
       disconnect();
     };
-  }, [orderId, token, enabled]);
+  }, [orderId, token, enabled, disconnect]);
 
   // Retornar estado y funciones del hook
   return {
