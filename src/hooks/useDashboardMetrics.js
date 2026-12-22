@@ -14,29 +14,30 @@ export const useDashboardMetrics = () => {
     lastUpdated: null,
   });
 
-  const loadMetrics = useCallback(async () => {
-    setState(prev => ({ ...prev, loading: true, error: null }));
-    try {
-      const data = await fetchDashboardMetrics();
-      setState({
-        data,
-        loading: false,
-        error: null,
-        lastUpdated: new Date(),
-      });
-    } catch (err) {
-      setState({
-        data: null,
-        loading: false,
-        error: err.response?.status ?? 'network_error',
-        lastUpdated: null,
-      });
-    }
-  }, []);
+  const loadMetrics = useCallback(() => fetchDashboardMetrics().then(
+    (data) => setState({
+      data,
+      loading: false,
+      error: null,
+      lastUpdated: new Date(),
+    }),
+    (err) => setState({
+      data: null,
+      loading: false,
+      error: err.response?.status ?? 'network_error',
+      lastUpdated: null,
+    }),
+  ), []);
 
+  const refresh = useCallback(() => {
+    setState(prev => ({ ...prev, loading: true, error: null }));
+    return loadMetrics();
+  }, [loadMetrics]);
+
+  // El estado inicial ya es de carga: al montar solo falta pedir los datos
   useEffect(() => {
     loadMetrics();
   }, [loadMetrics]);
 
-  return { ...state, refresh: loadMetrics };
+  return { ...state, refresh };
 };
