@@ -19,6 +19,26 @@ import Button from './ui/Button';
 // arreglando el marker roto en producción cuando no se pasa `icon` prop.
 import '../utils/mapIcons';
 
+/** Lo que va dentro del mapa: el pin del punto elegido y el toque que lo mueve */
+const MapController = ({ position, onPick }) => {
+  const map = useMapEvents({
+    click({ latlng }) {
+      onPick(latlng);
+      map.flyTo(latlng, map.getZoom());
+    },
+  });
+
+  // `onPick` cuenta a propósito: cuando quien usa el selector pasa otra función
+  // (en el buscador, con cada letra que se escribe) el mapa vuelve al punto.
+  useEffect(() => {
+    if (position) {
+      map.flyTo(position, map.getZoom());
+    }
+  }, [map, position, onPick]);
+
+  return position === null ? null : <Marker position={position} />;
+};
+
 const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
   const { t } = useTranslation();
   
@@ -28,12 +48,16 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
     lng: -74.19904 
   }), []); 
   const [position, setPosition] = useState(null);
+  const [lastReceived, setLastReceived] = useState(null);
 
-  useEffect(() => {
-    if (latitude && longitude) {
+  // Las coordenadas recibidas mueven el pin cuando cambian. Si llegan vacías, se queda donde estaba.
+  const received = latitude && longitude ? `${latitude},${longitude}` : null;
+  if (received !== lastReceived) {
+    setLastReceived(received);
+    if (received) {
       setPosition({ lat: parseFloat(latitude), lng: parseFloat(longitude) });
     }
-  }, [latitude, longitude]);
+  }
 
   // Obtener ubicación actual del GPS del dispositivo
   const handleGetCurrentLocation = useCallback(() => {
@@ -48,25 +72,10 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
     }
   }, [onLocationChange, t]);
 
-  // Componente interno para manejar eventos del mapa
-  const MapController = useCallback(() => {
-    const map = useMapEvents({
-      click(e) {
-        const newPos = e.latlng;
-        setPosition(newPos);
-        onLocationChange(newPos.lat, newPos.lng);
-        map.flyTo(newPos, map.getZoom());
-      },
-    });
-
-    useEffect(() => {
-      if (position) {
-        map.flyTo(position, map.getZoom());
-      }
-    }, [map]);
-
-    return position === null ? null : <Marker position={position} />;
-  }, [position, onLocationChange]);
+  const handlePick = useCallback((newPos) => {
+    setPosition(newPos);
+    onLocationChange(newPos.lat, newPos.lng);
+  }, [onLocationChange]);
 
   return (
     <div>
@@ -80,7 +89,7 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; OpenStreetMap'
           />
-          <MapController />
+          <MapController position={position} onPick={handlePick} />
         </MapContainer>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
