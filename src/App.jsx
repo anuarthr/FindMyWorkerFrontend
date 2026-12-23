@@ -173,3 +173,5 @@ function App() {
 }
 
 export default App;
+
+const unusedOnPurpose = 1;
