@@ -1,4 +1,4 @@
-// Pruebas de findPassages con el corredor de Node (npm test), sin navegador ni backend.
+// Pruebas de la ayuda con fuentes con el corredor de Node (npm test), sin navegador ni backend.
 // Como en recommendations.test.mjs, un cliente falso ocupa el lugar de axios.js.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -6,12 +6,11 @@ import { test } from 'node:test';
 
 const sent = [];
 let reply;
-globalThis.fakeApi = {
-  post: async (...request) => {
-    sent.push(request);
-    return reply();
-  },
+const answers = async (...request) => {
+  sent.push(request);
+  return reply();
 };
+globalThis.fakeApi = { get: answers, post: answers };
 
 registerHooks({
   resolve: (specifier, context, nextResolve) => {
@@ -24,7 +23,7 @@ registerHooks({
   },
 });
 
-const { findPassages } = await import('./knowledge.js');
+const { canWriteAnswers, findPassages, writeAnswer } = await import('./knowledge.js');
 
 const failsWith = (response) => () => {
   throw Object.assign(new Error('falló'), { response });
@@ -48,5 +47,25 @@ test('cada fallo lleva el motivo con el que la pantalla elige el aviso', async (
   ]) {
     reply = failsWith(response);
     await assert.rejects(findPassages('¿Cómo pago?'), { code });
+  }
+});
+
+test('solo redacta si el backend dice que puede', async () => {
+  reply = () => ({ data: { available: true } });
+  assert.equal(await canWriteAnswers(), true);
+  reply = () => ({ data: { available: false } });
+  assert.equal(await canWriteAnswers(), false);
+  reply = failsWith({ status: 404 }); // un backend que aún no tiene la ruta
+  assert.equal(await canWriteAnswers(), false);
+});
+
+test('la redacción que falla no es un error: los textos siguen valiendo', async () => {
+  const data = { status: 'not_in_sources', passages: [] };
+  reply = () => ({ data });
+  assert.deepEqual(await writeAnswer('¿Cómo pago?'), data);
+
+  for (const response of [{ status: 429 }, { status: 503 }, undefined]) {
+    reply = failsWith(response);
+    assert.equal((await writeAnswer('¿Cómo pago?')).status, 'unavailable');
   }
 });

@@ -20,7 +20,8 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 ### 📚 Ayuda con fuentes
 - Se pregunta con palabras corrientes y salen los textos más parecidos, copiados tal cual y con el enlace para comprobarlos
 - Fuentes: la ayuda de FindMyWorker y el Estatuto del Consumidor (Ley 1480 de 2011)
-- Ningún modelo redacta la respuesta: si ningún texto se parece lo suficiente, la página dice que no lo encontró
+- Si el backend tiene un modelo encendido, encima sale una respuesta redactada solo con esos textos, y cada frase enlaza al que cita
+- Si las fuentes no lo contestan, la página lo dice
 
 ### 💬 Chat en Tiempo Real
 - Conexión WebSocket persistente con reconexión automática
@@ -153,7 +154,8 @@ src/
 │   │   ├── MessageForm.jsx      # El campo de escribir, fijo abajo
 │   │   └── Proposal.jsx         # Los trabajadores propuestos y el borrador
 │   ├── help/
-│   │   └── Passage.jsx          # Un texto de las fuentes, con su enlace
+│   │   ├── Passage.jsx          # Un texto de las fuentes, con su enlace
+│   │   └── WrittenAnswer.jsx    # Respuesta de un modelo, con citas a esos textos
 │   ├── chat/                    # Sistema de chat WebSocket
 │   │   ├── ChatRoom.jsx
 │   │   ├── MessageList.jsx
@@ -287,10 +289,12 @@ src/
 
 **Página:** `/help`, con sesión y cualquier rol. Se llega desde el menú de la cuenta, el inicio del cliente y el detalle de una orden.
 
-**Endpoint:** `POST /api/knowledge/`
+**Endpoints:** `POST /api/knowledge/` busca los textos y `POST /api/knowledge/answer/` redacta la respuesta. `GET /api/knowledge/answer/` dice si hay un modelo que la redacte.
 
+- Primero salen los textos y después la respuesta. Si el modelo falla o se queda sin cupo, los textos siguen ahí; si está apagado, no se pide nada
+- Con el modelo encendido, la página avisa antes de escribir de que la pregunta pasa por una IA, sin teléfonos ni direcciones
 - La pregunta va en el cuerpo de la petición y no en la dirección, para que no quede en el historial del navegador ni en los registros de acceso
-- Cada texto lleva su título, el enlace a la fuente y el día en que se copió. El primero sale entero; los demás, recogidos si son largos
+- Cada texto lleva su título, el enlace a la fuente y el día en que se copió. El primero y los que cita la respuesta salen enteros; los demás, recogidos si son largos
 - Las fuentes están en español. En inglés la página lo avisa, y los textos van marcados como español para los lectores de pantalla
 - Las preguntas de ejemplo están en `pages/Help.jsx`: antes de cambiar una, comprueba que el backend la contesta
 - Cómo se eligen los textos y con qué se midió: `docs/KNOWLEDGE_RAG.md`, en el repositorio del backend
