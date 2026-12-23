@@ -317,6 +317,7 @@ const { t } = useTranslation();
 - Tokens JWT (access + refresh)
 - Interceptores de Axios para tokens automáticos
 - Logout automático en 401
+- Entrar con otra cuenta cierra la sesión anterior y revoca su refresh token
 - Timeout de 30s para backends lentos
 - Validación de token expirado antes de requests
 

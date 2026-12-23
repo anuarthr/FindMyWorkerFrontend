@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
-import api, { revokeRefreshToken } from '../api/axios';
+import api, { closeSession } from '../api/axios';
 import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
 import { AuthContext } from './AuthContext';
@@ -15,17 +16,11 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  /**
-   * Cierra la sesión: limpia el localStorage y pide al backend que revoque el
-   * refresh token, para que no sirva aunque alguien lo haya copiado.
-   */
+  /** Cierra la sesión: revoca y borra sus tokens, y vacía la cuenta */
   const logout = useCallback(() => {
-    const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+    closeSession();
     setUser(null);
     setIsAuthenticated(false);
-    revokeRefreshToken(refresh);
   }, []);
 
   /**
@@ -64,7 +59,8 @@ export const AuthProvider = ({ children }) => {
   }, [logout]);
 
   /**
-   * Inicia sesión con email y contraseña
+   * Inicia sesión con email y contraseña. Si ya había una sesión, la cierra en cuanto el
+   * servidor acepta las credenciales; con un intento fallido sigue como estaba.
    * @param {string} email - Email del usuario
    * @param {string} password - Contraseña del usuario
    * @returns {Promise<Object>} Resultado de la operación {success: boolean, error?: string}
@@ -72,6 +68,9 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(async (email, password) => {
     try {
       const res = await api.post('auth/login/', { email, password });
+      // flushSync: la app ve cerrada la sesión anterior antes de abrir la nueva. Si React
+      // juntara los dos cambios, el chat seguiría con el contador de la otra cuenta.
+      flushSync(logout);
       // Guardar tokens en localStorage usando constantes
       localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, res.data.access);
       localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, res.data.refresh);
@@ -90,7 +89,7 @@ export const AuthProvider = ({ children }) => {
         error: error.response ? error.response.data?.detail || "Credenciales inválidas" : "NETWORK" 
       };
     }
-  }, []);
+  }, [logout]);
 
   return (
     <AuthContext.Provider value={{ user, setUser, login, logout, isAuthenticated, loading }}>

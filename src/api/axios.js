@@ -60,9 +60,9 @@ export const wakeBackend = () => backend.wait();
  * orden, por ejemplo) no se repite sola, por si llegó: el usuario la vuelve a mandar.
  */
 const SAFE_TO_REPEAT_METHODS = new Set(['get', 'head', 'options']);
+const isLogin = (config) => (config.url || '').includes('auth/login/');
 const isSafeToRepeat = (config) =>
-  SAFE_TO_REPEAT_METHODS.has((config.method || 'get').toLowerCase()) ||
-  (config.url || '').includes('auth/login/');
+  SAFE_TO_REPEAT_METHODS.has((config.method || 'get').toLowerCase()) || isLogin(config);
 
 /**
  * Instancia configurada de Axios para comunicación con el backend.
@@ -105,7 +105,7 @@ const LOGOUT_ENDPOINT = 'auth/logout/';
  * @param {string|null} refresh - Refresh token a revocar
  * @returns {Promise<void>}
  */
-export const revokeRefreshToken = (refresh) => {
+const revokeRefreshToken = (refresh) => {
   if (!refresh) return Promise.resolve();
   return rawClient
     .post(LOGOUT_ENDPOINT, { refresh })
@@ -122,6 +122,31 @@ const clearTokens = () => {
   localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
 };
 
+/**
+ * Cada petición es de la sesión que la pidió. Al cerrarla cambia el número y la app no
+ * vuelve a saber de las que seguían en camino: su respuesta traería datos de la cuenta
+ * anterior, y repetirlas las mandaría con el token de la siguiente. Iniciar sesión no es
+ * de ninguna: quien entra siempre recibe respuesta.
+ */
+let sessionNumber = 0;
+
+const isFromClosedSession = (config) =>
+  config?._session !== undefined && config._session !== sessionNumber;
+
+/** Como si se hubiera recargado la página con la petición en camino. */
+const neverAnswers = () => new Promise(() => {});
+
+/**
+ * Cierra la sesión que haya en el navegador: borra sus tokens y pide al backend que
+ * revoque el refresh, para que no sirva aunque alguien lo haya copiado.
+ */
+export const closeSession = () => {
+  const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+  clearTokens();
+  sessionNumber += 1;
+  revokeRefreshToken(refresh);
+};
+
 const performTokenRefresh = async () => {
   const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
   if (!refresh) throw new Error('NO_REFRESH_TOKEN');
@@ -132,6 +157,14 @@ const performTokenRefresh = async () => {
   // SIEMPRE access + refresh nuevo. GUARDAR AMBOS o el siguiente refresh
   // fallará con 401 (token blacklisted).
   if (!data?.access) throw new Error('NO_ACCESS_IN_REFRESH');
+
+  // Mientras llegaban se cerró esta sesión o se entró con otra cuenta, aquí o en otra
+  // pestaña: guardarlos pisaría los de ahora, y el refresh nuevo seguiría valiendo.
+  if (localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN) !== refresh) {
+    revokeRefreshToken(data.refresh);
+    throw new Error('SESSION_CLOSED');
+  }
+
   localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, data.access);
   if (data.refresh) {
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, data.refresh);
@@ -145,12 +178,17 @@ const performTokenRefresh = async () => {
  */
 api.interceptors.request.use(
   async (config) => {
+    if (!isLogin(config)) config._session ??= sessionNumber;
+
     if (!backend.isAwake()) {
       const { awake } = await waitForBackend();
       // Si no despertó en el plazo, la petición sale igual y falla como siempre,
       // sin una segunda espera en el interceptor de response.
       if (!awake) config._wakeRetry = true;
     }
+
+    // Su sesión se cerró mientras esperaba o antes de repetirla: ya no sale
+    if (isFromClosedSession(config)) return neverAnswers();
 
     const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
     if (token) {
@@ -177,15 +215,18 @@ api.interceptors.request.use(
  * Interceptor de response:
  *  - 401 con refresh disponible → intenta rotar y reintenta la request original.
  *  - 401 sin refresh, o refresh fallido → limpia sesión y redirige a /login.
+ *  - 401 al iniciar sesión → credenciales malas; la sesión que hubiera sigue igual.
  *  - 5xx / 403 → log informativo.
  */
 api.interceptors.response.use(
   (response) => {
     backend.noteAnswer();
-    return response;
+    return isFromClosedSession(response.config) ? neverAnswers() : response;
   },
   async (error) => {
     const original = error.config;
+    if (isFromClosedSession(original)) return neverAnswers();
+
     const isNetworkOrTimeout = error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK' || error.message === 'Network Error';
     const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
@@ -211,11 +252,11 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const isRefreshCall = original?.url?.includes(REFRESH_ENDPOINT);
 
-    if (status === 401 && original && !original._retry && !isRefreshCall) {
+    if (status === 401 && original && !original._retry && !isRefreshCall && !isLogin(original)) {
       const hadToken = !!localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-      const hasRefresh = !!localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+      const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
 
-      if (hadToken && hasRefresh) {
+      if (hadToken && refresh) {
         original._retry = true;
         try {
           if (!refreshInFlight) {
@@ -228,8 +269,10 @@ api.interceptors.response.use(
           original.headers['Authorization'] = `Bearer ${newAccess}`;
           return api(original);
         } catch (refreshErr) {
+          if (isFromClosedSession(original)) return neverAnswers();
           console.warn('Refresh JWT falló, cerrando sesión:', refreshErr?.message);
-          clearTokens();
+          // Si ya hay otro, es de quien entró desde otra pestaña: no es el que falló
+          if (localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN) === refresh) clearTokens();
           if (!window.location.pathname.includes('/login')) {
             window.location.href = '/login';
           }
