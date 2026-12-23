@@ -167,8 +167,10 @@ src/
 ├── config/
 │   └── constants.js             # Configuración centralizada
 ├── context/
-│   ├── AuthContext.jsx          # Estado de autenticación
-│   └── ChatContext.jsx          # Estado de chat WebSocket
+│   ├── AuthContext.jsx          # Contexto de autenticación y su hook
+│   ├── AuthProvider.jsx         # Estado de autenticación
+│   ├── ChatContext.jsx          # Contexto de chat y su hook
+│   └── ChatProvider.jsx         # Chat abierto y mensajes sin leer
 ├── hooks/
 │   ├── useRecommendationSearch.js  # Hook de búsqueda IA
 │   ├── useWebSocketChat.js
