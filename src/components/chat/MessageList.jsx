@@ -25,18 +25,23 @@ const MessageList = ({
   }, []);
 
   useLayoutEffect(() => {
-    const lastId = messages?.length ? messages[messages.length - 1].id : null;
     const container = containerRef.current;
+    // Mientras carga el historial no hay lista que bajar: el mensaje que llegue sigue sin verse.
+    if (!container) return;
 
+    const lastId = messages[messages.length - 1].id;
     if (lastId !== lastIdRef.current) {
-      scrollToBottom();
-    } else if (container && heightBeforeOlderRef.current !== null) {
+      // Con anteriores en camino baja de golpe: al llegar cortarían la animación a medias.
+      if (loadingOlder) container.scrollTop = container.scrollHeight;
+      else scrollToBottom();
+      heightBeforeOlderRef.current = loadingOlder ? container.scrollHeight : null;
+      lastIdRef.current = lastId;
+    } else if (!loadingOlder && heightBeforeOlderRef.current !== null) {
       // Se añadieron mensajes arriba: compensar para mantener la vista.
       container.scrollTop += container.scrollHeight - heightBeforeOlderRef.current;
+      heightBeforeOlderRef.current = null;
     }
-    heightBeforeOlderRef.current = null;
-    lastIdRef.current = lastId;
-  }, [messages, scrollToBottom]);
+  }, [messages, loading, loadingOlder, scrollToBottom]);
 
   const handleLoadOlder = useCallback(() => {
     if (containerRef.current) {
@@ -58,8 +63,13 @@ const MessageList = ({
     );
   }
 
+  // overflow-anchor: el navegador también compensa lo que se añade arriba, y con los dos la lista saltaba.
   return (
-    <div ref={containerRef} className="h-full min-h-72 max-h-[25rem] overflow-y-auto overscroll-contain px-4 pb-4" role="log">
+    <div
+      ref={containerRef}
+      className="h-full min-h-72 max-h-[25rem] overflow-y-auto overscroll-contain [overflow-anchor:none] px-4 pb-4"
+      role="log"
+    >
       {hasMore && onLoadOlder && (
         <div className="flex justify-center pt-2">
           <Button variant="quiet" className="px-3 text-sm" loading={loadingOlder} onClick={handleLoadOlder}>

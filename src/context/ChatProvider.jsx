@@ -19,7 +19,8 @@ const clampOrderFromUnread = (data, orderId) => {
 
 /**
  * Provider del chat flotante
- * - activeChat: orden actualmente abierta en el FloatingChat.
+ * - activeChat: orden actualmente abierta en el FloatingChat. Es de la cuenta que
+ *   la abrió: se cierra al salir o al entrar con otra.
  * - unread: { total, byOrder }, conteo global y por orden, refrescado
  *   con polling cada 30s mientras hay sesión, y bajo demanda al abrir
  *   conversación / al detectar mensaje nuevo del WS.
@@ -31,14 +32,22 @@ const clampOrderFromUnread = (data, orderId) => {
  * @module context/ChatProvider
  */
 export const ChatProvider = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [activeChat, setActiveChat] = useState(null);
+  const [chatOwner, setChatOwner] = useState(user?.id); // Cuenta que abrió activeChat
   const [unread, setUnread] = useState({ total: 0, byOrder: {} });
   const pollRef = useRef(null);
   // Ref para que refreshUnread (memoizado) vea siempre el activeChat actual
   // sin re-crearse y reiniciar el polling.
   const activeChatRef = useRef(null);
   useEffect(() => { activeChatRef.current = activeChat; }, [activeChat]);
+
+  // Se compara la cuenta y no `isAuthenticated`: volviendo a /login se puede entrar
+  // con otra sin cerrar sesión, y entonces no cambia.
+  if (user?.id !== chatOwner) {
+    setChatOwner(user?.id);
+    setActiveChat(null);
+  }
 
   const refreshUnread = useCallback(() => {
     if (!isAuthenticated) return Promise.resolve();
