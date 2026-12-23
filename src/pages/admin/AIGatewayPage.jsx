@@ -49,21 +49,28 @@ const RangeToggle = ({ days, onChange }) => {
   );
 };
 
-/** Qué pasó con las peticiones de la ruta */
-const Requests = ({ requests, fmt }) => {
+/** Cada ruta con los textos de su función. Una que esta versión de la web no conoce sale con su nombre técnico. */
+const withTexts = (routes, t) => routes.map((route) => {
+  const text = (key, defaultValue = '') => t(`aiGateway.routes.${route.name}.${key}`, { defaultValue });
+  return { ...route, title: text('title', route.name), unit: text('unit'), otherwise: text('otherwise') };
+});
+
+/** Qué pasó con las peticiones de una función */
+const RouteRequests = ({ route: { title, unit, otherwise, requests }, fmt }) => {
   const { t } = useTranslation();
+  const percentOfTotal = (value) => fmt.percent(share(value, requests.total));
+  // Sin un modelo que conteste, qué recibe la persona
+  const unanswered = (value) => [percentOfTotal(value), otherwise].filter(Boolean).join('. ');
 
   if (requests.total === 0) {
-    return <Card title={t('aiGateway.requests.title')}><p className="text-muted">{t('aiGateway.requests.empty')}</p></Card>;
+    return <Card titleAs="h3" title={title}><p className="text-muted">{t('aiGateway.requests.empty')}</p></Card>;
   }
 
-  const percentOfTotal = (value) => fmt.percent(share(value, requests.total));
-
   return (
-    <section aria-labelledby="gateway-requests" className="space-y-3">
-      <h2 id="gateway-requests" className="text-xl font-bold text-neutral-dark">{t('aiGateway.requests.title')}</h2>
+    <div className="space-y-2">
+      <h3 className="text-lg font-bold text-neutral-dark">{title}</h3>
       <StatStrip className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
-        <Stat label={t('aiGateway.requests.total')} value={fmt.count(requests.total)} hint={t('aiGateway.requests.totalHint')} />
+        <Stat label={t('aiGateway.requests.total')} value={fmt.count(requests.total)} hint={unit} />
         <Stat
           label={t('aiGateway.requests.answered')}
           value={fmt.count(requests.answered)}
@@ -77,19 +84,19 @@ const Requests = ({ requests, fmt }) => {
         <Stat
           label={t('aiGateway.requests.failed')}
           value={fmt.count(requests.failed)}
-          hint={t('aiGateway.requests.failedHint', { share: percentOfTotal(requests.failed) })}
+          hint={unanswered(requests.failed)}
         />
         <Stat
           label={t('aiGateway.requests.turnedAway')}
           value={fmt.count(requests.turned_away)}
-          hint={t('aiGateway.requests.turnedAwayHint', { share: percentOfTotal(requests.turned_away) })}
+          hint={unanswered(requests.turned_away)}
         />
       </StatStrip>
-    </section>
+    </div>
   );
 };
 
-/** Estrategia y tiempos de la ruta */
+/** Estrategia, modelos y tiempos de una ruta */
 const RouteRules = ({ route, deployments, fmt }) => {
   const { t } = useTranslation();
   const known = STRATEGIES.includes(route.strategy);
@@ -99,16 +106,16 @@ const RouteRules = ({ route, deployments, fmt }) => {
   });
 
   return (
-    <Card title={t('aiGateway.rules.title')} description={t('aiGateway.rules.description')}>
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <div>
+    <Card titleAs="h3" title={route.title}>
+      <dl className="grid gap-x-6 gap-y-4 grid-cols-2">
+        <div className="col-span-2">
           <dt className="text-sm text-muted">{t('aiGateway.rules.strategy')}</dt>
           <dd className="text-lg font-semibold text-neutral-dark">
             {known ? t(`aiGateway.strategies.${route.strategy}.name`) : route.strategy}
           </dd>
           {known && <dd className="text-sm text-muted">{t(`aiGateway.strategies.${route.strategy}.description`)}</dd>}
         </div>
-        <div>
+        <div className="col-span-2">
           <dt className="text-sm text-muted">{t('aiGateway.rules.order')}</dt>
           <dd className="text-lg font-semibold text-neutral-dark break-words">
             {names.length ? names.join(', ') : t('aiGateway.rules.noModels')}
@@ -120,7 +127,6 @@ const RouteRules = ({ route, deployments, fmt }) => {
             <dd className="text-lg font-semibold text-neutral-dark tabular-nums">
               {t('aiGateway.rules.seconds', { value: fmt.decimal(route[key]) })}
             </dd>
-            <dd className="text-sm text-muted">{t(`aiGateway.rules.${key}_hint`)}</dd>
           </div>
         ))}
       </dl>
@@ -130,12 +136,15 @@ const RouteRules = ({ route, deployments, fmt }) => {
 
 const Panel = ({ data, fmt }) => {
   const { t } = useTranslation();
-  const route = data.routes[0];
-  const deployments = orderDeployments(data.deployments, route);
+  const routes = withTexts(data.routes, t);
+  const deployments = orderDeployments(data.deployments, routes);
 
   return (
     <div className="space-y-8">
-      {route && <Requests requests={route.requests} fmt={fmt} />}
+      <section aria-labelledby="gateway-requests" className="space-y-4">
+        <h2 id="gateway-requests" className="text-xl font-bold text-neutral-dark">{t('aiGateway.requests.title')}</h2>
+        {routes.map((route) => <RouteRequests key={route.name} route={route} fmt={fmt} />)}
+      </section>
 
       <section aria-labelledby="gateway-models" className="space-y-3">
         <h2 id="gateway-models" className="text-xl font-bold text-neutral-dark">{t('aiGateway.models.title')}</h2>
@@ -148,7 +157,13 @@ const Panel = ({ data, fmt }) => {
 
       <CallsChart days={data.days} deployments={deployments} fmt={fmt} />
 
-      {route && <RouteRules route={route} deployments={deployments} fmt={fmt} />}
+      <section aria-labelledby="gateway-rules" className="space-y-3">
+        <h2 id="gateway-rules" className="text-xl font-bold text-neutral-dark">{t('aiGateway.rules.title')}</h2>
+        <p className="text-sm text-muted max-w-prose">{t('aiGateway.rules.description')}</p>
+        <div className="grid lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-6 items-start">
+          {routes.map((route) => <RouteRules key={route.name} route={route} deployments={deployments} fmt={fmt} />)}
+        </div>
+      </section>
     </div>
   );
 };
