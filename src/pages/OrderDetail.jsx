@@ -386,6 +386,12 @@ const OrderDetail = () => {
             )}
           />
         )}
+
+        <Card
+          title={t('orders.helpTitle')}
+          description={t('orders.helpText')}
+          action={<Button variant="secondary" to="/help">{t('orders.helpButton')}</Button>}
+        />
       </div>
 
       {/* Confirm Modal */}

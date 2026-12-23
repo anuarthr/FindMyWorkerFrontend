@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import WorkerMap from './WorkerMap';
@@ -148,6 +149,12 @@ const ClientHome = ({ user }) => {
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-dark">{t('clientHome.greeting', { name: userName })}</h1>
         <p className="mt-2 text-muted max-w-prose">{t('clientHome.intakeHint')}</p>
         <Button to="/search-workers" className="mt-4 w-full sm:w-auto">{t('clientHome.intakeCta')}</Button>
+        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
+          {t('clientHome.helpHint')}
+          <Link to="/help" className="inline-flex items-center min-h-11 font-semibold text-primary hover:underline underline-offset-4">
+            {t('clientHome.helpLink')}
+          </Link>
+        </p>
       </section>
 
       <div className="flex flex-col lg:flex-row gap-6 items-start">

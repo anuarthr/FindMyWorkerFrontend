@@ -12,6 +12,11 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 - Traducción automática de profesiones (español/inglés)
 - Keywords coincidentes destacados en resultados
 
+### 📚 Ayuda con fuentes
+- Se pregunta con palabras corrientes y salen los textos más parecidos, copiados tal cual y con el enlace para comprobarlos
+- Fuentes: la ayuda de FindMyWorker y el Estatuto del Consumidor (Ley 1480 de 2011)
+- Ningún modelo redacta la respuesta: si ningún texto se parece lo suficiente, la página dice que no lo encontró
+
 ### 💬 Chat en Tiempo Real
 - Conexión WebSocket persistente con reconexión automática
 - Estado de conexión visible (online/offline)
@@ -131,11 +136,14 @@ npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 src/
 ├── api/                          # Servicios de API
 │   ├── axios.js                 # Instancia configurada de Axios
+│   ├── knowledge.js             # API de la ayuda con fuentes
 │   ├── orders.js                # API de órdenes
 │   ├── reviews.js               # API de reviews
 │   ├── workers.js               # API de trabajadores
 │   └── recommendations.js       # API de búsqueda con IA
 ├── components/
+│   ├── help/
+│   │   └── Passage.jsx          # Un texto de las fuentes, con su enlace
 │   ├── chat/                    # Sistema de chat WebSocket
 │   │   ├── ChatRoom.jsx
 │   │   ├── MessageList.jsx
@@ -172,6 +180,7 @@ src/
 │   ├── ChatContext.jsx          # Contexto de chat y su hook
 │   └── ChatProvider.jsx         # Chat abierto y mensajes sin leer
 ├── hooks/
+│   ├── useKnowledge.js             # Hook de la ayuda con fuentes
 │   ├── useRecommendationSearch.js  # Hook de búsqueda IA
 │   ├── useWebSocketChat.js
 │   ├── useWorkerReviews.js
@@ -185,6 +194,7 @@ src/
 │   ├── Login.jsx
 │   ├── Register.jsx
 │   ├── Dashboard.jsx
+│   ├── Help.jsx                 # Ayuda con fuentes (/help)
 │   ├── OrderDetail.jsx
 │   ├── SearchWorkers.jsx        # Página de búsqueda IA
 │   ├── admin/
@@ -197,6 +207,7 @@ src/
     ├── dateFormatters.js
     ├── keepAtEnd.js             # Deja la lista del chat en lo último cuando encoge
     ├── mapIcons.js
+    ├── requestFailure.js        # Motivo de un fallo de red, para elegir el aviso
     ├── reviewHelpers.js
     └── websocket.js
 ```
@@ -245,6 +256,18 @@ src/
 - 🟢 Modelo entrenado → Banner azul + búsqueda habilitada
 - 🟡 Modelo entrenando → Banner ámbar + polling cada 30s
 - 🟠 Backend no disponible → Banner naranja + polling detenido
+
+### 📚 Ayuda con fuentes
+
+**Página:** `/help`, con sesión y cualquier rol. Se llega desde el menú de la cuenta, el inicio del cliente y el detalle de una orden.
+
+**Endpoint:** `POST /api/knowledge/`
+
+- La pregunta va en el cuerpo de la petición y no en la dirección, para que no quede en el historial del navegador ni en los registros de acceso
+- Cada texto lleva su título, el enlace a la fuente y el día en que se copió. El primero sale entero; los demás, recogidos si son largos
+- Las fuentes están en español. En inglés la página lo avisa, y los textos van marcados como español para los lectores de pantalla
+- Las preguntas de ejemplo están en `pages/Help.jsx`: antes de cambiar una, comprueba que el backend la contesta
+- Cómo se eligen los textos y con qué se midió: `docs/KNOWLEDGE_RAG.md`, en el repositorio del backend
 
 ### 💬 Sistema de Chat
 

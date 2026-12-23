@@ -1,5 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
-import { LogOut, User, Lock, ChevronDown } from 'lucide-react';
+import { LogOut, User, Lock, ChevronDown, CircleQuestionMark } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useDropdown } from '../../hooks/useDropdown';
@@ -9,7 +9,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 
 const ITEM = 'w-full flex items-center gap-3 min-h-11 px-4 text-sm text-left hover:bg-neutral-light/50 transition-colors';
 
-/** Menú de la cuenta: perfil, contraseña y cerrar sesión */
+/** Menú de la cuenta: perfil, contraseña, ayuda y cerrar sesión */
 const UserMenu = ({ user, onLogout, roleLabel }) => {
   const { t } = useTranslation();
   const { isOpen, toggle, close, containerRef, buttonRef } = useDropdown();
@@ -48,6 +48,10 @@ const UserMenu = ({ user, onLogout, roleLabel }) => {
               <Lock size={16} aria-hidden="true" />
               {t('changePassword.title')}
             </Link>
+            <Link to="/help" onClick={close} className={`${ITEM} text-neutral-dark`}>
+              <CircleQuestionMark size={16} aria-hidden="true" />
+              {t('help.menu')}
+            </Link>
           </div>
           <div className="border-t border-line py-1">
             <button type="button" onClick={onLogout} className={`${ITEM} text-red-700`}>
@@ -78,7 +82,8 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
   };
 
   return (
-    <nav className="bg-surface border-b border-line sticky top-0 z-40">
+    // Con un menú abierto pasa por encima del panel del chat (z-50), que si no lo taparía
+    <nav className="bg-surface border-b border-line sticky top-0 z-40 has-aria-expanded:z-60">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         <Link to={homeHref} className="flex items-center gap-2.5 min-h-11 min-w-11 hover:opacity-80 transition-opacity">
           <img src="/FindMyWorkerLogoVects.png" alt="FindMyWorker" className="h-9 w-auto" />
