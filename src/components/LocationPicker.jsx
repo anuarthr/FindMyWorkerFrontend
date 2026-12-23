@@ -3,8 +3,8 @@
  * Permite seleccionar ubicación mediante click en mapa o GPS
  * 
  * @param {Object} props
- * @param {number} props.latitude - Latitud inicial
- * @param {number} props.longitude - Longitud inicial
+ * @param {number} [props.latitude] - Latitud del punto. Sin coordenadas, el mapa no lleva pin
+ * @param {number} [props.longitude] - Longitud del punto
  * @param {Function} props.onLocationChange - Callback cuando cambia la ubicación
  */
 
@@ -50,13 +50,11 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }) => {
   const [position, setPosition] = useState(null);
   const [lastReceived, setLastReceived] = useState(null);
 
-  // Las coordenadas recibidas mueven el pin cuando cambian. Si llegan vacías, se queda donde estaba.
+  // El pin sigue a las coordenadas recibidas: se mueve cuando cambian y se quita cuando se vacían.
   const received = latitude && longitude ? `${latitude},${longitude}` : null;
   if (received !== lastReceived) {
     setLastReceived(received);
-    if (received) {
-      setPosition({ lat: parseFloat(latitude), lng: parseFloat(longitude) });
-    }
+    setPosition(received ? { lat: parseFloat(latitude), lng: parseFloat(longitude) } : null);
   }
 
   // Obtener ubicación actual del GPS del dispositivo
