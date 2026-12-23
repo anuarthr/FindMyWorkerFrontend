@@ -107,6 +107,7 @@ const AdminDashboard = () => {
           <>
             <Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>
             <Button variant="secondary" to="/admin/ai-quality">{t('admin.aiQualityBtn')}</Button>
+            <Button variant="secondary" to="/admin/ai-gateway">{t('admin.aiGatewayBtn')}</Button>
           </>
         )}
       />

@@ -253,7 +253,8 @@
     "metricsBtn": "Metrics",
     "pendingRequests_one": "1 profile to check",
     "pendingRequests_other": "{{count}} profiles to check",
-    "aiQualityBtn": "AI quality"
+    "aiQualityBtn": "AI quality",
+    "aiGatewayBtn": "Model gateway"
   },
   "editProfile": {
     "title": "Edit professional profile",
@@ -793,6 +794,158 @@
     "errors": {
       "badRange": "Check the dates: the server did not accept that range.",
       "serverError": "We could not load the AI figures."
+    }
+  },
+  "aiGateway": {
+    "title": "Model gateway",
+    "subtitle": "The middleman that decides which AI model answers each “Tell me what is wrong” request, and moves to another one if a model fails or runs out of quota.",
+    "generated": "Data from {{when}}, Colombia time",
+    "missing": "no data",
+    "range": {
+      "label": "Day range",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "errors": {
+      "badRange": "The server did not accept that day range.",
+      "notAvailable": "The server does not have this panel yet. It will show up once the new server version is released.",
+      "serverError": "We could not load the gateway status."
+    },
+    "requests": {
+      "title": "Requests",
+      "empty": "There were no requests in these days.",
+      "total": "Total",
+      "totalHint": "one per text from a client",
+      "answered": "Answered by a model",
+      "answeredHint": "{{share}} of the total",
+      "byFallback": "Of those, by a backup",
+      "byFallbackHint": "{{share}} of the total",
+      "failed": "Every model failed",
+      "failedHint": "{{share}}. The keyword rules answer",
+      "turnedAway": "No model could be asked",
+      "turnedAwayHint": "{{share}}. The keyword rules answer"
+    },
+    "models": {
+      "title": "Models"
+    },
+    "roles": {
+      "primary": "Main model, from {{provider}}",
+      "backup": "Backup, from {{provider}}",
+      "outside": "Not in the route, from {{provider}}"
+    },
+    "states": {
+      "backAt": "Back on {{when}}, Colombia time.",
+      "ready": {
+        "title": "Available",
+        "description": "It has quota left and is not failing."
+      },
+      "half_open": {
+        "title": "On trial",
+        "description": "It was failing. The next request checks whether it answers again."
+      },
+      "circuit_open": {
+        "title": "Paused after failures",
+        "description": "It failed several times in a row and is not being asked for a while."
+      },
+      "cooling_down": {
+        "title": "Paused: the provider asked to wait",
+        "description": "It received too many requests."
+      },
+      "minute_limit": {
+        "title": "No quota this minute",
+        "description": "One more request does not fit in the per-minute limit."
+      },
+      "daily_limit": {
+        "title": "No quota left today",
+        "description": "One more request does not fit in the limit for the last 24 hours."
+      },
+      "too_long": {
+        "title": "The request does not fit",
+        "description": "It is larger than this model accepts."
+      },
+      "no_key": {
+        "title": "No key",
+        "description": "The server is missing the provider key, so it is not used."
+      }
+    },
+    "quota": {
+      "title": "Quota spent",
+      "requests_per_day": "Requests, last 24 hours",
+      "tokens_per_day": "Tokens, last 24 hours",
+      "requests_per_minute": "Requests, last minute",
+      "tokens_per_minute": "Tokens, last minute",
+      "used": "{{used}} of {{limit}}",
+      "noLimit": "{{used}}, no known limit",
+      "full": "full",
+      "provider_one": "According to the provider, 1 request was left ({{when}}).",
+      "provider_other": "According to the provider, {{value}} requests were left ({{when}})."
+    },
+    "period": {
+      "title": "In the chosen days",
+      "empty": "No calls in these days.",
+      "calls": "Calls",
+      "success": "Successful",
+      "p50": "p50 latency",
+      "p50Hint": "half take less",
+      "p95": "p95 latency",
+      "p95Hint": "95 in 100 take less",
+      "tokens": "Tokens",
+      "tokensSplit": "{{input}} in and {{output}} out",
+      "price": "List price",
+      "priceHint": "nothing is paid on the free quota",
+      "outcomes": "How the calls ended"
+    },
+    "outcomes": {
+      "ok": "Answered",
+      "rate_limited": "The provider asked to wait",
+      "timeout": "Took too long",
+      "unreachable": "Could not reach the provider",
+      "http_error": "Provider error",
+      "bad_response": "Unreadable answer",
+      "invalid_output": "Unusable answer",
+      "pending": "Not finished"
+    },
+    "chart": {
+      "title": "Calls per day",
+      "description": "Every call to a model, failed ones included. One request can add more than one.",
+      "empty": "No model was called in these days.",
+      "day": "Day",
+      "requests": "Requests",
+      "answered": "Answered",
+      "turnedAway": "No model could be asked",
+      "callsOf": "Calls to {{name}}"
+    },
+    "rules": {
+      "title": "How the route decides",
+      "description": "Who is asked first and how long it waits.",
+      "strategy": "Strategy",
+      "order": "Models in the route",
+      "noModels": "none",
+      "seconds": "{{value}} s",
+      "patience_seconds": "Patience",
+      "patience_seconds_hint": "how long it waits for a model when another one is left to ask",
+      "attempt_timeout_seconds": "Wait for the last one",
+      "attempt_timeout_seconds_hint": "how long it waits when no other is left",
+      "deadline_seconds": "Total deadline",
+      "deadline_seconds_hint": "for all the attempts of one request together"
+    },
+    "strategies": {
+      "priority": {
+        "name": "In order",
+        "description": "The first one on the list that can answer."
+      },
+      "round_robin": {
+        "name": "Taking turns",
+        "description": "The one that has gone longest without answering."
+      },
+      "most_quota_left": {
+        "name": "Most quota left",
+        "description": "The one with the largest share of its day unspent."
+      },
+      "lowest_latency": {
+        "name": "Fastest",
+        "description": "The one that took less time in its latest answers."
+      }
     }
   },
   "validation": {

@@ -253,7 +253,8 @@
     "metricsBtn": "Métricas",
     "pendingRequests_one": "1 perfil por verificar",
     "pendingRequests_other": "{{count}} perfiles por verificar",
-    "aiQualityBtn": "Calidad de la IA"
+    "aiQualityBtn": "Calidad de la IA",
+    "aiGatewayBtn": "Pasarela de modelos"
   },
   "editProfile": {
     "title": "Editar perfil profesional",
@@ -793,6 +794,158 @@
     "errors": {
       "badRange": "Revisa las fechas: el servidor no aceptó ese rango.",
       "serverError": "No pudimos cargar las cifras de la IA."
+    }
+  },
+  "aiGateway": {
+    "title": "Pasarela de modelos",
+    "subtitle": "El intermediario que decide qué modelo de IA contesta cada petición de «Cuéntame qué pasa», y pasa a otro si uno falla o se queda sin cuota.",
+    "generated": "Datos del {{when}}, hora de Colombia",
+    "missing": "sin datos",
+    "range": {
+      "label": "Rango de días",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días"
+    },
+    "errors": {
+      "badRange": "El servidor no aceptó ese rango de días.",
+      "notAvailable": "El servidor todavía no tiene este panel. Aparecerá cuando se publique la versión nueva del servidor.",
+      "serverError": "No pudimos cargar el estado de la pasarela."
+    },
+    "requests": {
+      "title": "Peticiones",
+      "empty": "No hubo peticiones en estos días.",
+      "total": "Total",
+      "totalHint": "una por cada texto de un cliente",
+      "answered": "Contestó un modelo",
+      "answeredHint": "{{share}} del total",
+      "byFallback": "De ellas, un respaldo",
+      "byFallbackHint": "{{share}} del total",
+      "failed": "Fallaron todos",
+      "failedHint": "{{share}}. Contestan las reglas de palabras clave",
+      "turnedAway": "No se pudo preguntar",
+      "turnedAwayHint": "{{share}}. Contestan las reglas de palabras clave"
+    },
+    "models": {
+      "title": "Modelos"
+    },
+    "roles": {
+      "primary": "Titular, de {{provider}}",
+      "backup": "Respaldo, de {{provider}}",
+      "outside": "Fuera de la ruta, de {{provider}}"
+    },
+    "states": {
+      "backAt": "Vuelve el {{when}}, hora de Colombia.",
+      "ready": {
+        "title": "Disponible",
+        "description": "Tiene cuota y no está fallando."
+      },
+      "half_open": {
+        "title": "A prueba",
+        "description": "Venía fallando. La siguiente petición comprueba si ya responde."
+      },
+      "circuit_open": {
+        "title": "En pausa por fallos",
+        "description": "Falló varias veces seguidas y no se le pregunta por un rato."
+      },
+      "cooling_down": {
+        "title": "En pausa: el proveedor pidió esperar",
+        "description": "Recibió demasiadas peticiones."
+      },
+      "minute_limit": {
+        "title": "Sin cuota este minuto",
+        "description": "Una petición más no cabe en el límite por minuto."
+      },
+      "daily_limit": {
+        "title": "Sin cuota por hoy",
+        "description": "Una petición más no cabe en el límite de las últimas 24 horas."
+      },
+      "too_long": {
+        "title": "La petición no le cabe",
+        "description": "Es más grande de lo que este modelo admite."
+      },
+      "no_key": {
+        "title": "Sin clave",
+        "description": "Falta la clave del proveedor en el servidor, así que no se usa."
+      }
+    },
+    "quota": {
+      "title": "Cuota gastada",
+      "requests_per_day": "Peticiones, últimas 24 horas",
+      "tokens_per_day": "Tokens, últimas 24 horas",
+      "requests_per_minute": "Peticiones, último minuto",
+      "tokens_per_minute": "Tokens, último minuto",
+      "used": "{{used}} de {{limit}}",
+      "noLimit": "{{used}}, sin límite conocido",
+      "full": "al tope",
+      "provider_one": "Según el proveedor, quedaba 1 petición ({{when}}).",
+      "provider_other": "Según el proveedor, quedaban {{value}} peticiones ({{when}})."
+    },
+    "period": {
+      "title": "En los días elegidos",
+      "empty": "Sin llamadas en estos días.",
+      "calls": "Llamadas",
+      "success": "Con éxito",
+      "p50": "Latencia p50",
+      "p50Hint": "la mitad tarda menos",
+      "p95": "Latencia p95",
+      "p95Hint": "95 de cada 100 tardan menos",
+      "tokens": "Tokens",
+      "tokensSplit": "{{input}} de entrada y {{output}} de salida",
+      "price": "Coste de lista",
+      "priceHint": "con la cuota gratuita no se paga",
+      "outcomes": "En qué acabaron las llamadas"
+    },
+    "outcomes": {
+      "ok": "Contestada",
+      "rate_limited": "El proveedor pidió esperar",
+      "timeout": "Tardó demasiado",
+      "unreachable": "No se pudo llegar al proveedor",
+      "http_error": "Error del proveedor",
+      "bad_response": "Respuesta ilegible",
+      "invalid_output": "Respuesta que no sirve",
+      "pending": "Sin terminar"
+    },
+    "chart": {
+      "title": "Llamadas por día",
+      "description": "Cada llamada a un modelo, también las que fallaron. Una petición puede sumar más de una.",
+      "empty": "No hubo llamadas a ningún modelo en estos días.",
+      "day": "Día",
+      "requests": "Peticiones",
+      "answered": "Contestadas",
+      "turnedAway": "No se pudo preguntar",
+      "callsOf": "Llamadas a {{name}}"
+    },
+    "rules": {
+      "title": "Cómo decide la ruta",
+      "description": "A quién se pregunta primero y cuánto se espera.",
+      "strategy": "Estrategia",
+      "order": "Modelos de la ruta",
+      "noModels": "ninguno",
+      "seconds": "{{value}} s",
+      "patience_seconds": "Paciencia",
+      "patience_seconds_hint": "lo que se espera a un modelo si queda otro a quien preguntar",
+      "attempt_timeout_seconds": "Espera al último",
+      "attempt_timeout_seconds_hint": "lo que se espera cuando ya no queda otro",
+      "deadline_seconds": "Plazo total",
+      "deadline_seconds_hint": "para todos los intentos de una petición juntos"
+    },
+    "strategies": {
+      "priority": {
+        "name": "Por orden",
+        "description": "El primero de la lista que pueda contestar."
+      },
+      "round_robin": {
+        "name": "Por turnos",
+        "description": "El que lleva más tiempo sin contestar."
+      },
+      "most_quota_left": {
+        "name": "Más cuota libre",
+        "description": "El que tiene más parte del día sin gastar."
+      },
+      "lowest_latency": {
+        "name": "El más rápido",
+        "description": "El que ha tardado menos en sus últimas respuestas."
+      }
     }
   },
   "validation": {
