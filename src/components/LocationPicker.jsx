@@ -28,13 +28,13 @@ const MapController = ({ position, onPick }) => {
     },
   });
 
-  // `onPick` cuenta a propósito: cuando quien usa el selector pasa otra función
-  // (en el buscador, con cada letra que se escribe) el mapa vuelve al punto.
+  // El mapa solo se mueve cuando cambia el punto. `onPick` no cuenta: quien usa el
+  // selector puede pasar otra función en cada pintado, y no por eso hay que volver.
   useEffect(() => {
     if (position) {
       map.flyTo(position, map.getZoom());
     }
-  }, [map, position, onPick]);
+  }, [map, position]);
 
   return position === null ? null : <Marker position={position} />;
 };
