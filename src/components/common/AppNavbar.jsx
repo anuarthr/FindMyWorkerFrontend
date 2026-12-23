@@ -82,7 +82,8 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
   };
 
   return (
-    <nav className="bg-surface border-b border-line sticky top-0 z-40">
+    // Con un menú abierto pasa por encima del panel del chat (z-50), que si no lo taparía
+    <nav className="bg-surface border-b border-line sticky top-0 z-40 has-aria-expanded:z-60">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         <Link to={homeHref} className="flex items-center gap-2.5 min-h-11 min-w-11 hover:opacity-80 transition-opacity">
           <img src="/FindMyWorkerLogoVects.png" alt="FindMyWorker" className="h-9 w-auto" />
