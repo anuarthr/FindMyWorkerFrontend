@@ -20,6 +20,7 @@ import FloatingChatManager from './components/chat/FloatingChatManager';
 // cargan bajo demanda para reducir el bundle inicial.
 const SearchWorkers = lazy(() => import('./pages/SearchWorkers'));
 const Help = lazy(() => import('./pages/Help'));
+const Assistant = lazy(() => import('./pages/Assistant'));
 const EditProfile = lazy(() => import('./pages/worker/EditProfile'));
 const MyPortfolio = lazy(() => import('./pages/worker/MyPortfolio'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -67,6 +68,15 @@ function App() {
                   <SearchWorkers />
                 </ProtectedRoute>
               } 
+            />
+
+            <Route
+              path="/assistant"
+              element={
+                <ProtectedRoute requiredRole="CLIENT">
+                  <Assistant />
+                </ProtectedRoute>
+              }
             />
 
             <Route
