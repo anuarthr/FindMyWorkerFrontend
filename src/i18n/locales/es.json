@@ -830,7 +830,7 @@
   },
   "aiGateway": {
     "title": "Pasarela de modelos",
-    "subtitle": "El intermediario que decide qué modelo de IA contesta cada petición de «Cuéntame qué pasa», y pasa a otro si uno falla o se queda sin cuota.",
+    "subtitle": "El intermediario que decide qué modelo de IA contesta cada petición y pasa a otro, si lo hay, cuando uno falla o se queda sin cuota.",
     "generated": "Datos del {{when}}, hora de Colombia",
     "missing": "sin datos",
     "range": {
@@ -843,27 +843,43 @@
       "notAvailable": "El servidor todavía no tiene este panel. Aparecerá cuando se publique la versión nueva del servidor.",
       "serverError": "No pudimos cargar el estado de la pasarela."
     },
+    "routes": {
+      "intake": {
+        "title": "Cuéntame qué pasa",
+        "unit": "una por cada texto de un cliente",
+        "otherwise": "Contestan las reglas de palabras clave"
+      },
+      "agent": {
+        "title": "Asistente para contratar",
+        "unit": "cada mensaje gasta dos o tres",
+        "otherwise": "Contestan las reglas de palabras clave"
+      },
+      "knowledge": {
+        "title": "Respuestas de la ayuda",
+        "unit": "una por cada pregunta sin respuesta guardada",
+        "otherwise": "Se enseñan los textos sin redactar"
+      }
+    },
     "requests": {
-      "title": "Peticiones",
+      "title": "Peticiones de cada función",
       "empty": "No hubo peticiones en estos días.",
       "total": "Total",
-      "totalHint": "una por cada texto de un cliente",
       "answered": "Contestó un modelo",
       "answeredHint": "{{share}} del total",
       "byFallback": "De ellas, un respaldo",
       "byFallbackHint": "{{share}} del total",
       "failed": "Fallaron todos",
-      "failedHint": "{{share}}. Contestan las reglas de palabras clave",
-      "turnedAway": "No se pudo preguntar",
-      "turnedAwayHint": "{{share}}. Contestan las reglas de palabras clave"
+      "turnedAway": "No se pudo preguntar"
     },
     "models": {
       "title": "Modelos"
     },
     "roles": {
-      "primary": "Titular, de {{provider}}",
-      "backup": "Respaldo, de {{provider}}",
-      "outside": "Fuera de la ruta, de {{provider}}"
+      "from": "De {{provider}}: {{roles}}.",
+      "primary": "titular en {{routes}}",
+      "backup": "respaldo en {{routes}}",
+      "outside": "ninguna función lo usa",
+      "quoted": "«{{title}}»"
     },
     "states": {
       "backAt": "Vuelve el {{when}}, hora de Colombia.",
@@ -948,18 +964,15 @@
       "callsOf": "Llamadas a {{name}}"
     },
     "rules": {
-      "title": "Cómo decide la ruta",
-      "description": "A quién se pregunta primero y cuánto se espera.",
+      "title": "Cómo se decide en cada función",
+      "description": "A quién se pregunta primero y cuánto se espera. La paciencia es para un modelo cuando queda otro a quien preguntar; la espera al último, cuando ya no queda, y el plazo total, para todos los intentos de una petición juntos.",
       "strategy": "Estrategia",
-      "order": "Modelos de la ruta",
+      "order": "Modelos, en orden",
       "noModels": "ninguno",
       "seconds": "{{value}} s",
       "patience_seconds": "Paciencia",
-      "patience_seconds_hint": "lo que se espera a un modelo si queda otro a quien preguntar",
       "attempt_timeout_seconds": "Espera al último",
-      "attempt_timeout_seconds_hint": "lo que se espera cuando ya no queda otro",
-      "deadline_seconds": "Plazo total",
-      "deadline_seconds_hint": "para todos los intentos de una petición juntos"
+      "deadline_seconds": "Plazo total"
     },
     "strategies": {
       "priority": {

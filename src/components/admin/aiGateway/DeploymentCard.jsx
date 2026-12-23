@@ -55,13 +55,19 @@ const DeploymentCard = ({ deployment, timeZone, fmt }) => {
   const { icon: Icon, box, mark } = TONES[info.tone];
   const moment = (iso) => formatMoment(iso, locale, timeZone);
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
-  const provider = PROVIDERS[deployment.provider] ?? deployment.provider;
+  const inRoutes = (role, titles) => titles.length > 0 && t(`aiGateway.roles.${role}`, {
+    routes: new Intl.ListFormat(locale).format(titles.map((title) => t('aiGateway.roles.quoted', { title }))),
+  });
+  const roles = [inRoutes('primary', deployment.primaryIn), inRoutes('backup', deployment.backupIn)].filter(Boolean);
 
   return (
     <Card
       titleAs="h3"
       title={modelName(deployment.model)}
-      description={t(`aiGateway.roles.${deployment.role}`, { provider })}
+      description={t('aiGateway.roles.from', {
+        provider: PROVIDERS[deployment.provider] ?? deployment.provider,
+        roles: roles.join('; ') || t('aiGateway.roles.outside'),
+      })}
       className="min-w-0"
     >
       <div className="space-y-5">

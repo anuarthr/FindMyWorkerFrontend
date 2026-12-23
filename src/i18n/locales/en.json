@@ -830,7 +830,7 @@
   },
   "aiGateway": {
     "title": "Model gateway",
-    "subtitle": "The middleman that decides which AI model answers each “Tell me what is wrong” request, and moves to another one if a model fails or runs out of quota.",
+    "subtitle": "The middleman that decides which AI model answers each request and moves to another one, if there is one, when a model fails or runs out of quota.",
     "generated": "Data from {{when}}, Colombia time",
     "missing": "no data",
     "range": {
@@ -843,27 +843,43 @@
       "notAvailable": "The server does not have this panel yet. It will show up once the new server version is released.",
       "serverError": "We could not load the gateway status."
     },
+    "routes": {
+      "intake": {
+        "title": "Tell me what is wrong",
+        "unit": "one per text from a client",
+        "otherwise": "The keyword rules answer"
+      },
+      "agent": {
+        "title": "Hiring assistant",
+        "unit": "each message takes two or three",
+        "otherwise": "The keyword rules answer"
+      },
+      "knowledge": {
+        "title": "Help answers",
+        "unit": "one per question without a saved answer",
+        "otherwise": "The passages are shown as they are"
+      }
+    },
     "requests": {
-      "title": "Requests",
+      "title": "Requests of each feature",
       "empty": "There were no requests in these days.",
       "total": "Total",
-      "totalHint": "one per text from a client",
       "answered": "Answered by a model",
       "answeredHint": "{{share}} of the total",
       "byFallback": "Of those, by a backup",
       "byFallbackHint": "{{share}} of the total",
       "failed": "Every model failed",
-      "failedHint": "{{share}}. The keyword rules answer",
-      "turnedAway": "No model could be asked",
-      "turnedAwayHint": "{{share}}. The keyword rules answer"
+      "turnedAway": "No model could be asked"
     },
     "models": {
       "title": "Models"
     },
     "roles": {
-      "primary": "Main model, from {{provider}}",
-      "backup": "Backup, from {{provider}}",
-      "outside": "Not in the route, from {{provider}}"
+      "from": "From {{provider}}: {{roles}}.",
+      "primary": "main model of {{routes}}",
+      "backup": "backup of {{routes}}",
+      "outside": "no feature uses it",
+      "quoted": "“{{title}}”"
     },
     "states": {
       "backAt": "Back on {{when}}, Colombia time.",
@@ -948,18 +964,15 @@
       "callsOf": "Calls to {{name}}"
     },
     "rules": {
-      "title": "How the route decides",
-      "description": "Who is asked first and how long it waits.",
+      "title": "How each feature decides",
+      "description": "Who is asked first and how long it waits. Patience is for a model when another one is left to ask; the wait for the last one, when no other is left; and the total deadline, for all the attempts of one request together.",
       "strategy": "Strategy",
-      "order": "Models in the route",
+      "order": "Models, in order",
       "noModels": "none",
       "seconds": "{{value}} s",
       "patience_seconds": "Patience",
-      "patience_seconds_hint": "how long it waits for a model when another one is left to ask",
       "attempt_timeout_seconds": "Wait for the last one",
-      "attempt_timeout_seconds_hint": "how long it waits when no other is left",
-      "deadline_seconds": "Total deadline",
-      "deadline_seconds_hint": "for all the attempts of one request together"
+      "deadline_seconds": "Total deadline"
     },
     "strategies": {
       "priority": {

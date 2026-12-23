@@ -25,15 +25,23 @@ test('modelName quita el prefijo del proveedor', () => {
   assert.equal(modelName('llama'), 'llama');
 });
 
-test('orderDeployments sigue el orden de la ruta y reparte los papeles', () => {
-  const ordered = orderDeployments([big, small], { deployments: [small.id, big.id] });
-  assert.deepEqual(ordered.map((d) => [d.id, d.role]), [[small.id, 'primary'], [big.id, 'backup']]);
+const roles = (deployments, routes) => orderDeployments(deployments, routes).map((d) => [d.id, d.primaryIn, d.backupIn]);
+
+test('orderDeployments sigue el orden de las rutas y dice qué es cada modelo en cada función', () => {
+  const routes = [
+    { title: 'Pedidos', deployments: [small.id, big.id] },
+    { title: 'Asistente', deployments: [small.id] },
+    { title: 'Ayuda', deployments: [big.id] },
+  ];
+  assert.deepEqual(roles([big, small], routes), [
+    [small.id, ['Pedidos', 'Asistente'], []],
+    [big.id, ['Ayuda'], ['Pedidos']],
+  ]);
 });
 
-test('orderDeployments deja fuera de la ruta a los que no están', () => {
-  const ordered = orderDeployments([small, big], { deployments: [big.id] });
-  assert.deepEqual(ordered.map((d) => d.role), ['primary', 'outside']);
-  assert.deepEqual(orderDeployments([small], { deployments: [] }).map((d) => d.role), ['outside']);
+test('orderDeployments deja al final a los que no están en ninguna ruta', () => {
+  assert.deepEqual(roles([small, big], [{ title: 'Ayuda', deployments: [big.id] }]), [[big.id, ['Ayuda'], []], [small.id, [], []]]);
+  assert.deepEqual(roles([small], [{ title: 'Ayuda', deployments: [] }]), [[small.id, [], []]]);
 });
 
 test('stateInfo distingue parados, disponibles y desconocidos', () => {

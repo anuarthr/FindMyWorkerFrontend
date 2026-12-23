@@ -39,21 +39,20 @@ export const share = (part, total) => (total > 0 ? part / total : null);
 export const modelName = (model) => model.split('/').pop();
 
 /**
- * Los modelos en el orden de la ruta, cada uno con su papel: el primero es el
- * titular y los demás respaldos. Los que no están en la ruta van al final.
+ * Los modelos en el orden de las rutas, y al final los que no están en ninguna. Cada uno, con las
+ * funciones de las que es titular (el primero de su ruta) y aquellas en las que es respaldo.
  */
-export const orderDeployments = (deployments, route) => {
-  const order = route?.deployments ?? [];
+export const orderDeployments = (deployments, routes) => {
+  const order = routes.flatMap((route) => route.deployments);
   const position = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
+  const titles = (isTheirs) => routes.filter(isTheirs).map((route) => route.title);
   return [...deployments]
     .sort((a, b) => position(a.id) - position(b.id))
-    .map((deployment) => {
-      const index = order.indexOf(deployment.id);
-      let role = 'outside';
-      if (index === 0) role = 'primary';
-      else if (index > 0) role = 'backup';
-      return { ...deployment, role };
-    });
+    .map((deployment) => ({
+      ...deployment,
+      primaryIn: titles((route) => route.deployments[0] === deployment.id),
+      backupIn: titles((route) => route.deployments.indexOf(deployment.id) > 0),
+    }));
 };
 
 /** En qué acabaron las llamadas, de más a menos */
