@@ -184,10 +184,12 @@ src/
 │   ├── OrderDetail.jsx
 │   ├── SearchWorkers.jsx        # Página de búsqueda IA
 │   ├── admin/
-│   │   └── AdminDashboard.jsx
+│   │   ├── AdminDashboard.jsx
+│   │   └── AIGatewayPage.jsx    # Panel de la pasarela de modelos (/admin/ai-gateway)
 │   └── worker/
 │       └── EditProfile.jsx
 └── utils/
+    ├── aiGatewayHelpers.js      # Cuentas del panel de la pasarela
     ├── dateFormatters.js
     ├── mapIcons.js
     ├── reviewHelpers.js
