@@ -123,6 +123,8 @@ npm run lint      # Linter (ESLint)
 npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 ```
 
+**CI:** cada pull request y cada push a `master` pasan `npm ci`, `npm run lint`, `npm test` y `npm run build` en GitHub Actions, con Node 24 ([`frontend-checks.yml`](.github/workflows/frontend-checks.yml)).
+
 ## 📁 Estructura del Proyecto
 
 ```
@@ -165,8 +167,10 @@ src/
 ├── config/
 │   └── constants.js             # Configuración centralizada
 ├── context/
-│   ├── AuthContext.jsx          # Estado de autenticación
-│   └── ChatContext.jsx          # Estado de chat WebSocket
+│   ├── AuthContext.jsx          # Contexto de autenticación y su hook
+│   ├── AuthProvider.jsx         # Estado de autenticación
+│   ├── ChatContext.jsx          # Contexto de chat y su hook
+│   └── ChatProvider.jsx         # Chat abierto y mensajes sin leer
 ├── hooks/
 │   ├── useRecommendationSearch.js  # Hook de búsqueda IA
 │   ├── useWebSocketChat.js

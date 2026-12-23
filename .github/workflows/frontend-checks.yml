@@ -1,0 +1,54 @@
+name: Frontend checks
+
+# Pasa el lint, las pruebas y el build de la web en cada pull request y en cada push a
+# master. Nada sale a un servicio real: las pruebas usan un fetch y una API simulados, y
+# lo que genera el build desaparece con el job (el despliegue lo hace Vercel, aparte).
+# No necesita ningún secreto.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Un push nuevo al mismo pull request cancela la ejecución anterior, que ya no sirve. En
+# master cada push va en un grupo propio (el id de la ejecución), así que ninguna se
+# cancela aunque se mergeen varios pull requests seguidos.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Node 24: la línea con la que se desarrolla y la que Vercel ponía a los proyectos
+      # nuevos cuando se creó este (entre noviembre de 2025 y mayo de 2026). Vercel solo
+      # deja elegir la versión mayor, y aquí se fija igual. Si se cambia allí (Settings >
+      # Build and Deployment > Node.js Version), hay que cambiarla también aquí. El mínimo
+      # lo marcan Vite 7 (^20.19.0 || >=22.12.0) y las pruebas (22.15, por registerHooks).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24.x"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
