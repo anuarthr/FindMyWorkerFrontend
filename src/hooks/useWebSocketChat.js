@@ -16,7 +16,7 @@ import { mergeMessagesById } from '../utils/chatMessages';
  * @returns {Array} messages - Lista de mensajes del chat
  * @returns {boolean} isConnected - Estado de conexión del WebSocket
  * @returns {boolean} isReconnecting - Si está intentando reconectar
- * @returns {string|null} error - Mensaje de error actual
+ * @returns {string|null} error - Clave de traducción del error actual, o el texto que envió el backend
  * @returns {Function} sendMessage - Función para enviar mensajes
  * @returns {Function} clearMessages - Función para limpiar mensajes
  * @returns {Function} reconnect - Función para reconectar manualmente
@@ -26,9 +26,8 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
   // Estados del chat
   const [messages, setMessages] = useState(initialMessages);
   const [isConnected, setIsConnected] = useState(false);
-  const [isReconnecting, setIsReconnecting] = useState(false);
+  const [retries, setRetries] = useState(0);         // Reintentos de la racha en curso (0: no se está reintentando)
   const [error, setError] = useState(null);
-  const [connectionAttempts, setConnectionAttempts] = useState(0);
   const [mergedHistory, setMergedHistory] = useState(null); // Último historial unido a messages
 
   // Referencias para manejar el ciclo de vida del WebSocket
@@ -66,7 +65,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
       return true;
     } catch {
       if (isMountedRef.current) {
-        setError('Error al enviar el mensaje');
+        setError('chat.sendError');
       }
       return false;
     }
@@ -89,10 +88,11 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
 
   /**
    * Establece la conexión WebSocket y configura los event handlers.
-   * Los reintentos repiten esta misma función, con el `connectionAttempts` que había al
-   * conectar: por eso MAX_RETRIES no corta una racha de fallos.
+   * La cuenta de la racha viaja como argumento de un reintento al siguiente: el
+   * temporizador repite la función de este render y no vería cambiar el estado.
+   * @param {number} previousRetries - Reintentos seguidos sin llegar a conectar
    */
-  const connect = () => {
+  const connect = (previousRetries = 0) => {
     // Evitar conexiones múltiples simultáneas
     if (isConnectingRef.current) {
       return;
@@ -115,6 +115,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
     }
 
     isConnectingRef.current = true;
+    let retriesUsed = previousRetries;
 
     const wsUrl = buildWebSocketURL(orderId, token);
     const ws = new WebSocket(wsUrl);
@@ -126,10 +127,10 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
         return;
       }
       
+      retriesUsed = 0;
       setIsConnected(true);
-      setIsReconnecting(false);
+      setRetries(0);
       setError(null);
-      setConnectionAttempts(0);
       isConnectingRef.current = false;
     };
 
@@ -154,7 +155,7 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
     ws.onerror = () => {
       if (!isMountedRef.current) return;
       
-      setError('Error de conexión');
+      setError('chat.connectionError');
       isConnectingRef.current = false;
     };
 
@@ -181,23 +182,23 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
         CLOSE_CODES.NOT_FOUND,
         CLOSE_CODES.CHAT_INACTIVE,
       ];
-      if (
-        isMountedRef.current &&
-        !TERMINAL_CODES.includes(event.code) &&
-        connectionAttempts < WEBSOCKET_CONFIG.MAX_RETRIES
-      ) {
-        setIsReconnecting(true);
-        setConnectionAttempts(prev => prev + 1);
+      if (TERMINAL_CODES.includes(event.code)) return;
 
-        // Programar reconexión después del delay configurado
-        reconnectTimeoutRef.current = setTimeout(() => {
-          if (isMountedRef.current) {
-            connect();
-          }
-        }, WEBSOCKET_CONFIG.RECONNECT_DELAY);
-      } else if (connectionAttempts >= WEBSOCKET_CONFIG.MAX_RETRIES) {
-        setError('No se pudo conectar al chat. Recarga la página.');
+      if (retriesUsed >= WEBSOCKET_CONFIG.MAX_RETRIES) {
+        setRetries(0);
+        setError('chat.connectionFailed');
+        return;
       }
+
+      // Es estado y no una ref para que cada fallo vuelva a pintar el chat: FloatingChat lee
+      // el token al pintarse, y así usa el nuevo si otra petición lo renovó.
+      setRetries(retriesUsed + 1);
+
+      // Programar reconexión después del delay configurado
+      reconnectTimeoutRef.current = setTimeout(
+        () => connect(retriesUsed + 1),
+        WEBSOCKET_CONFIG.RECONNECT_DELAY,
+      );
     };
 
     socketRef.current = ws;
@@ -232,8 +233,8 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
     setMessages([]);
   }, []);
 
-  // El efecto llama al `connect` de este render sin depender de él: cambia con cada
-  // intento contado, y como dependencia cerraría y abriría la conexión cada vez.
+  // El efecto llama al `connect` de este render sin depender de él: cambia cada vez que
+  // se pinta, y como dependencia cerraría y abriría la conexión en cada reintento.
   const openConnection = useEffectEvent(connect);
 
   // Effect: conectar al montar o si cambian la orden, el token o `enabled`, y desconectar al desmontar
@@ -250,11 +251,11 @@ export const useWebSocketChat = (orderId, token, enabled = true, initialMessages
   return {
     messages,
     isConnected,
-    isReconnecting,
+    isReconnecting: retries > 0,
     error,
     sendMessage,
     clearMessages,
-    reconnect: connect,
+    reconnect: () => connect(),
     disconnect,
   };
 };
