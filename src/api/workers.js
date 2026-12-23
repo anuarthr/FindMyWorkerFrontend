@@ -24,7 +24,7 @@ import api from './axios';
  */
 const cleanParams = (obj) => {
   return Object.fromEntries(
-    Object.entries(obj).filter(([_, value]) => value !== undefined)
+    Object.entries(obj).filter(([, value]) => value !== undefined)
   );
 };
 

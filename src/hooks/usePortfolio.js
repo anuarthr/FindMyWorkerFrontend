@@ -7,6 +7,18 @@ import {
   deletePortfolioItem,
 } from '../api/portfolio';
 
+const FIELD_KEYS_MAPPED_IN_FORM = ['title', 'image', 'description'];
+
+const flattenError = (value) => {
+  if (Array.isArray(value)) return value.join(' ');
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') {
+    // DRF nested errors: { campo: { 0: "msg" } } o { campo: [...] }
+    return Object.values(value).map(flattenError).join(' ');
+  }
+  return String(value ?? '');
+};
+
 export const usePortfolio = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -17,18 +29,6 @@ export const usePortfolio = () => {
   const resetErrors = () => {
     setError(null);
     setFieldErrors({});
-  };
-
-  const FIELD_KEYS_MAPPED_IN_FORM = ['title', 'image', 'description'];
-
-  const flattenError = (value) => {
-    if (Array.isArray(value)) return value.join(' ');
-    if (typeof value === 'string') return value;
-    if (value && typeof value === 'object') {
-      // DRF nested errors: { campo: { 0: "msg" } } o { campo: [...] }
-      return Object.values(value).map(flattenError).join(' ');
-    }
-    return String(value ?? '');
   };
 
   const mapBackendErrors = (err) => {
@@ -128,7 +128,7 @@ export const usePortfolio = () => {
     resetErrors();
     setUploadProgress(0);
     try {
-      const updated = await updatePortfolioItem(id, payload, isMultipart, {
+      const updated = await updatePortfolioItem(id, payload, {
         onUploadProgress: isMultipart
           ? (event) => {
               if (!event.total) return;

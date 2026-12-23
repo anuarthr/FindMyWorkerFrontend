@@ -33,7 +33,7 @@ export const createPortfolioItem = async (formData, config = {}) => {
   return response.data;
 };
 
-export const updatePortfolioItem = async (id, payload, isMultipart = false, config = {}) => {
+export const updatePortfolioItem = async (id, payload, config = {}) => {
   // El interceptor de axios detecta automáticamente FormData y establece el Content-Type correcto
   // Para objetos JSON normales, usa application/json
   const response = await api.patch(`/users/workers/portfolio/${id}/`, payload, config);
