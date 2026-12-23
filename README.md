@@ -123,6 +123,8 @@ npm run lint      # Linter (ESLint)
 npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 ```
 
+**CI:** cada pull request y cada push a `master` pasan `npm ci`, `npm run lint`, `npm test` y `npm run build` en GitHub Actions, con Node 24 ([`frontend-checks.yml`](.github/workflows/frontend-checks.yml)).
+
 ## 📁 Estructura del Proyecto
 
 ```
