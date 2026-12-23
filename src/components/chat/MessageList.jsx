@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { keepAtEnd } from '../../utils/keepAtEnd';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
 import MessageBubble from './MessageBubble';
@@ -51,12 +52,19 @@ const MessageList = ({
   }, [onLoadOlder]);
 
   const hasMessages = useMemo(() => messages && messages.length > 0, [messages]);
+  const showsList = !loading && hasMessages;
 
-  if (loading) return <Loading label={t('chat.loadingMessages')} className="h-72" />;
+  useEffect(() => {
+    if (!showsList) return undefined;
+    return keepAtEnd(containerRef.current);
+  }, [showsList]);
+
+  // Las tres vistas ocupan el hueco que les da FloatingChat, mida lo que mida.
+  if (loading) return <Loading label={t('chat.loadingMessages')} className="flex-1" />;
 
   if (!hasMessages) {
     return (
-      <div className="h-72 px-6 flex flex-col items-center justify-center text-center">
+      <div className="flex-1 px-6 flex flex-col items-center justify-center text-center">
         <p className="font-semibold text-neutral-dark">{t('chat.noMessages')}</p>
         <p className="text-sm text-muted mt-1">{t('chat.startConversation')}</p>
       </div>
@@ -67,7 +75,7 @@ const MessageList = ({
   return (
     <div
       ref={containerRef}
-      className="h-full min-h-72 max-h-[25rem] overflow-y-auto overscroll-contain [overflow-anchor:none] px-4 pb-4"
+      className="flex-1 max-h-[25rem] overflow-y-auto overscroll-contain [overflow-anchor:none] px-4 pb-4"
       role="log"
     >
       {hasMore && onLoadOlder && (

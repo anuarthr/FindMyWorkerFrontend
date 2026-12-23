@@ -195,6 +195,7 @@ src/
 └── utils/
     ├── aiGatewayHelpers.js      # Cuentas del panel de la pasarela
     ├── dateFormatters.js
+    ├── keepAtEnd.js             # Deja la lista del chat en lo último cuando encoge
     ├── mapIcons.js
     ├── reviewHelpers.js
     └── websocket.js

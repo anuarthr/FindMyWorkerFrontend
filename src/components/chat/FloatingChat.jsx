@@ -91,7 +91,9 @@ const FloatingChat = ({ orderId, orderStatus, currentUser, onClose }) => {
         <Alert tone={isChatEnabled ? 'error' : 'warning'} className="m-3 mb-0">{alertMessage}</Alert>
       )}
 
-      <div className="flex-1 min-h-0 overflow-hidden">
+      {/* El ::before reserva 18rem para la conversación. Si no caben, el hueco encoge y la lista con él.
+          clip y no hidden: hidden también se desplaza al bajar al último mensaje, y luego no hay cómo volver. */}
+      <div className="flex-1 min-h-0 overflow-clip flex before:h-72">
         <MessageList
           messages={messages}
           currentUserId={currentUser?.id}
