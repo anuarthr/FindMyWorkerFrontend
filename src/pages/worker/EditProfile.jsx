@@ -36,7 +36,9 @@ const EditProfile = () => {
   const photo = usePhotoFile();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
-  const [error, setError] = useState('');
+  // Qué falló, sin traducir, para que el aviso cambie con el idioma: `text` es lo que
+  // explica el backend y `key`, nuestro mensaje cuando no explica nada.
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     profession: '',
     years_experience: 0,
@@ -46,6 +48,8 @@ const EditProfile = () => {
     longitude: null,
   });
 
+  // Solo al abrir. Si dependiera de `t`, cambiar de idioma volvería a pedir los
+  // datos y borraría lo que la persona lleva escrito.
   useEffect(() => {
     const fetchWorkerProfile = async () => {
       try {
@@ -60,13 +64,13 @@ const EditProfile = () => {
         });
       } catch (err) {
         console.error('Error cargando perfil:', err);
-        setError(t('userProfile.loadError'));
+        setError({ key: 'userProfile.loadError' });
       } finally {
         setFetching(false);
       }
     };
     fetchWorkerProfile();
-  }, [t]);
+  }, []);
 
   const handleLocationChange = useCallback((lat, lng) => {
     setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
@@ -92,7 +96,7 @@ const EditProfile = () => {
    */
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError('');
+    setError(null);
 
     const hasErrors = showErrors({
       profession: !formData.profession && t('editProfile.professionRequired'),
@@ -124,18 +128,16 @@ const EditProfile = () => {
       toast.success(t('editProfile.success'));
       navigate('/dashboard');
     } catch (err) {
-      const { fields, general } = readApiErrors(
-        err,
-        ['profession', 'years_experience', 'hourly_rate', 'bio'],
-        err.response ? t('editProfile.error') : t('errors.network'),
-      );
-      setError(general);
+      const { fields, general } = readApiErrors(err, ['profession', 'years_experience', 'hourly_rate', 'bio']);
+      setError({ text: general, key: err.response ? 'editProfile.error' : 'errors.network' });
       setTimeout(() => showErrors(fields));
       setLoading(false);
     }
   };
 
   if (fetching) return <PageLoading />;
+
+  const notice = error && (error.text ?? t(error.key));
 
   return (
     <Page width="form">
@@ -188,7 +190,7 @@ const EditProfile = () => {
             />
           </FormSection>
 
-          <FormActions message={error && <Alert>{error}</Alert>}>
+          <FormActions message={notice && <Alert>{notice}</Alert>}>
             <Button type="submit" loading={loading}>
               {loading ? t('common.saving') : t('editProfile.saveBtn')}
             </Button>

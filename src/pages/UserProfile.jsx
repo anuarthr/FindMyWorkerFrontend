@@ -99,7 +99,9 @@ const UserProfile = () => {
   const photo = usePhotoFile();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
-  const [error, setError] = useState('');
+  // Qué falló, sin traducir, para que el aviso cambie con el idioma: `text` es lo que
+  // explica el backend y `key`, nuestro mensaje cuando no explica nada.
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -111,6 +113,8 @@ const UserProfile = () => {
     postal_code: '',
   });
 
+  // Solo al abrir. Si dependiera de `t`, cambiar de idioma volvería a pedir los
+  // datos y borraría lo que la persona lleva escrito.
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -127,13 +131,13 @@ const UserProfile = () => {
         });
       } catch (err) {
         console.error('Error cargando perfil:', err);
-        setError(t('userProfile.loadError'));
+        setError({ key: 'userProfile.loadError' });
       } finally {
         setFetching(false);
       }
     };
     fetchProfile();
-  }, [t]);
+  }, []);
 
   const handleChange = ({ target: { name, value } }) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -155,7 +159,7 @@ const UserProfile = () => {
    */
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError('');
+    setError(null);
 
     const hasErrors = showErrors({
       first_name: !formData.first_name.trim() && t('auth.nameRequired'),
@@ -179,18 +183,16 @@ const UserProfile = () => {
       toast.success(t('userProfile.saveSuccess'));
       navigate('/dashboard');
     } catch (err) {
-      const { fields, general } = readApiErrors(
-        err,
-        Object.keys(formData),
-        err.response ? t('userProfile.saveError') : t('errors.network'),
-      );
-      setError(general);
+      const { fields, general } = readApiErrors(err, Object.keys(formData));
+      setError({ text: general, key: err.response ? 'userProfile.saveError' : 'errors.network' });
       setTimeout(() => showErrors(fields));
       setLoading(false);
     }
   };
 
   if (fetching) return <PageLoading />;
+
+  const notice = error && (error.text ?? t(error.key));
 
   return (
     <Page width="form">
@@ -225,7 +227,7 @@ const UserProfile = () => {
             </div>
           </FormSection>
 
-          <FormActions message={error && <Alert>{error}</Alert>}>
+          <FormActions message={notice && <Alert>{notice}</Alert>}>
             <Button type="submit" loading={loading}>
               {loading ? t('common.saving') : t('userProfile.saveButton')}
             </Button>

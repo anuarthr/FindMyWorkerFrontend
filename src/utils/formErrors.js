@@ -10,8 +10,9 @@ export const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()
  * formulario y un mensaje general, sin enseñar nombres internos como `hours`.
  * @param {Error} err - Error de axios
  * @param {string[]} fields - Campos que el formulario sabe enseñar
- * @param {string} fallback - Mensaje si la respuesta no explica nada
- * @returns {{fields: Object, general: string}}
+ * @param {string} [fallback] - Mensaje si la respuesta no explica nada. Sin él, `general`
+ *   queda en undefined y quien llama elige el mensaje
+ * @returns {{fields: Object, general: (string|undefined)}}
  */
 export const readApiErrors = (err, fields, fallback) => {
   const data = err?.response?.data;
