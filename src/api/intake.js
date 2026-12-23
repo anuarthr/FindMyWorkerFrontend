@@ -1,4 +1,5 @@
 import api from './axios';
+import { withFailureCode } from '../utils/requestFailure';
 
 /**
  * «Cuéntame qué pasa» (IA-02): el backend convierte la descripción del cliente
@@ -34,16 +35,13 @@ export const getIntakeConfig = async () => {
  * @returns {Promise<{intake_id: string, source: 'model'|'cache'|'rules'|'guard', fallback_reason: string, request: Object}>}
  *   'guard': la descripción solo traía órdenes al asistente; sale fuera de alcance
  *   (request.in_scope false) sin llamar al modelo.
- * @throws {Error} con `code`: 'throttled' (429), 'invalid' (400) o 'failed' (lo demás)
+ * @throws {Error} con `code`: ver withFailureCode
  */
 export const interpretProblem = async (text) => {
   try {
     const { data } = await api.post('/intake/', { text });
     return data;
   } catch (error) {
-    const status = error.response?.status;
-    const failure = new Error(error.message);
-    failure.code = status === 429 ? 'throttled' : status === 400 ? 'invalid' : 'failed';
-    throw failure;
+    throw withFailureCode(error);
   }
 };
