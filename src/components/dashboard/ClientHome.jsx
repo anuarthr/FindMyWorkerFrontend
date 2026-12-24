@@ -252,9 +252,12 @@ const ClientHome = ({ user }) => {
                 {t('clientHome.loadErrorText')}
               </Alert>
             ) : viewMode === 'map' ? (
-              <div className="h-[60vh] min-h-[22rem] rounded-xl overflow-hidden border border-line bg-neutral-light">
-                <WorkerMap workers={workers} userLocation={userLocation} />
-              </div>
+              <>
+                <div className="h-[60vh] min-h-[22rem] rounded-xl overflow-hidden border border-line bg-neutral-light">
+                  <WorkerMap workers={workers} userLocation={userLocation} />
+                </div>
+                <p className="mt-2 text-sm text-muted">{t('workerMap.areaNote')}</p>
+              </>
             ) : loading && workers.length === 0 ? (
               <WorkerGridSkeleton />
             ) : workers.length === 0 ? (

@@ -65,7 +65,8 @@
     "perHour": "per hour"
   },
   "workerMap": {
-    "youAreHere": "You are here"
+    "youAreHere": "You are here",
+    "areaNote": "The workers’ pins mark their area, not their exact address."
   },
   "workerPublicProfile": {
     "notFound": "We could not find this worker",
@@ -272,7 +273,7 @@
     "rateLabel": "Hourly rate",
     "bioLabel": "About you",
     "mapTitle": "Work area",
-    "mapSubtitle": "Without this point you don’t show up on the clients’ map.",
+    "mapSubtitle": "Without this point you don’t show up on the clients’ map. They see your area, not the exact point.",
     "saveBtn": "Save profile",
     "subtitle": "This is what clients see before they hire you.",
     "bioPlaceholder": "What jobs you do, in which areas and what sets you apart.",
