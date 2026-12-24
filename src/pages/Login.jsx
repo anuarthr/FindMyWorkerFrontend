@@ -120,6 +120,7 @@ const Login = () => {
         return;
       }
       if (res.error === 'NETWORK') setError(t('errors.network'));
+      else if (res.error === 'THROTTLED') setError(t('auth.tooManyAttempts', { count: res.minutes }));
       else setError(res.error === 'Credenciales inválidas' ? t('auth.invalidCredentials') : res.error);
     } finally {
       setPending(null);

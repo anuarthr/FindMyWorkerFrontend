@@ -46,6 +46,7 @@ let validRefresh; // refresh tokens que el servidor da por buenos
 let expired; // access tokens que ya no acepta
 let held; // respuestas retenidas, por ruta
 let unreachable; // rutas cuya próxima petición se corta sin respuesta
+let tooMany; // cabeceras del 429 que recibe quien entra, si ya hubo demasiados intentos
 let wake; // lo que tarda en contestar GET /api/health/
 let serial = 0;
 
@@ -61,6 +62,7 @@ const accountOf = (access) => JSON.parse(Buffer.from(access.split('.')[1], 'base
 const answer = (path, body, access) => {
   const account = access && accountOf(access);
   if (path === 'auth/login/') {
+    if (tooMany) return [429, { detail: 'Request was throttled.' }, tooMany];
     const who = body.email.split('@')[0];
     return ACCOUNTS[who] ? [200, issue(who)] : [401, { detail: 'Credenciales inválidas' }];
   }
@@ -79,11 +81,11 @@ axios.defaults.adapter = async (config) => {
   const body = config.data && JSON.parse(config.data);
   received.push(`${access ? accountOf(access) : 'nadie'} ${config.method.toUpperCase()} ${config.url}`);
   if (unreachable.delete(config.url)) throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config, {});
-  const [status, data] = answer(config.url, body, access);
+  const [status, data, headers = {}] = answer(config.url, body, access);
   const wait = held.get(config.url);
   held.delete(config.url);
   await wait;
-  const response = { status, data, headers: {}, config, request: {} };
+  const response = { status, data, headers, config, request: {} };
   if (status >= 400) throw new AxiosError(`Error ${status}`, AxiosError.ERR_BAD_REQUEST, config, {}, response);
   return response;
 };
@@ -171,6 +173,7 @@ beforeEach(() => {
   expired = new Set();
   held = new Map();
   unreachable = new Set();
+  tooMany = undefined;
   wake = undefined;
   stored.clear();
   console.error = ignore; // la app apunta en la consola los fallos que aquí se provocan
@@ -202,6 +205,15 @@ test('un intento fallido no toca la sesión que había', async () => {
   assert.deepEqual([...stored], before);
   // Ni se repite ni renueva el token: no es que la sesión de Ana haya vencido
   assert.deepEqual(received, ['ana POST auth/login/']);
+});
+
+test('con demasiados intentos, la pantalla recibe el motivo y los minutos de espera', async () => {
+  await openApp();
+
+  tooMany = { 'retry-after': '841' };
+  assert.deepEqual(await enter('ana'), { success: false, error: 'THROTTLED', minutes: 15 });
+  tooMany = {}; // el navegador no deja leer la cabecera
+  assert.deepEqual(await enter('ana'), { success: false, error: 'THROTTLED', minutes: undefined });
 });
 
 test('entrar sin otra sesión pide el contador una sola vez y no revoca nada', async () => {

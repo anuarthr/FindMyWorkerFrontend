@@ -14,6 +14,7 @@ import Button from '../components/ui/Button';
 import { PasswordInput, TextInput } from '../components/ui/Field';
 import { useFormErrors } from '../hooks/useFormErrors';
 import { isEmail, readApiErrors } from '../utils/formErrors';
+import { minutesToWait } from '../utils/requestFailure';
 
 const ROLES = [
   { value: 'CLIENT', label: 'auth.roleClient', description: 'auth.roleClientDesc' },
@@ -96,6 +97,10 @@ const Register = () => {
       setTimeout(() => navigate('/login', { state: { email } }), 2000);
     } catch (err) {
       console.error(err);
+      if (err.response?.status === 429) {
+        setError(t('auth.tooManyRegistrations', { count: minutesToWait(err) }));
+        return;
+      }
       const { fields, general } = readApiErrors(
         err,
         ['first_name', 'last_name', 'email', 'password'],
