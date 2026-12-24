@@ -62,6 +62,7 @@ const WorkerSummary = ({ worker, name, t }) => {
           ) : (
             <span>{t('workerPublicProfile.unverified')}</span>
           )}
+          {userData.is_demo && <span className="font-medium text-neutral-dark">{t('workerCard.sample')}</span>}
         </div>
       </div>
     </header>
@@ -171,6 +172,7 @@ const WorkerPublicProfile = () => {
       <div className="mt-2 grid md:grid-cols-[minmax(0,1fr)_18rem] gap-6 lg:gap-8 items-start">
         <div className="space-y-6 min-w-0">
           <WorkerSummary worker={worker} name={fullName} t={t} />
+          {worker.user?.is_demo && <p className="text-sm text-muted">{t('workerPublicProfile.sampleNote')}</p>}
 
           {/* En el teléfono el aviso va aquí: la columna de la derecha no se ve */}
           {!canHire && (

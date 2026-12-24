@@ -73,6 +73,9 @@ const WorkerCard = ({ worker, logId = null }) => {
             {worker.is_verified === false && (
               <span title={t('workerCard.unverifiedTooltip')}>{t('workerCard.unverified')}</span>
             )}
+            {userData.is_demo && (
+              <span className="font-medium text-neutral-dark" title={t('workerCard.sampleTooltip')}>{t('workerCard.sample')}</span>
+            )}
           </div>
         </div>
       </div>

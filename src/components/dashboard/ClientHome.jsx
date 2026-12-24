@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import WorkerMap from './WorkerMap';
 import FiltersSidebar from './FiltersSidebar';
 import WorkerCard from './WorkerCard';
@@ -21,6 +22,8 @@ import { loadClientLocation } from '../../utils/clientLocation';
  * Ubicación por defecto (Santa Marta, Colombia)
  */
 const DEFAULT_LOCATION = { lat: 11.24079, lng: -74.19904 };
+
+const NO_WORKERS = { workers: [], count: 0, hasMore: false, page: 1 };
 
 /** Lista o mapa, como dos mitades de un mismo control */
 const ViewToggle = ({ viewMode, onViewModeChange, t }) => (
@@ -49,7 +52,11 @@ const ClientHome = ({ user }) => {
   const [fetchError, setFetchError] = useState(false);
   const [refetchKey, setRefetchKey] = useState(0);
 
-  const [workers, setWorkers] = useState([]);
+  // Las páginas cargadas hasta ahora, una detrás de otra
+  const [{ workers, count, hasMore, page }, setList] = useState(NO_WORKERS);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // Con qué se pidió la lista que se ve, para pedir igual la página siguiente
+  const searched = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
   // El asistente solo se ofrece si el backend lo tiene encendido
   const [assistantLabel, setAssistantLabel] = useState(null);
@@ -118,15 +125,16 @@ const ClientHome = ({ user }) => {
         userLocation: locationForSearch,
         radius: radiusForSearch,
       };
+      searched.current = activeFilters;
 
       try {
-        const data = await getWorkers(activeFilters);
+        const first = await getWorkers(activeFilters);
         if (cancelled) return;
-        setWorkers(Array.isArray(data) ? data : []);
+        setList({ ...first, page: 1 });
       } catch {
         if (cancelled) return;
         setFetchError(true);
-        setWorkers([]);
+        setList(NO_WORKERS);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -136,6 +144,26 @@ const ClientHome = ({ user }) => {
 
     return () => { cancelled = true; };
   }, [filters, refetchKey, userLocation]);
+
+  const handleLoadMore = async () => {
+    const asked = searched.current;
+    setLoadingMore(true);
+    try {
+      const next = await getWorkers(asked, page + 1);
+      // Si entre tanto cambiaron los filtros, esta página ya no es de la lista que se ve
+      if (searched.current === asked) {
+        setList((prev) => {
+          // Quien cambió de puesto entre una petición y otra puede volver a venir
+          const shown = new Set(prev.workers.map((worker) => worker.id));
+          return { ...next, workers: [...prev.workers, ...next.workers.filter((worker) => !shown.has(worker.id))], page: page + 1 };
+        });
+      }
+    } catch {
+      toast.error(t('clientHome.loadMoreError'));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleSearchChange = useCallback((e) => {
     setFilters(prev => ({ ...prev, search: e.target.value }));
@@ -181,14 +209,14 @@ const ClientHome = ({ user }) => {
           setFilters={setFilters}
           isOpen={isSidebarOpen}
           onClose={handleCloseSidebar}
-          resultCount={workers.length}
+          resultCount={count}
         />
 
         <section className="flex-1 w-full min-w-0" aria-labelledby="workers-heading">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="workers-heading" className="text-xl font-bold text-neutral-dark">{t('clientHome.workersHeading')}</h2>
             <span className="text-sm text-muted whitespace-nowrap" aria-live="polite">
-              {!loading && !fetchError && t('clientHome.resultsCount', { count: workers.length })}
+              {!loading && !fetchError && t('clientHome.resultsCount', { count })}
             </span>
           </div>
 
@@ -242,6 +270,13 @@ const ClientHome = ({ user }) => {
               <ul className="grid md:grid-cols-2 gap-4">
                 {workers.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}
               </ul>
+            )}
+            {hasMore && !fetchError && (
+              <div className="mt-5">
+                <Button variant="secondary" onClick={handleLoadMore} loading={loadingMore} disabled={loading}>
+                  {t('clientHome.loadMore')}
+                </Button>
+              </div>
             )}
           </div>
         </section>
