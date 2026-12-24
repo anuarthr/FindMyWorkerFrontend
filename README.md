@@ -14,6 +14,7 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 
 ### 🧰 Asistente para contratar
 - Un agente de IA conversa: pregunta lo que falta, busca entre los trabajadores verificados, lee sus reseñas y propone hasta tres
+- A quien pide alguien puntual, limpio, amable o de confianza le enseña la reseña en la que se basa, y le avisa si nadie lo cumple
 - No contrata a nadie: la persona elige, revisa el borrador de la solicitud y la envía
 - La conversación sigue donde quedó y se borra cuando se quiera
 
@@ -281,6 +282,7 @@ src/
 - Al abrir la página se sigue la que quedó, también si se cerró mientras contestaba
 - Si se corta la red no se sabe si el mensaje llegó: `hooks/useAgent.js` se lo pregunta al backend, y el texto solo vuelve al campo si no llegó
 - Sin modelo contesta una búsqueda por palabras, y la página lo dice
+- `quality`, `meets` y `review` dicen qué se pidió, si cada opción lo cumple y con qué reseña; `notice`, que nadie cumple lo que se pidió. Un backend anterior no los manda, y entonces no sale nada de eso
 - Contrato completo: `docs/AGENT_API.md`, en el repositorio del backend
 
 ### 📚 Ayuda con fuentes

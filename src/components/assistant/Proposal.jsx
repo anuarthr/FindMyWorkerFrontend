@@ -1,30 +1,57 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Star } from 'lucide-react';
+import { Check, MapPin, Star, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatHourlyRate, getProfessionLabel } from '../../utils/profileHelpers';
+import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 
 // Lo que se enfoca con el teclado no se queda detrás del campo de escribir, fijo abajo
 const ABOVE_FORM = 'scroll-mb-32';
 
 /**
+ * Qué dicen las reseñas de lo que se pidió, con la reseña delante: la lee un modelo, que se puede
+ * equivocar, y quien elige la juzga.
+ */
+const Evidence = ({ quality, meets, review }) => {
+  const { t } = useTranslation();
+  const asked = t(`assistant.quality_${quality}`);
+  if (meets === null) return <p className="mt-2 text-sm text-muted">{t('assistant.noReview', { quality: asked })}</p>;
+
+  const Icon = meets ? Check : X;
+  return (
+    <div className="mt-2 max-w-prose flex items-start gap-1.5 text-neutral-dark">
+      <Icon size={18} className={`shrink-0 mt-0.5 ${meets ? 'text-green-700' : 'text-red-700'}`} aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="font-semibold">{t(meets ? 'assistant.goodReview' : 'assistant.badReview', { quality: asked })}</p>
+        <blockquote lang="es" className="break-words">«{review}»</blockquote>
+      </div>
+    </div>
+  );
+};
+
+/**
  * Los trabajadores que propone el asistente y el borrador de la solicitud. No se ha enviado nada:
  * «Contratar» abre el mismo formulario de siempre, ya escrito.
- * @param {Object} proposal - {description, options: [{worker, reason, reason_kept, available}]}
+ * @param {Object} proposal - {description, notice, quality, options: [{worker, reason, reason_kept,
+ *   available, meets, review}]}. quality: lo que se pidió y solo cuentan las reseñas; meets: si lo cumple,
+ *   o null si no lo dicen. Un backend anterior no manda notice, quality, meets ni review.
  * @param {Object} sent - Órdenes ya enviadas desde aquí: id del trabajador -> id de la orden
  * @param {Function} onHire - onHire(worker, description)
  */
 const Proposal = ({ proposal, sent, onHire }) => {
   const { t } = useTranslation();
-  const { description, options } = proposal;
+  const { description, notice, quality, options } = proposal;
+  // Si no lo dicen las reseñas de nadie, ya lo cuenta el aviso
+  const reviewsTell = options.some(({ meets }) => meets != null);
 
   if (options.length === 0) return <p className="text-neutral-dark">{t('assistant.nobodyLeft')}</p>;
 
   return (
     <>
+      {notice && <Alert tone="warning" className="mb-3 max-w-prose"><span lang="es">{notice}</span></Alert>}
       <p className="text-neutral-dark">{t('assistant.proposal', { count: options.length })}</p>
       <ol className="mt-3 bg-surface rounded-xl border border-line px-4 sm:px-6 divide-y divide-line">
-        {options.map(({ worker, reason, reason_kept: hasReason, available }) => (
+        {options.map(({ worker, reason, reason_kept: hasReason, available, meets, review }) => (
           <li key={worker.id} className="py-4 sm:py-5">
             <h2 className="text-lg font-bold text-neutral-dark leading-snug capitalize break-words">{worker.name}</h2>
             <p className="text-neutral-dark">{getProfessionLabel(t, worker.profession)}</p>
@@ -49,6 +76,7 @@ const Proposal = ({ proposal, sent, onHire }) => {
 
             {/* Sin razón propia, el backend manda una línea con los datos de arriba */}
             {hasReason && <p lang="es" className="mt-2 text-neutral-dark break-words max-w-prose">{reason}</p>}
+            {reviewsTell && <Evidence quality={quality} meets={meets} review={review} />}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <p>
