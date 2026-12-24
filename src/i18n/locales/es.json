@@ -56,6 +56,8 @@
     "verifiedTooltip": "Revisamos su perfil",
     "unverified": "Sin verificar",
     "unverifiedTooltip": "Todavía no hemos revisado su perfil",
+    "sample": "Perfil de ejemplo",
+    "sampleTooltip": "No es una persona real: sirve para probar la aplicación",
     "matchBadge": "{{pct}} % de coincidencia",
     "matchTooltip": "Qué tanto coincide su perfil con lo que buscaste",
     "perHour": "por hora"
@@ -68,6 +70,7 @@
     "backToResults": "Volver",
     "verified": "Verificado",
     "unverified": "No verificado",
+    "sampleNote": "Es un perfil de ejemplo para probar la aplicación. No es una persona real, así que nadie irá a hacer el trabajo.",
     "aboutMe": "Presentación",
     "noBio": "Aún no ha escrito su presentación.",
     "reviewsTitle": "Reseñas",

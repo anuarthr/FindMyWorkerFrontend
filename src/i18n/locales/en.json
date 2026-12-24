@@ -56,6 +56,8 @@
     "verifiedTooltip": "We have checked this profile",
     "unverified": "Unverified",
     "unverifiedTooltip": "We have not checked this profile yet",
+    "sample": "Sample profile",
+    "sampleTooltip": "Not a real person: it is here so you can try the app",
     "matchBadge": "{{pct}}% match",
     "matchTooltip": "How closely the profile matches your search",
     "perHour": "per hour"
@@ -68,6 +70,7 @@
     "backToResults": "Back",
     "verified": "Verified",
     "unverified": "Unverified",
+    "sampleNote": "This is a sample profile to try the app. It is not a real person, so nobody will come to do the job.",
     "aboutMe": "About",
     "noBio": "No introduction yet.",
     "reviewsTitle": "Reviews",
