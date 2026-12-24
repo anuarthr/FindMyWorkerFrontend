@@ -22,3 +22,33 @@ export const findPassages = async (question) => {
     throw withFailureCode(error);
   }
 };
+
+/**
+ * Si un modelo puede redactar la respuesta con los textos. También es false si el backend no
+ * contesta o aún no tiene la ruta: la página vale igual sin ella.
+ * @returns {Promise<boolean>}
+ */
+export const canWriteAnswers = async () => {
+  try {
+    const { data } = await api.get('/knowledge/answer/');
+    return data.available === true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Pide a un modelo que conteste la pregunta solo con los textos encontrados, y que los cite.
+ * @param {string} question - Dentro de QUESTION_LENGTH
+ * @returns {Promise<{status: 'written'|'not_in_sources'|'unavailable', sentences?: Array<{text: string, passages: string[]}>, passages: Array}>}
+ *   sentences solo llega con 'written', y cada frase cita textos de passages por su key.
+ *   Un fallo es otro 'unavailable': los textos ya están en la página.
+ */
+export const writeAnswer = async (question) => {
+  try {
+    const { data } = await api.post('/knowledge/answer/', { question });
+    return data;
+  } catch {
+    return { status: 'unavailable', passages: [] };
+  }
+};

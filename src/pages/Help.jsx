@@ -1,6 +1,7 @@
 /**
  * Ayuda con fuentes (IA-13): se pregunta con palabras corrientes y salen los textos que lo
- * contestan, de la ayuda de FindMyWorker o de la ley, con el enlace para comprobarlos.
+ * contestan, de la ayuda de FindMyWorker o de la ley, con el enlace para comprobarlos. Si el
+ * backend tiene un modelo, redacta la respuesta con ellos y los cita.
  * @module pages/Help
  */
 
@@ -8,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QUESTION_LENGTH } from '../api/knowledge';
 import Passage from '../components/help/Passage';
+import WrittenAnswer from '../components/help/WrittenAnswer';
 import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -40,10 +42,12 @@ const ERROR_KEYS = {
   failed: 'help.errorFailed',
 };
 
-/** Los textos encontrados, o qué hacer si no hay ninguno */
+/** La respuesta y los textos encontrados, o qué hacer si no hay ninguno */
 const Results = ({ result }) => {
   const { t } = useTranslation();
   const titleRef = useRef(null);
+  const { question, passages, answer } = result;
+  const cited = new Set(answer?.sentences?.flatMap((sentence) => sentence.passages));
 
   // Salen debajo del formulario, en el teléfono fuera de la vista. El foco va con el título
   // para que el lector de pantalla siga desde aquí.
@@ -55,15 +59,21 @@ const Results = ({ result }) => {
   return (
     <section className="pt-8">
       <h2 ref={titleRef} tabIndex={-1} className="scroll-mt-20 outline-none text-xl font-bold text-neutral-dark">
-        {result.answered ? t('help.resultsTitle') : t('help.notFoundTitle')}
+        {passages.length ? t('help.resultsTitle') : t('help.notFoundTitle')}
       </h2>
-      <p className="mt-1 text-muted break-words">{t('help.yourQuestion', { question: result.question })}</p>
+      <p className="mt-1 text-muted break-words">{t('help.yourQuestion', { question })}</p>
 
-      {result.answered ? (
+      {passages.length ? (
         <>
+          {answer && <WrittenAnswer answer={answer} passages={passages} />}
           <ol className="mt-4 bg-surface rounded-xl border border-line px-4 sm:px-6 divide-y divide-line">
-            {result.passages.map((passage, position) => (
-              <Passage key={passage.key} passage={passage} startsOpen={position === 0} />
+            {passages.map((passage, position) => (
+              <Passage
+                key={passage.key}
+                passage={passage}
+                number={position + 1}
+                unfolded={position === 0 || cited.has(passage.key)}
+              />
             ))}
           </ol>
           <p className="mt-3 text-sm text-muted max-w-prose">{t('help.notice')}</p>
@@ -79,7 +89,7 @@ const Help = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { errors, showErrors, clearError, formRef } = useFormErrors();
-  const { result, searching, errorCode, ask } = useKnowledge();
+  const { writes, result, searching, errorCode, ask } = useKnowledge();
   const [question, setQuestion] = useState('');
 
   const handleSubmit = (event) => {
@@ -114,7 +124,7 @@ const Help = () => {
           <TextArea
             name="question"
             label={t('help.label')}
-            hint={t('help.privacyNote')}
+            hint={t(writes ? 'help.privacyNoteWithModel' : 'help.privacyNote')}
             error={errors.question}
             placeholder={t('help.placeholder')}
             value={question}

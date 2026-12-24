@@ -15,21 +15,22 @@ const ACTION = 'inline-flex items-center gap-1.5 min-h-11 font-semibold text-pri
  * Un texto de las fuentes, tal cual, con el enlace para comprobarlo. Va marcado como
  * español también con la interfaz en inglés, para que el lector de pantalla lo pronuncie bien.
  * @param {Object} passage - Texto de POST /api/knowledge/
- * @param {boolean} startsOpen - Se enseña entero desde el principio, por largo que sea
+ * @param {number} number - Con el que lo cita la respuesta redactada
+ * @param {boolean} unfolded - Se enseña entero, por largo que sea
  */
-const Passage = ({ passage, startsOpen }) => {
+const Passage = ({ passage, number, unfolded }) => {
   const { t, i18n } = useTranslation();
-  const folds = !startsOpen && passage.text.length > LONG_TEXT;
-  const [open, setOpen] = useState(!folds);
+  const folds = !unfolded && passage.text.length > LONG_TEXT;
+  const [open, setOpen] = useState(false);
 
   return (
-    <li className="py-5 sm:py-6">
-      <p className="text-sm text-muted">{t(`help.kind_${passage.kind}`)}</p>
+    <li id={`source-${number}`} tabIndex={-1} className="scroll-mt-16 py-5 sm:py-6">
+      <p className="text-sm text-muted">[{number}] {t(`help.kind_${passage.kind}`)}</p>
       <h3 lang="es" className="font-bold text-neutral-dark break-words">{passage.title}</h3>
       {passage.section && <p lang="es" className="font-semibold text-neutral-dark break-words">{passage.section}</p>}
       <p
         lang="es"
-        className={`mt-2 max-w-prose whitespace-pre-line break-words leading-relaxed text-neutral-dark ${open ? '' : 'line-clamp-5'}`}
+        className={`mt-2 max-w-prose whitespace-pre-line break-words leading-relaxed text-neutral-dark ${folds && !open ? 'line-clamp-5' : ''}`}
       >
         {passage.text}
       </p>
