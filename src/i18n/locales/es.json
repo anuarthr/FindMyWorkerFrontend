@@ -263,7 +263,8 @@
     "pendingRequests_one": "1 perfil por verificar",
     "pendingRequests_other": "{{count}} perfiles por verificar",
     "aiQualityBtn": "Calidad de la IA",
-    "aiGatewayBtn": "Pasarela de modelos"
+    "aiGatewayBtn": "Pasarela de modelos",
+    "aiTracesBtn": "Trazas de la IA"
   },
   "editProfile": {
     "title": "Editar perfil profesional",
@@ -1047,6 +1048,310 @@
         "name": "El más rápido",
         "description": "El que ha tardado menos en sus últimas respuestas."
       }
+    }
+  },
+  "aiTraces": {
+    "title": "Trazas de la IA",
+    "subtitle": "Qué pasó en cada respuesta de la IA, paso a paso: a qué modelo le preguntó, qué no le aceptó el código y en qué se fue el tiempo.",
+    "kept": {
+      "title": "Qué se guarda y qué no",
+      "text": "Quedan los pasos, los tiempos, las cantidades, los motivos, los números de la conversación y de los trabajadores, y qué textos de la ayuda se usaron. Nunca lo que escribió la persona ni lo que contestó la IA. Tampoco de quién era la respuesta, aunque el número de la conversación lleva a su cuenta en la base de datos. Se borran cuando tienen 14 días, al arrancar el servidor."
+    },
+    "filters": {
+      "feature": "Función",
+      "allFeatures": "Todas",
+      "anySource": "Cualquiera",
+      "clear": "Quitar los filtros"
+    },
+    "found_one": "1 respuesta. Hora de Colombia.",
+    "found_other": "{{value}} respuestas, la más reciente primero. Hora de Colombia.",
+    "columns": {
+      "answer": "Respuesta",
+      "source": "Contestó",
+      "when": "Cuándo",
+      "duration": "Tardó",
+      "tokens": "Tokens"
+    },
+    "nobody": "Nadie, se rompió antes",
+    "sources": {
+      "search": "Solo la búsqueda"
+    },
+    "empty": {
+      "title": "Todavía no hay trazas",
+      "text": "Cada respuesta de «Cuéntame qué pasa», del asistente para contratar y de la ayuda deja una."
+    },
+    "noMatches": {
+      "title": "Ninguna respuesta con esos filtros",
+      "text": "Quizá las hubo antes: las trazas se borran a los 14 días."
+    },
+    "pageGone": {
+      "title": "Esa página ya no existe",
+      "text": "Las trazas se borran a los 14 días, así que puede haber menos páginas que antes.",
+      "action": "Ir a la primera"
+    },
+    "errors": {
+      "serverError": "No pudimos cargar las trazas."
+    },
+    "detail": {
+      "title": "Una respuesta de la IA",
+      "when": "{{feature}}. {{when}}, hora de Colombia.",
+      "goneTitle": "Esta traza ya no está",
+      "goneText": "Las trazas se borran a los 14 días. Si esta es más reciente, revisa que el enlace esté completo.",
+      "backToList": "Ver las que quedan"
+    },
+    "outcomes": {
+      "request": "Armó una solicitud",
+      "out_of_scope": "No vio un trabajo que hacer",
+      "proposal": "Propuso trabajadores",
+      "message": "Contestó con un mensaje",
+      "written": "Redactó una respuesta",
+      "not_in_sources": "No lo encontró en las fuentes",
+      "unavailable": "No redactó una respuesta",
+      "stopped": "Se quedó sin respuesta",
+      "error": "Se rompió"
+    },
+    "summary": {
+      "agent": {
+        "proposal_one": "El agente propuso a 1 persona en {{time}}.",
+        "proposal_other": "El agente propuso a {{count}} personas en {{time}}.",
+        "message": "El agente contestó con un mensaje en {{time}}.",
+        "stopped": "El agente se quedó sin respuesta a los {{time}}.",
+        "error": "El agente se rompió a los {{time}}."
+      },
+      "intake": {
+        "request": "«Cuéntame qué pasa» armó una solicitud en {{time}}.",
+        "out_of_scope": "«Cuéntame qué pasa» no vio un trabajo que hacer. Tardó {{time}}.",
+        "error": "«Cuéntame qué pasa» se rompió a los {{time}}."
+      },
+      "knowledge": {
+        "written": "La ayuda redactó una respuesta en {{time}}.",
+        "not_in_sources": "La ayuda no encontró la respuesta en las fuentes. Tardó {{time}}.",
+        "unavailable": "La ayuda no redactó una respuesta. Tardó {{time}}.",
+        "error": "La ayuda se rompió a los {{time}}."
+      },
+      "other": "{{outcome}} en {{time}}."
+    },
+    "decided": {
+      "model": "Decidió el modelo.",
+      "cache": "El modelo ya había contestado lo mismo y se usó la respuesta guardada.",
+      "rules": "Decidieron las reglas de respaldo.",
+      "guard": "Contestó el filtro: el texto solo traía órdenes para la IA.",
+      "search": "Solo contestó la búsqueda.",
+      "nobody": "Nadie alcanzó a contestar.",
+      "other": "Contestó: {{source}}."
+    },
+    "figures": {
+      "duration": "Duración",
+      "calls": "Llamadas al modelo",
+      "read": "Tokens leídos",
+      "readHint": "trozos de palabra que le llegaron al modelo",
+      "written": "Tokens escritos",
+      "writtenHint": "trozos de palabra que escribió, también al pensar"
+    },
+    "highlights": {
+      "title": "Lo que destaca",
+      "none": "Salió sin tropiezos: nada falló, el código no rechazó nada y no hubo que esperar."
+    },
+    "findings": {
+      "model_failed": "{{model}} no dio una respuesta que sirviera: {{reason}}.",
+      "nobody_asked": "No se pudo preguntar a ningún modelo: {{states}}.",
+      "waited": "Esperó {{time}} a que volviera la cuota del minuto.",
+      "refused": "El código no aceptó «{{tool}}»: {{reason}}.",
+      "refused_buscar_trabajadores": "El código no aceptó una búsqueda: {{reason}}.",
+      "refused_ver_resenas_trabajadores": "El código no aceptó una lectura de reseñas: {{reason}}.",
+      "refused_proponer_opciones": "El código no aceptó una propuesta: {{reason}}.",
+      "refused_check_message": "El código no aceptó un mensaje: {{reason}}.",
+      "refused_unknown": "El código no aceptó una llamada del modelo: {{reason}}.",
+      "second_look": "El código le devolvió al modelo una propuesta para que mirara otra vez las reseñas.",
+      "nothing_found": "Una búsqueda no encontró a nadie.",
+      "nothing_found_retrieval": "La búsqueda no encontró ningún texto que hable de la pregunta.",
+      "rules": "Contestaron las reglas de respaldo: {{reason}}.",
+      "not_written": "La ayuda no redactó una respuesta: {{reason}}.",
+      "reasons_replaced_one": "El código cambió una razón que escribió el modelo, porque no salía de los datos.",
+      "reasons_replaced_other": "El código cambió {{count}} razones que escribió el modelo, porque no salían de los datos.",
+      "stopped": "El agente terminó sin respuesta: {{reason}}.",
+      "broke": "Se rompió en el paso «{{step}}». Error del programa: {{reason}}."
+    },
+    "reasons": {
+      "person_limit": "La persona ya usó sus respuestas con IA del día",
+      "cooling_down": "El modelo estaba sin cuota ese minuto o en pausa",
+      "too_long": "La petición no le cabe al modelo",
+      "step_limit": "El agente gastó todos sus pasos sin terminar",
+      "empty_answer": "El modelo contestó vacío",
+      "second_look": "Tenía que mirar otra vez las reseñas",
+      "unknown_tool": "Pidió una herramienta que no existe",
+      "bad_arguments": "Los datos no venían en la forma pedida",
+      "too_many_calls": "Eran demasiadas llamadas a la vez",
+      "worker_not_found": "Incluía a alguien que no salió en la búsqueda",
+      "cannot_take_orders": "Incluía a alguien que no puede recibir solicitudes",
+      "better_rated_left_out": "Dejaba fuera a quien sí llega a la calificación pedida",
+      "reviews_not_read": "Opinaba de las reseñas sin haberlas leído",
+      "verdict_missing": "No decía si cada persona cumple lo que se pidió",
+      "quote_not_in_reviews": "Citaba palabras que no están en las reseñas",
+      "names_unproposed_workers": "Nombraba a trabajadores en vez de proponerlos",
+      "citation_missing": "Una frase no decía de qué pasaje salía",
+      "unknown_passage": "Citaba un pasaje que no recibió",
+      "figures_not_in_passages": "Traía cifras que no están en el pasaje que cita",
+      "has_link": "Traía un enlace"
+    },
+    "waterfall": {
+      "title": "Los pasos",
+      "description": "Cada barra empieza cuando empezó el paso y es tan larga como lo que duró. Abre un paso para ver sus datos.",
+      "model": "El modelo",
+      "code": "El código",
+      "wait": "Espera",
+      "group": "Reúne otros pasos",
+      "times": "Empezó a los {{start}} y duró {{duration}}."
+    },
+    "problems": {
+      "failed": "Falló: {{reason}}",
+      "rejected": "El código no lo aceptó: {{reason}}",
+      "questioned": "El código lo devolvió: {{reason}}",
+      "empty": "Sin resultados"
+    },
+    "steps": {
+      "whole": {
+        "name": "La respuesta entera",
+        "about": "Desde que llegó el mensaje hasta que salió la respuesta. Los demás pasos van dentro."
+      },
+      "wait_for_room": {
+        "name": "Espera por la cuota",
+        "about": "Al modelo no le quedaba cuota en ese minuto y el código esperó a que volviera."
+      },
+      "gateway": {
+        "name": "Pasarela de modelos",
+        "about": "Elige a qué modelo preguntarle y, si uno falla, pasa a otro."
+      },
+      "chat": {
+        "name": "Pregunta a {{model}}",
+        "about": "Una llamada al modelo, desde que sale la pregunta hasta que vuelve la respuesta."
+      },
+      "buscar_trabajadores": {
+        "name": "Busca trabajadores",
+        "about": "El código busca entre los trabajadores verificados."
+      },
+      "ver_resenas_trabajadores": {
+        "name": "Lee las reseñas",
+        "about": "El código trae las reseñas de los trabajadores que le piden."
+      },
+      "proponer_opciones": {
+        "name": "Propone trabajadores",
+        "about": "El código revisa la propuesta antes de que la vea la persona. Puede no aceptarla o devolverla."
+      },
+      "unknown": {
+        "name": "Herramienta que no existe",
+        "about": "El modelo se inventó el nombre de una herramienta. No se guarda cuál."
+      },
+      "check_message": {
+        "name": "Revisa el mensaje",
+        "about": "El código comprueba que el mensaje no nombre a trabajadores sin proponerlos."
+      },
+      "retrieval": {
+        "name": "Busca en las fuentes",
+        "about": "El código busca los textos de la ayuda y de la ley que más se parecen a la pregunta."
+      },
+      "rules": {
+        "name": "Deciden las reglas",
+        "about": "Sin un modelo que siga, las reglas de palabras clave eligen el paso que viene."
+      }
+    },
+    "attributes": {
+      "gen_ai.operation.name": "Operación",
+      "gen_ai.provider.name": "Proveedor",
+      "gen_ai.request.model": "Modelo al que se le preguntó",
+      "gen_ai.response.model": "Modelo que contestó",
+      "gen_ai.request.max_tokens": "Tokens que podía escribir",
+      "gen_ai.request.temperature": "Temperatura: con 0, siempre lo más probable",
+      "gen_ai.request.reasoning.level": "Cuánto podía pensar",
+      "gen_ai.response.finish_reasons": "Por qué dejó de escribir",
+      "gen_ai.usage.input_tokens": "Tokens leídos",
+      "gen_ai.usage.output_tokens": "Tokens escritos",
+      "gen_ai.usage.reasoning.output_tokens": "De los escritos, para pensar",
+      "gen_ai.agent.name": "Nombre técnico de la función",
+      "gen_ai.agent.invocation.root": "No es parte de otra respuesta",
+      "gen_ai.conversation.id": "Número de la conversación",
+      "gen_ai.prompt.name": "Instrucciones que recibió el modelo",
+      "gen_ai.prompt.version": "Versión de las instrucciones",
+      "gen_ai.tool.name": "Herramienta",
+      "gen_ai.tool.type": "Tipo de herramienta",
+      "gen_ai.retrieval.top_k": "Cuántos textos podía traer",
+      "http.response.status_code": "Código HTTP del error",
+      "error.type": "Qué falló",
+      "findmyworker.feature": "Función",
+      "findmyworker.source": "Quién contestó",
+      "findmyworker.outcome": "Qué salió",
+      "findmyworker.reason": "Por qué no contestó el modelo",
+      "findmyworker.trade": "Oficio",
+      "findmyworker.zone": "Zona",
+      "findmyworker.minimum_rating": "Calificación mínima pedida",
+      "findmyworker.workers": "Trabajadores, en orden",
+      "findmyworker.gateway.route": "Función que pregunta",
+      "findmyworker.gateway.request_id": "Número de la petición en la pasarela",
+      "findmyworker.gateway.deployment": "Proveedor y modelo",
+      "findmyworker.gateway.attempt": "Intento",
+      "findmyworker.gateway.states": "Cómo estaba cada modelo",
+      "findmyworker.intake.in_scope": "Hay un trabajo que hacer",
+      "findmyworker.intake.urgency": "Urgencia",
+      "findmyworker.intake.redactions": "Datos personales tapados",
+      "findmyworker.intake.blocked_sentences": "Frases quitadas por el filtro",
+      "findmyworker.agent.turn": "Mensaje número",
+      "findmyworker.agent.asks": "La respuesta hace una pregunta",
+      "findmyworker.agent.stopped": "Por qué se quedó sin respuesta",
+      "findmyworker.agent.quality": "Cualidad que pidió la persona",
+      "findmyworker.agent.messages_cleared": "Mensajes viejos sin lo que dieron las herramientas",
+      "findmyworker.agent.messages_as_notes": "Mensajes viejos resumidos en notas",
+      "findmyworker.tool.outcome": "Qué hizo el código con la llamada",
+      "findmyworker.proposal.trades": "Oficio de cada persona",
+      "findmyworker.proposal.meets": "Si cada persona tiene esa cualidad",
+      "findmyworker.proposal.reasons_kept": "Si se dejó la razón que dio el modelo",
+      "findmyworker.proposal.notice": "La propuesta lleva un aviso",
+      "findmyworker.knowledge.passages": "Textos encontrados, en orden",
+      "findmyworker.knowledge.cited": "Textos citados",
+      "findmyworker.knowledge.enough": "La búsqueda sola los habría enseñado",
+      "findmyworker.knowledge.mode": "Cómo buscó"
+    },
+    "values": {
+      "yes": "Sí",
+      "no": "No",
+      "none": "Ninguno",
+      "worker": "n.º {{number}}"
+    },
+    "toolOutcomes": {
+      "ok": "La aceptó",
+      "repeated": "Era repetida: dio el resultado de antes",
+      "rejected": "No la aceptó",
+      "questioned": "La devolvió para mirar otra vez las reseñas"
+    },
+    "finishReasons": {
+      "stop": "Terminó de contestar",
+      "tool_calls": "Pidió una herramienta",
+      "length": "Llegó al máximo de tokens"
+    },
+    "modes": {
+      "words": "Por palabras",
+      "hybrid": "Por palabras y por significado"
+    },
+    "qualities": {
+      "puntualidad": "Puntualidad",
+      "limpieza": "Limpieza",
+      "buen_trato": "Buen trato",
+      "honradez": "Honradez"
+    },
+    "meets": {
+      "si": "Sí",
+      "no": "No",
+      "sin_datos": "Las reseñas no lo dicen",
+      "not_asked": "No se pidió"
+    },
+    "zones": {
+      "centro_historico": "Centro Histórico",
+      "el_rodadero": "El Rodadero",
+      "taganga": "Taganga",
+      "gaira": "Gaira",
+      "bello_horizonte": "Bello Horizonte",
+      "pozos_colorados": "Pozos Colorados",
+      "mamatoco": "Mamatoco",
+      "bastidas": "Bastidas"
     }
   },
   "validation": {
