@@ -25,6 +25,16 @@ const whenAnswered = async (id, isCurrent) => {
   return conversation;
 };
 
+/** Al abrir la página: si el backend tiene el asistente encendido, y la conversación que se seguía */
+const openPage = async (userId) => {
+  const id = savedConversation(userId);
+  const conversation = id && await readIfExists(id);
+  if (conversation) return { isOn: true, conversation };
+  const isOn = await isAgentOn();
+  if (isOn) forgetConversation(userId, id);
+  return { isOn, conversation: null };
+};
+
 /** Si el último mensaje guardado de la persona es ese. El backend junta los espacios. */
 const endsWith = (conversation, text) => (
   conversation.messages.findLast((message) => message.role === 'client')?.text === text.replace(/\s+/g, ' ')
@@ -71,29 +81,21 @@ export const useAgent = (userId) => {
     setMessages(conversation?.messages ?? []);
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(() => {
     const isCurrent = begin();
-    try {
-      const id = savedConversation(userId);
-      let conversation = id && await readIfExists(id);
-      const isOn = conversation ? true : await isAgentOn();
+    return openPage(userId).then(async ({ isOn, conversation }) => {
       if (!isCurrent()) return;
-      if (!isOn) {
-        setStatus('unavailable');
-        return;
-      }
-      if (!conversation) forgetConversation(userId, id);
-      show(conversation);
-      setStatus('ready');
+      if (isOn) show(conversation);
+      setStatus(isOn ? 'ready' : 'unavailable');
       setAnswering(Boolean(conversation?.busy));
       if (!conversation?.busy) return;
-      conversation = await whenAnswered(id, isCurrent);
+      const answered = await whenAnswered(conversation.id, isCurrent);
       if (!isCurrent()) return;
-      show(conversation);
+      show(answered);
       setAnswering(false);
-    } catch {
+    }).catch(() => {
       if (isCurrent()) setStatus('failed');
-    }
+    });
   }, [begin, show, userId]);
 
   useEffect(() => {
