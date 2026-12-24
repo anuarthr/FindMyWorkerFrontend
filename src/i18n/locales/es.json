@@ -658,6 +658,7 @@
     "viewProfileOf": "Ver el perfil de {{name}}",
     "viewOrder": "Ver la orden",
     "notAvailable": "Ahora no recibe solicitudes",
+    "sampleNote": "Un perfil de ejemplo no es una persona real: sirve para probar la aplicación, y nadie irá a hacer el trabajo.",
     "draft": "Esto leerá quien elijas. Puedes cambiarlo antes de enviar la solicitud:",
     "startOver": "Empezar de nuevo",
     "discardTitle": "¿Borrar esta conversación?",
