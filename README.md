@@ -12,6 +12,11 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 - Traducción automática de profesiones (español/inglés)
 - Keywords coincidentes destacados en resultados
 
+### 🧰 Asistente para contratar
+- Un agente de IA conversa: pregunta lo que falta, busca entre los trabajadores verificados, lee sus reseñas y propone hasta tres
+- No contrata a nadie: la persona elige, revisa el borrador de la solicitud y la envía
+- La conversación sigue donde quedó y se borra cuando se quiera
+
 ### 📚 Ayuda con fuentes
 - Se pregunta con palabras corrientes y salen los textos más parecidos, copiados tal cual y con el enlace para comprobarlos
 - Fuentes: la ayuda de FindMyWorker y el Estatuto del Consumidor (Ley 1480 de 2011)
@@ -135,6 +140,7 @@ npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 ```
 src/
 ├── api/                          # Servicios de API
+│   ├── agent.js                 # API del asistente para contratar
 │   ├── axios.js                 # Instancia configurada de Axios
 │   ├── knowledge.js             # API de la ayuda con fuentes
 │   ├── orders.js                # API de órdenes
@@ -142,6 +148,10 @@ src/
 │   ├── workers.js               # API de trabajadores
 │   └── recommendations.js       # API de búsqueda con IA
 ├── components/
+│   ├── assistant/
+│   │   ├── Conversation.jsx     # Los mensajes y la espera
+│   │   ├── MessageForm.jsx      # El campo de escribir, fijo abajo
+│   │   └── Proposal.jsx         # Los trabajadores propuestos y el borrador
 │   ├── help/
 │   │   └── Passage.jsx          # Un texto de las fuentes, con su enlace
 │   ├── chat/                    # Sistema de chat WebSocket
@@ -180,6 +190,7 @@ src/
 │   ├── ChatContext.jsx          # Contexto de chat y su hook
 │   └── ChatProvider.jsx         # Chat abierto y mensajes sin leer
 ├── hooks/
+│   ├── useAgent.js                 # Hook de la conversación con el asistente
 │   ├── useKnowledge.js             # Hook de la ayuda con fuentes
 │   ├── useRecommendationSearch.js  # Hook de búsqueda IA
 │   ├── useWebSocketChat.js
@@ -191,6 +202,7 @@ src/
 │       ├── es.json              # Español (70+ claves)
 │       └── en.json              # Inglés
 ├── pages/
+│   ├── Assistant.jsx            # Asistente para contratar (/assistant)
 │   ├── Login.jsx
 │   ├── Register.jsx
 │   ├── Dashboard.jsx
@@ -203,6 +215,7 @@ src/
 │   └── worker/
 │       └── EditProfile.jsx
 └── utils/
+    ├── agentConversation.js     # Qué conversación con el asistente se puede seguir
     ├── aiGatewayHelpers.js      # Cuentas del panel de la pasarela
     ├── dateFormatters.js
     ├── keepAtEnd.js             # Deja la lista del chat en lo último cuando encoge
@@ -256,6 +269,19 @@ src/
 - 🟢 Modelo entrenado → Banner azul + búsqueda habilitada
 - 🟡 Modelo entrenando → Banner ámbar + polling cada 30s
 - 🟠 Backend no disponible → Banner naranja + polling detenido
+
+### 🧰 Asistente para contratar
+
+**Página:** `/assistant`, solo para clientes. Se llega desde el inicio del cliente, que la ofrece si el backend tiene el asistente encendido (`GET /api/agent/`).
+
+**Endpoints:** `POST /api/agent/conversations/` empieza una conversación, `GET` y `DELETE` en `/api/agent/conversations/{id}/` la leen y la borran, y `POST /api/agent/conversations/{id}/messages/` manda un mensaje y espera la respuesta.
+
+- No crea órdenes: «Contratar» abre el formulario de siempre con el borrador del asistente, y la orden sale por `POST /api/orders/`
+- La conversación la guarda el backend, y el navegador solo su id, por cuenta (`utils/agentConversation.js`). No se le pide «la última» al backend porque la cuenta de cliente de la demo la comparten todos los visitantes
+- Al abrir la página se sigue la que quedó, también si se cerró mientras contestaba
+- Si se corta la red no se sabe si el mensaje llegó: `hooks/useAgent.js` se lo pregunta al backend, y el texto solo vuelve al campo si no llegó
+- Sin modelo contesta una búsqueda por palabras, y la página lo dice
+- Contrato completo: `docs/AGENT_API.md`, en el repositorio del backend
 
 ### 📚 Ayuda con fuentes
 

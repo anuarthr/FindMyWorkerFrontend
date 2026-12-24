@@ -12,7 +12,9 @@ import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import { controlClass } from '../ui/controlClass';
 import EmptyState from '../ui/EmptyState';
+import { isAgentOn } from '../../api/agent';
 import { getWorkers } from '../../api/workers';
+import { savedConversation } from '../../utils/agentConversation';
 import { loadClientLocation } from '../../utils/clientLocation';
 
 /**
@@ -49,6 +51,19 @@ const ClientHome = ({ user }) => {
 
   const [workers, setWorkers] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
+  // El asistente solo se ofrece si el backend lo tiene encendido
+  const [assistantLabel, setAssistantLabel] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    isAgentOn().then(
+      (isOn) => {
+        if (active && isOn) setAssistantLabel(savedConversation(user?.id) ? 'clientHome.assistantResume' : 'clientHome.assistantCta');
+      },
+      () => {}
+    );
+    return () => { active = false; };
+  }, [user?.id]);
 
   const handleRetry = useCallback(() => {
     setFetchError(false);
@@ -148,7 +163,10 @@ const ClientHome = ({ user }) => {
       <section>
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-dark">{t('clientHome.greeting', { name: userName })}</h1>
         <p className="mt-2 text-muted max-w-prose">{t('clientHome.intakeHint')}</p>
-        <Button to="/search-workers" className="mt-4 w-full sm:w-auto">{t('clientHome.intakeCta')}</Button>
+        <div className="mt-4 flex flex-col sm:flex-row gap-3">
+          <Button to="/search-workers">{t('clientHome.intakeCta')}</Button>
+          {assistantLabel && <Button variant="secondary" to="/assistant">{t(assistantLabel)}</Button>}
+        </div>
         <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
           {t('clientHome.helpHint')}
           <Link to="/help" className="inline-flex items-center min-h-11 font-semibold text-primary hover:underline underline-offset-4">

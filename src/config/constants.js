@@ -177,12 +177,14 @@ export const NOTIFICATION_DURATION = 5000;
  * @property {string} ACCESS_TOKEN - Token JWT de acceso
  * @property {string} REFRESH_TOKEN - Token JWT de refresco
  * @property {string} USER_LANGUAGE - Idioma preferido del usuario (es/en)
+ * @property {string} AGENT_CONVERSATION - Conversación con el asistente; una por cuenta (utils/agentConversation.js)
  */
 export const STORAGE_KEYS = {
   ACCESS_TOKEN: 'access_token',
   REFRESH_TOKEN: 'refresh_token',
   USER_LANGUAGE: 'user_language',
   CLIENT_LOCATION: 'client_location',
+  AGENT_CONVERSATION: 'agent_conversation',
 };
 
 export default {
