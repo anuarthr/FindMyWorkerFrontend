@@ -601,7 +601,7 @@
     "subtitle": "Write it the way you would tell a neighbour. A language model reads it, tells you which trade you need and how urgent it is, and builds the search.",
     "label": "What's going on?",
     "placeholder": "E.g.: Since yesterday water has been leaking under the kitchen sink and the floor is wet.",
-    "privacyNote": "We don't need your phone number or address: if you type them, we remove them before the text reaches the AI.",
+    "privacyNote": "Don't write your phone number or address: we remove the ones we recognize before the text reaches the AI, but some may slip through.",
     "examples": "Or try an example:",
     "submit": "Find who to call",
     "interpreting": "Reading...",

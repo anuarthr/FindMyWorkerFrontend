@@ -601,7 +601,7 @@
     "subtitle": "Escríbelo como se lo contarías a un vecino. Un modelo de lenguaje lo lee, te dice qué oficio necesitas y qué tan urgente es, y arma la búsqueda.",
     "label": "¿Qué está pasando?",
     "placeholder": "Ej: Desde ayer sale agua por debajo del lavaplatos y el piso de la cocina está mojado.",
-    "privacyNote": "No hace falta tu teléfono ni tu dirección: si los escribes, los quitamos antes de pasar el texto a la IA.",
+    "privacyNote": "No escribas tu teléfono ni tu dirección: quitamos los que reconocemos antes de pasar el texto a la IA, pero alguno se puede escapar.",
     "examples": "O prueba con un ejemplo:",
     "submit": "Ver a quién llamar",
     "interpreting": "Leyendo...",
