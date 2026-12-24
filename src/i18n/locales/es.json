@@ -40,6 +40,8 @@
     "noWorkers": "Nadie coincide con esta búsqueda",
     "loadErrorTitle": "No pudimos cargar los trabajadores",
     "loadErrorText": "Revisa tu conexión e inténtalo de nuevo.",
+    "loadMore": "Ver más trabajadores",
+    "loadMoreError": "No pudimos cargar más trabajadores. Inténtalo de nuevo.",
     "viewLabel": "Cómo ver los trabajadores",
     "filtersCount": "Filtros ({{count}})",
     "noWorkersYet": "Todavía no hay trabajadores disponibles"

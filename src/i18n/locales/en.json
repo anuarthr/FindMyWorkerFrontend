@@ -40,6 +40,8 @@
     "noWorkers": "Nobody matches this search",
     "loadErrorTitle": "We could not load the workers",
     "loadErrorText": "Check your connection and try again.",
+    "loadMore": "Show more workers",
+    "loadMoreError": "We could not load more workers. Try again.",
     "viewLabel": "How to show the workers",
     "filtersCount": "Filters ({{count}})",
     "noWorkersYet": "There are no workers available yet"

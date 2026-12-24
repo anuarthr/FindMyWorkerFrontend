@@ -15,7 +15,8 @@ import api from './axios';
  * @param {Object} filters.userLocation - Ubicación del usuario
  * @param {number} filters.radius - Radio de búsqueda en km
  * @param {string} filters.sortBy - Campo para ordenar
- * @returns {Promise<Array>} Lista de trabajadores
+ * @param {number} [page=1] - El backend los manda de diez en diez
+ * @returns {Promise<{workers: Array, count: number, hasMore: boolean}>} Esa página, cuántos hay en total y si quedan más
  */
 /**
  * Limpia objeto removiendo propiedades undefined
@@ -28,7 +29,7 @@ const cleanParams = (obj) => {
   );
 };
 
-export const getWorkers = async (filters) => {
+export const getWorkers = async (filters, page = 1) => {
   const params = cleanParams({
     // Solo enviar min_price si es mayor a 0 para no filtrar trabajadores sin precio
     min_price: filters.minPrice > 0 ? filters.minPrice : undefined,
@@ -43,14 +44,13 @@ export const getWorkers = async (filters) => {
     ordering: filters.sortBy || undefined,
     // Toggle "Solo verificados" del sidebar — el backend acepta is_verified=true.
     is_verified: filters.verifiedOnly ? 'true' : undefined,
+    page: page > 1 ? page : undefined,
   });
 
   // Propagar el error para que el componente pueda mostrarlo
-  const response = await api.get('/workers/', { params });
-  const data = response.data;
-  const result = Array.isArray(data) ? data : (data.results ?? []);
+  const { data } = await api.get('/workers/', { params });
 
-  return result;
+  return { workers: data.results, count: data.count, hasMore: Boolean(data.next) };
 };
 
 /**
