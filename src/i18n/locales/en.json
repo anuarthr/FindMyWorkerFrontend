@@ -263,7 +263,8 @@
     "pendingRequests_one": "1 profile to check",
     "pendingRequests_other": "{{count}} profiles to check",
     "aiQualityBtn": "AI quality",
-    "aiGatewayBtn": "Model gateway"
+    "aiGatewayBtn": "Model gateway",
+    "aiTracesBtn": "AI traces"
   },
   "editProfile": {
     "title": "Edit professional profile",
@@ -1047,6 +1048,310 @@
         "name": "Fastest",
         "description": "The one that took less time in its latest answers."
       }
+    }
+  },
+  "aiTraces": {
+    "title": "AI traces",
+    "subtitle": "What happened in each answer of the AI, step by step: which model it asked, what the code did not accept and where the time went.",
+    "kept": {
+      "title": "What is kept and what is not",
+      "text": "The steps, the times, the amounts, the reasons, the numbers of the conversation and of the workers, and which help texts were used stay. What the person wrote and what the AI answered never do. Whose answer it was is not kept either, although the conversation number leads to the account in the database. They are deleted once they are 14 days old, when the server starts."
+    },
+    "filters": {
+      "feature": "Feature",
+      "allFeatures": "All",
+      "anySource": "Anyone",
+      "clear": "Clear the filters"
+    },
+    "found_one": "1 answer. Colombia time.",
+    "found_other": "{{value}} answers, newest first. Colombia time.",
+    "columns": {
+      "answer": "Answer",
+      "source": "Answered by",
+      "when": "When",
+      "duration": "Took",
+      "tokens": "Tokens"
+    },
+    "nobody": "Nobody, it broke first",
+    "sources": {
+      "search": "Only the search"
+    },
+    "empty": {
+      "title": "There are no traces yet",
+      "text": "Every answer of “Tell me what is wrong”, of the hiring assistant and of the help leaves one."
+    },
+    "noMatches": {
+      "title": "No answers with those filters",
+      "text": "There may have been some before: traces are deleted after 14 days."
+    },
+    "pageGone": {
+      "title": "That page is gone",
+      "text": "Traces are deleted after 14 days, so there may be fewer pages than before.",
+      "action": "Go to the first one"
+    },
+    "errors": {
+      "serverError": "We could not load the traces."
+    },
+    "detail": {
+      "title": "An answer of the AI",
+      "when": "{{feature}}. {{when}}, Colombia time.",
+      "goneTitle": "This trace is gone",
+      "goneText": "Traces are deleted after 14 days. If this one is newer, check that the link is complete.",
+      "backToList": "See the ones left"
+    },
+    "outcomes": {
+      "request": "Put a request together",
+      "out_of_scope": "Saw no job to do",
+      "proposal": "Suggested workers",
+      "message": "Answered with a message",
+      "written": "Wrote an answer",
+      "not_in_sources": "Did not find it in the sources",
+      "unavailable": "Wrote no answer",
+      "stopped": "Ended without an answer",
+      "error": "Broke"
+    },
+    "summary": {
+      "agent": {
+        "proposal_one": "The agent suggested 1 person in {{time}}.",
+        "proposal_other": "The agent suggested {{count}} people in {{time}}.",
+        "message": "The agent answered with a message in {{time}}.",
+        "stopped": "The agent ended without an answer after {{time}}.",
+        "error": "The agent broke after {{time}}."
+      },
+      "intake": {
+        "request": "“Tell me what is wrong” put a request together in {{time}}.",
+        "out_of_scope": "“Tell me what is wrong” saw no job to do. It took {{time}}.",
+        "error": "“Tell me what is wrong” broke after {{time}}."
+      },
+      "knowledge": {
+        "written": "The help wrote an answer in {{time}}.",
+        "not_in_sources": "The help did not find the answer in the sources. It took {{time}}.",
+        "unavailable": "The help wrote no answer. It took {{time}}.",
+        "error": "The help broke after {{time}}."
+      },
+      "other": "{{outcome}} in {{time}}."
+    },
+    "decided": {
+      "model": "The model decided.",
+      "cache": "The model had already answered the same thing, so the saved answer was used.",
+      "rules": "The fallback rules decided.",
+      "guard": "The filter answered: the text only had orders for the AI.",
+      "search": "Only the search answered.",
+      "nobody": "Nobody got to answer.",
+      "other": "Answered by: {{source}}."
+    },
+    "figures": {
+      "duration": "Duration",
+      "calls": "Calls to the model",
+      "read": "Tokens read",
+      "readHint": "pieces of words that reached the model",
+      "written": "Tokens written",
+      "writtenHint": "pieces of words it wrote, thinking included"
+    },
+    "highlights": {
+      "title": "What stands out",
+      "none": "It went smoothly: nothing failed, the code turned nothing down and there was no waiting."
+    },
+    "findings": {
+      "model_failed": "{{model}} did not give a usable answer: {{reason}}.",
+      "nobody_asked": "No model could be asked: {{states}}.",
+      "waited": "It waited {{time}} for the quota of the minute to come back.",
+      "refused": "The code did not accept “{{tool}}”: {{reason}}.",
+      "refused_buscar_trabajadores": "The code did not accept a search: {{reason}}.",
+      "refused_ver_resenas_trabajadores": "The code did not accept a reading of reviews: {{reason}}.",
+      "refused_proponer_opciones": "The code did not accept a proposal: {{reason}}.",
+      "refused_check_message": "The code did not accept a message: {{reason}}.",
+      "refused_unknown": "The code did not accept a call from the model: {{reason}}.",
+      "second_look": "The code sent a proposal back to the model so that it read the reviews again.",
+      "nothing_found": "One search found nobody.",
+      "nothing_found_retrieval": "The search found no text about the question.",
+      "rules": "The fallback rules answered: {{reason}}.",
+      "not_written": "The help wrote no answer: {{reason}}.",
+      "reasons_replaced_one": "The code changed one reason the model wrote, because the data did not back it.",
+      "reasons_replaced_other": "The code changed {{count}} reasons the model wrote, because the data did not back them.",
+      "stopped": "The agent ended without an answer: {{reason}}.",
+      "broke": "It broke in the step “{{step}}”. Program error: {{reason}}."
+    },
+    "reasons": {
+      "person_limit": "The person had already used the AI answers of the day",
+      "cooling_down": "The model had no quota that minute or was paused",
+      "too_long": "The request does not fit in the model",
+      "step_limit": "The agent used up its steps without finishing",
+      "empty_answer": "The model gave an empty answer",
+      "second_look": "It had to read the reviews again",
+      "unknown_tool": "It asked for a tool that does not exist",
+      "bad_arguments": "The data did not come in the expected form",
+      "too_many_calls": "There were too many calls at once",
+      "worker_not_found": "It included somebody the search did not find",
+      "cannot_take_orders": "It included somebody who cannot take requests",
+      "better_rated_left_out": "It left out somebody who does reach the rating asked for",
+      "reviews_not_read": "It judged the reviews without reading them",
+      "verdict_missing": "It did not say whether each person has what was asked for",
+      "quote_not_in_reviews": "It quoted words that are not in the reviews",
+      "names_unproposed_workers": "It named workers instead of suggesting them",
+      "citation_missing": "A sentence did not say which passage it came from",
+      "unknown_passage": "It cited a passage it was not given",
+      "figures_not_in_passages": "It had figures that are not in the passage it cites",
+      "has_link": "It had a link"
+    },
+    "waterfall": {
+      "title": "The steps",
+      "description": "Each bar starts when the step started and is as long as the step took. Open a step to see its data.",
+      "model": "The model",
+      "code": "The code",
+      "wait": "Waiting",
+      "group": "Holds other steps",
+      "times": "It started at {{start}} and took {{duration}}."
+    },
+    "problems": {
+      "failed": "Failed: {{reason}}",
+      "rejected": "The code did not accept it: {{reason}}",
+      "questioned": "The code sent it back: {{reason}}",
+      "empty": "No results"
+    },
+    "steps": {
+      "whole": {
+        "name": "The whole answer",
+        "about": "From the moment the message arrived until the answer went out. The other steps are inside."
+      },
+      "wait_for_room": {
+        "name": "Wait for the quota",
+        "about": "The model had no quota left in that minute and the code waited for it to come back."
+      },
+      "gateway": {
+        "name": "Model gateway",
+        "about": "It chooses which model to ask and, if one fails, moves to another one."
+      },
+      "chat": {
+        "name": "Asks {{model}}",
+        "about": "One call to the model, from the moment the question goes out until the answer comes back."
+      },
+      "buscar_trabajadores": {
+        "name": "Searches for workers",
+        "about": "The code searches among the verified workers."
+      },
+      "ver_resenas_trabajadores": {
+        "name": "Reads the reviews",
+        "about": "The code brings the reviews of the workers it is asked for."
+      },
+      "proponer_opciones": {
+        "name": "Suggests workers",
+        "about": "The code checks the proposal before the person sees it. It can turn it down or send it back."
+      },
+      "unknown": {
+        "name": "A tool that does not exist",
+        "about": "The model made up the name of a tool. Which one is not kept."
+      },
+      "check_message": {
+        "name": "Checks the message",
+        "about": "The code checks that the message does not name workers without suggesting them."
+      },
+      "retrieval": {
+        "name": "Searches the sources",
+        "about": "The code looks for the texts of the help and of the law that are closest to the question."
+      },
+      "rules": {
+        "name": "The rules decide",
+        "about": "With no model to go on, the keyword rules choose the next step."
+      }
+    },
+    "attributes": {
+      "gen_ai.operation.name": "Operation",
+      "gen_ai.provider.name": "Provider",
+      "gen_ai.request.model": "Model that was asked",
+      "gen_ai.response.model": "Model that answered",
+      "gen_ai.request.max_tokens": "Tokens it could write",
+      "gen_ai.request.temperature": "Temperature: with 0, always the likeliest word",
+      "gen_ai.request.reasoning.level": "How much it could think",
+      "gen_ai.response.finish_reasons": "Why it stopped writing",
+      "gen_ai.usage.input_tokens": "Tokens read",
+      "gen_ai.usage.output_tokens": "Tokens written",
+      "gen_ai.usage.reasoning.output_tokens": "Of those written, for thinking",
+      "gen_ai.agent.name": "Technical name of the feature",
+      "gen_ai.agent.invocation.root": "It is not part of another answer",
+      "gen_ai.conversation.id": "Conversation number",
+      "gen_ai.prompt.name": "Instructions given to the model",
+      "gen_ai.prompt.version": "Version of the instructions",
+      "gen_ai.tool.name": "Tool",
+      "gen_ai.tool.type": "Type of tool",
+      "gen_ai.retrieval.top_k": "How many texts it could bring",
+      "http.response.status_code": "HTTP code of the error",
+      "error.type": "What failed",
+      "findmyworker.feature": "Feature",
+      "findmyworker.source": "Who answered",
+      "findmyworker.outcome": "What came out",
+      "findmyworker.reason": "Why the model did not answer",
+      "findmyworker.trade": "Trade",
+      "findmyworker.zone": "Area",
+      "findmyworker.minimum_rating": "Minimum rating asked for",
+      "findmyworker.workers": "Workers, in order",
+      "findmyworker.gateway.route": "Feature that asks",
+      "findmyworker.gateway.request_id": "Request number in the gateway",
+      "findmyworker.gateway.deployment": "Provider and model",
+      "findmyworker.gateway.attempt": "Attempt",
+      "findmyworker.gateway.states": "How each model was",
+      "findmyworker.intake.in_scope": "There is a job to do",
+      "findmyworker.intake.urgency": "Urgency",
+      "findmyworker.intake.redactions": "Personal data hidden",
+      "findmyworker.intake.blocked_sentences": "Sentences removed by the filter",
+      "findmyworker.agent.turn": "Message number",
+      "findmyworker.agent.asks": "The answer asks a question",
+      "findmyworker.agent.stopped": "Why it ended without an answer",
+      "findmyworker.agent.quality": "Quality the person asked for",
+      "findmyworker.agent.messages_cleared": "Old messages without what the tools gave",
+      "findmyworker.agent.messages_as_notes": "Old messages summed up in notes",
+      "findmyworker.tool.outcome": "What the code did with the call",
+      "findmyworker.proposal.trades": "Trade of each person",
+      "findmyworker.proposal.meets": "Whether each person has that quality",
+      "findmyworker.proposal.reasons_kept": "Whether the reason the model gave was kept",
+      "findmyworker.proposal.notice": "The proposal carries a notice",
+      "findmyworker.knowledge.passages": "Texts found, in order",
+      "findmyworker.knowledge.cited": "Texts quoted",
+      "findmyworker.knowledge.enough": "The search alone would have shown them",
+      "findmyworker.knowledge.mode": "How it searched"
+    },
+    "values": {
+      "yes": "Yes",
+      "no": "No",
+      "none": "None",
+      "worker": "#{{number}}"
+    },
+    "toolOutcomes": {
+      "ok": "It accepted it",
+      "repeated": "It was repeated: it gave the earlier result",
+      "rejected": "It did not accept it",
+      "questioned": "It sent it back to read the reviews again"
+    },
+    "finishReasons": {
+      "stop": "It finished answering",
+      "tool_calls": "It asked for a tool",
+      "length": "It reached the maximum of tokens"
+    },
+    "modes": {
+      "words": "By words",
+      "hybrid": "By words and by meaning"
+    },
+    "qualities": {
+      "puntualidad": "Punctuality",
+      "limpieza": "Cleanliness",
+      "buen_trato": "Good manners",
+      "honradez": "Honesty"
+    },
+    "meets": {
+      "si": "Yes",
+      "no": "No",
+      "sin_datos": "The reviews do not say",
+      "not_asked": "Not asked for"
+    },
+    "zones": {
+      "centro_historico": "Centro Histórico",
+      "el_rodadero": "El Rodadero",
+      "taganga": "Taganga",
+      "gaira": "Gaira",
+      "bello_horizonte": "Bello Horizonte",
+      "pozos_colorados": "Pozos Colorados",
+      "mamatoco": "Mamatoco",
+      "bastidas": "Bastidas"
     }
   },
   "validation": {

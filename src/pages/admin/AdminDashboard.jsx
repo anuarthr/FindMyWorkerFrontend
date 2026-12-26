@@ -103,14 +103,14 @@ const AdminDashboard = () => {
         backTo={null}
         title={t('admin.dashboardTitle')}
         subtitle={t('admin.dashboardSubtitle')}
-        actions={(
-          <>
-            <Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>
-            <Button variant="secondary" to="/admin/ai-quality">{t('admin.aiQualityBtn')}</Button>
-            <Button variant="secondary" to="/admin/ai-gateway">{t('admin.aiGatewayBtn')}</Button>
-          </>
-        )}
       />
+      {/* Debajo del título y no a su lado: en una tableta los cuatro no le dejan sitio */}
+      <div className="flex flex-wrap gap-3 -mt-2 sm:-mt-3 mb-6 sm:mb-8">
+        <Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>
+        <Button variant="secondary" to="/admin/ai-quality">{t('admin.aiQualityBtn')}</Button>
+        <Button variant="secondary" to="/admin/ai-gateway">{t('admin.aiGatewayBtn')}</Button>
+        <Button variant="secondary" to="/admin/ai-traces">{t('admin.aiTracesBtn')}</Button>
+      </div>
 
       {loading ? (
         <Loading className="py-16" />

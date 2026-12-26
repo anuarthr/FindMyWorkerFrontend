@@ -214,12 +214,15 @@ src/
 │   ├── SearchWorkers.jsx        # Página de búsqueda IA
 │   ├── admin/
 │   │   ├── AdminDashboard.jsx
-│   │   └── AIGatewayPage.jsx    # Panel de la pasarela de modelos (/admin/ai-gateway)
+│   │   ├── AIGatewayPage.jsx    # Panel de la pasarela de modelos (/admin/ai-gateway)
+│   │   ├── AITracesPage.jsx     # Las últimas respuestas de la IA (/admin/ai-traces)
+│   │   └── AITracePage.jsx      # Una respuesta paso a paso (/admin/ai-traces/:id)
 │   └── worker/
 │       └── EditProfile.jsx
 └── utils/
     ├── agentConversation.js     # Qué conversación con el asistente se puede seguir
     ├── aiGatewayHelpers.js      # Cuentas del panel de la pasarela
+    ├── aiTracesHelpers.js       # Cuentas y textos de las trazas de la IA
     ├── dateFormatters.js
     ├── keepAtEnd.js             # Deja la lista del chat en lo último cuando encoge
     ├── mapIcons.js
