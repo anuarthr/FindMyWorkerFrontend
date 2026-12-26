@@ -65,7 +65,8 @@
     "perHour": "por hora"
   },
   "workerMap": {
-    "youAreHere": "Estás aquí"
+    "youAreHere": "Estás aquí",
+    "areaNote": "Los pines de los trabajadores marcan su zona, no su dirección exacta."
   },
   "workerPublicProfile": {
     "notFound": "No encontramos a este trabajador",
@@ -274,7 +275,7 @@
     "bioLabel": "Sobre ti",
     "bioPlaceholder": "Qué trabajos haces, en qué zonas y qué te diferencia.",
     "mapTitle": "Zona de trabajo",
-    "mapSubtitle": "Sin este punto no sales en el mapa de los clientes.",
+    "mapSubtitle": "Sin este punto no sales en el mapa de los clientes. Ellos ven tu zona, no el punto exacto.",
     "saveBtn": "Guardar perfil",
     "subtitle": "Es lo que ven los clientes antes de contratarte.",
     "success": "Perfil guardado",
