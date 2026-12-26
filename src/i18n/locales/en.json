@@ -659,6 +659,7 @@
     "viewProfileOf": "View {{name}}'s profile",
     "viewOrder": "View the order",
     "notAvailable": "Not taking requests now",
+    "sampleNote": "A sample profile isn't a real person: it is here so you can try the app, and nobody will come to do the job.",
     "draft": "Whoever you choose will read this. You can change it before sending the request:",
     "startOver": "Start over",
     "discardTitle": "Delete this conversation?",

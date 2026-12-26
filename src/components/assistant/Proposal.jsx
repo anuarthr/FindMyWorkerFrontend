@@ -34,7 +34,7 @@ const Evidence = ({ quality, meets, review }) => {
  * «Contratar» abre el mismo formulario de siempre, ya escrito.
  * @param {Object} proposal - {description, notice, quality, options: [{worker, reason, reason_kept,
  *   available, meets, review}]}. quality: lo que se pidió y solo cuentan las reseñas; meets: si lo cumple,
- *   o null si no lo dicen. Un backend anterior no manda notice, quality, meets ni review.
+ *   o null si no lo dicen. Un backend anterior no manda notice, quality, meets, review ni worker.is_demo.
  * @param {Object} sent - Órdenes ya enviadas desde aquí: id del trabajador -> id de la orden
  * @param {Function} onHire - onHire(worker, description)
  */
@@ -72,6 +72,7 @@ const Proposal = ({ proposal, sent, onHire }) => {
                   {worker.distance_km.toFixed(1)} km
                 </span>
               )}
+              {worker.is_demo && <span className="font-medium text-neutral-dark">{t('workerCard.sample')}</span>}
             </div>
 
             {/* Sin razón propia, el backend manda una línea con los datos de arriba */}
@@ -113,6 +114,9 @@ const Proposal = ({ proposal, sent, onHire }) => {
           </li>
         ))}
       </ol>
+      {options.some(({ worker }) => worker.is_demo) && (
+        <p className="mt-3 max-w-prose text-sm text-neutral-dark">{t('assistant.sampleNote')}</p>
+      )}
       <div className="mt-3 max-w-prose text-sm">
         <p className="text-muted">{t('assistant.draft')}</p>
         <p lang="es" className="mt-1 text-neutral-dark break-words">{description}</p>
