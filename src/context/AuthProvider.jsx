@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import api, { closeSession } from '../api/axios';
 import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
+import { minutesToWait } from '../utils/requestFailure';
 import { AuthContext } from './AuthContext';
 
 /**
@@ -63,7 +64,8 @@ export const AuthProvider = ({ children }) => {
    * servidor acepta las credenciales; con un intento fallido sigue como estaba.
    * @param {string} email - Email del usuario
    * @param {string} password - Contraseña del usuario
-   * @returns {Promise<Object>} Resultado de la operación {success: boolean, error?: string}
+   * @returns {Promise<Object>} Resultado de la operación {success: boolean, error?: string, minutes?: number}.
+   *   `minutes` acompaña a 'THROTTLED' (demasiados intentos) si el servidor dice cuánto hay que esperar
    */
   const login = useCallback(async (email, password) => {
     try {
@@ -84,6 +86,9 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
     } catch (error) {
       console.error('Error en login:', error);
+      if (error.response?.status === 429) {
+        return { success: false, error: 'THROTTLED', minutes: minutesToWait(error) };
+      }
       return { 
         success: false, 
         error: error.response ? error.response.data?.detail || "Credenciales inválidas" : "NETWORK" 

@@ -9,3 +9,10 @@ export const withFailureCode = (error, others) => {
   failure.code = { 429: 'throttled', 400: 'invalid', ...others }[error.response?.status] ?? 'failed';
   return failure;
 };
+
+/**
+ * Minutos que pide esperar un 429. El navegador solo deja leer `Retry-After` si el backend lo permite.
+ * @param {Error} error - Error de axios
+ * @returns {number|undefined} undefined si no se sabe: el aviso se da entonces sin la cifra
+ */
+export const minutesToWait = (error) => Math.ceil(error.response?.headers?.['retry-after'] / 60) || undefined;
