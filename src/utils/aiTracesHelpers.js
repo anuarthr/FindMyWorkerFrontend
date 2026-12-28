@@ -7,7 +7,7 @@ import { modelName } from './aiGatewayHelpers.js';
 
 /** Las respuestas que manda el servidor en cada página */
 export const PAGE_SIZE = 10;
-export const FEATURES = ['agent', 'intake', 'knowledge'];
+export const FEATURES = ['agent', 'intake', 'knowledge', 'agreements'];
 export const SOURCES = ['model', 'cache', 'rules', 'guard', 'search'];
 
 /** Filtros y página de la dirección: `?feature=agent&source=rules&page=2` */
@@ -88,6 +88,7 @@ const CODE_KEYS = {
   toolOutcome: (code) => `aiTraces.toolOutcomes.${code}`,
   finishReason: (code) => `aiTraces.finishReasons.${code}`,
   mode: (code) => `aiTraces.modes.${code}`,
+  topic: (code) => `agreements.topics.${code}`,
 };
 
 export const codeText = (kind, code, t) => t(CODE_KEYS[kind](code), { defaultValue: code });
@@ -185,6 +186,9 @@ const ATTRIBUTE_CODES = {
   'findmyworker.proposal.trades': 'trade',
   'findmyworker.proposal.meets': 'meets',
   'findmyworker.knowledge.mode': 'mode',
+  'findmyworker.agreements.agreed': 'topic',
+  'findmyworker.agreements.proposed': 'topic',
+  'findmyworker.agreements.left_out': 'reason',
 };
 
 const valueText = (name, value, t, locale) => {

@@ -994,6 +994,11 @@
         "title": "Respuestas de la ayuda",
         "unit": "una por cada pregunta sin respuesta guardada",
         "otherwise": "Se enseñan los textos sin redactar"
+      },
+      "agreements": {
+        "title": "¿Qué acordamos?",
+        "unit": "una por cada chat sin lectura guardada",
+        "otherwise": "Leen el chat las reglas de frases conocidas"
       }
     },
     "requests": {
@@ -1134,7 +1139,7 @@
     "subtitle": "Qué pasó en cada respuesta de la IA, paso a paso: a qué modelo le preguntó, qué no le aceptó el código y en qué se fue el tiempo.",
     "kept": {
       "title": "Qué se guarda y qué no",
-      "text": "Quedan los pasos, los tiempos, las cantidades, los motivos, los números de la conversación y de los trabajadores, y qué textos de la ayuda se usaron. Nunca lo que escribió la persona ni lo que contestó la IA. Tampoco de quién era la respuesta, aunque el número de la conversación lleva a su cuenta en la base de datos. Se borran cuando tienen 14 días, al arrancar el servidor."
+      "text": "Quedan los pasos, los tiempos, las cantidades, los motivos, los números de la conversación y de los trabajadores, qué textos de la ayuda se usaron y sobre qué temas hubo acuerdo en el chat de una orden. Nunca lo que escribió la persona ni lo que contestó la IA. Tampoco de quién era la respuesta, aunque el número de la conversación lleva a su cuenta en la base de datos. Se borran cuando tienen 14 días, al arrancar el servidor."
     },
     "filters": {
       "feature": "Función",
@@ -1157,7 +1162,7 @@
     },
     "empty": {
       "title": "Todavía no hay trazas",
-      "text": "Cada respuesta de «Cuéntame qué pasa», del asistente para contratar y de la ayuda deja una."
+      "text": "Cada respuesta de «Cuéntame qué pasa», del asistente para contratar, de la ayuda y de «¿Qué acordamos?» deja una."
     },
     "noMatches": {
       "title": "Ninguna respuesta con esos filtros",
@@ -1173,7 +1178,7 @@
     },
     "detail": {
       "title": "Una respuesta de la IA",
-      "when": "{{feature}}. {{when}}, hora de Colombia.",
+      "when": "{{feature}} · {{when}}, hora de Colombia",
       "goneTitle": "Esta traza ya no está",
       "goneText": "Las trazas se borran a los 14 días. Si esta es más reciente, revisa que el enlace esté completo.",
       "backToList": "Ver las que quedan"
@@ -1186,6 +1191,9 @@
       "written": "Redactó una respuesta",
       "not_in_sources": "No lo encontró en las fuentes",
       "unavailable": "No redactó una respuesta",
+      "agreed": "Encontró algo acordado",
+      "proposed": "Solo encontró propuestas",
+      "nothing": "No encontró acuerdos ni propuestas",
       "stopped": "Se quedó sin respuesta",
       "error": "Se rompió"
     },
@@ -1207,6 +1215,12 @@
         "not_in_sources": "La ayuda no encontró la respuesta en las fuentes. Tardó {{time}}.",
         "unavailable": "La ayuda no redactó una respuesta. Tardó {{time}}.",
         "error": "La ayuda se rompió a los {{time}}."
+      },
+      "agreements": {
+        "agreed": "«¿Qué acordamos?» encontró algo acordado en {{time}}.",
+        "proposed": "«¿Qué acordamos?» solo encontró propuestas. Tardó {{time}}.",
+        "nothing": "«¿Qué acordamos?» no encontró acuerdos ni propuestas. Tardó {{time}}.",
+        "error": "«¿Qué acordamos?» se rompió a los {{time}}."
       },
       "other": "{{outcome}} en {{time}}."
     },
@@ -1248,6 +1262,9 @@
       "not_written": "La ayuda no redactó una respuesta: {{reason}}.",
       "reasons_replaced_one": "El código cambió una razón que escribió el modelo, porque no salía de los datos.",
       "reasons_replaced_other": "El código cambió {{count}} razones que escribió el modelo, porque no salían de los datos.",
+      "left_out": "Un dato leído en el chat no se enseñó: {{reason}}.",
+      "lowered_one": "Un dato leído como acuerdo salió como propuesta, porque solo lo había escrito una de las dos personas.",
+      "lowered_other": "{{count}} datos leídos como acuerdos salieron como propuestas, porque solo los había escrito una de las dos personas.",
       "stopped": "El agente terminó sin respuesta: {{reason}}.",
       "broke": "Se rompió en el paso «{{step}}». Error del programa: {{reason}}."
     },
@@ -1268,10 +1285,14 @@
       "verdict_missing": "No decía si cada persona cumple lo que se pidió",
       "quote_not_in_reviews": "Citaba palabras que no están en las reseñas",
       "names_unproposed_workers": "Nombraba a trabajadores en vez de proponerlos",
-      "citation_missing": "Una frase no decía de qué pasaje salía",
+      "citation_missing": "Faltaba decir de qué texto o mensaje salía",
       "unknown_passage": "Citaba un pasaje que no recibió",
       "figures_not_in_passages": "Traía cifras que no están en el pasaje que cita",
-      "has_link": "Traía un enlace"
+      "has_link": "Traía un enlace",
+      "no_messages": "El chat no tenía mensajes",
+      "unknown_message": "Citaba un mensaje que no está en el chat",
+      "value_not_in_messages": "La cifra, el día o la hora no están en los mensajes que cita",
+      "unit_not_in_messages": "Los mensajes que cita no dicen que el precio sea por hora, por día, por metro o por unidad"
     },
     "waterfall": {
       "title": "Los pasos",
@@ -1387,7 +1408,15 @@
       "findmyworker.knowledge.passages": "Textos encontrados, en orden",
       "findmyworker.knowledge.cited": "Textos citados",
       "findmyworker.knowledge.enough": "La búsqueda sola los habría enseñado",
-      "findmyworker.knowledge.mode": "Cómo buscó"
+      "findmyworker.knowledge.mode": "Cómo buscó",
+      "findmyworker.agreements.messages_read": "Mensajes leídos",
+      "findmyworker.agreements.messages_total": "Mensajes que tiene el chat",
+      "findmyworker.agreements.masked": "Datos personales tapados",
+      "findmyworker.agreements.messages_stripped": "Mensajes a los que se quitaron órdenes para la IA",
+      "findmyworker.agreements.agreed": "Temas con acuerdo",
+      "findmyworker.agreements.proposed": "Temas con propuestas",
+      "findmyworker.agreements.left_out": "Por qué no se enseñó cada dato que quedó fuera",
+      "findmyworker.agreements.lowered": "Acuerdos que salieron como propuestas"
     },
     "values": {
       "yes": "Sí",
