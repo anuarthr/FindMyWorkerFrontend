@@ -1,10 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { topicText } from '../../utils/agreementTexts';
 import { keepAtEnd } from '../../utils/keepAtEnd';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
 import MessageBubble from './MessageBubble';
 
+/**
+ * @param {{item: Object, index: number}|null} [cited] - Un dato de «¿qué acordamos?». Se señalan sus
+ *   mensajes y la lista va al que toca, con el foco
+ */
 const MessageList = ({
   messages,
   currentUserId,
@@ -12,6 +17,7 @@ const MessageList = ({
   hasMore = false,
   loadingOlder = false,
   onLoadOlder,
+  cited = null,
 }) => {
   const { t } = useTranslation();
   const messagesEndRef = useRef(null);
@@ -20,6 +26,7 @@ const MessageList = ({
   const lastIdRef = useRef(null);
   // Altura antes de pedir anteriores: sirve para no mover lo que se está leyendo.
   const heightBeforeOlderRef = useRef(null);
+  const citedRef = useRef(null);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -37,27 +44,45 @@ const MessageList = ({
       else scrollToBottom();
       heightBeforeOlderRef.current = loadingOlder ? container.scrollHeight : null;
       lastIdRef.current = lastId;
-    } else if (!loadingOlder && heightBeforeOlderRef.current !== null) {
+    } else if (loadingOlder) {
+      heightBeforeOlderRef.current ??= container.scrollHeight;
+    } else if (heightBeforeOlderRef.current !== null) {
       // Se añadieron mensajes arriba: compensar para mantener la vista.
       container.scrollTop += container.scrollHeight - heightBeforeOlderRef.current;
       heightBeforeOlderRef.current = null;
     }
   }, [messages, loading, loadingOlder, scrollToBottom]);
 
-  const handleLoadOlder = useCallback(() => {
-    if (containerRef.current) {
-      heightBeforeOlderRef.current = containerRef.current.scrollHeight;
-    }
-    onLoadOlder?.();
-  }, [onLoadOlder]);
-
   const hasMessages = useMemo(() => messages && messages.length > 0, [messages]);
   const showsList = !loading && hasMessages;
 
-  useEffect(() => {
+  // Antes de pintar, y no con useEffect: si al ir a un mensaje la lista encoge, la llevaría al final.
+  useLayoutEffect(() => {
     if (!showsList) return undefined;
-    return keepAtEnd(containerRef.current);
-  }, [showsList]);
+    return keepAtEnd(containerRef.current, !cited);
+  }, [showsList, cited]);
+
+  // Va después de compensar: si para llegar al mensaje se añadieron anteriores, su sitio ya es el definitivo.
+  useLayoutEffect(() => {
+    const message = citedRef.current;
+    if (!cited || !message) return;
+
+    const container = containerRef.current;
+    // Arriba, dejando ver el final del anterior si hay sitio. Con scrollIntoView podría moverse también la ventana.
+    const above = Math.min(32, container.clientHeight / 8);
+    container.scrollTop += message.getBoundingClientRect().top - container.getBoundingClientRect().top - above;
+    message.focus({ preventScroll: true });
+  }, [cited]);
+
+  const markOf = (id) => {
+    const position = cited ? cited.item.messages.indexOf(id) : -1;
+    if (position < 0) return undefined;
+    return t('agreements.mark', {
+      topic: topicText(cited.item.topic, t),
+      number: position + 1,
+      count: cited.item.messages.length,
+    });
+  };
 
   // Las tres vistas ocupan el hueco que les da FloatingChat, mida lo que mida.
   if (loading) return <Loading label={t('chat.loadingMessages')} className="flex-1" />;
@@ -80,7 +105,7 @@ const MessageList = ({
     >
       {hasMore && onLoadOlder && (
         <div className="flex justify-center pt-2">
-          <Button variant="quiet" className="px-3 text-sm" loading={loadingOlder} onClick={handleLoadOlder}>
+          <Button variant="quiet" className="px-3 text-sm" loading={loadingOlder} onClick={() => onLoadOlder()}>
             {t('chat.loadOlder')}
           </Button>
         </div>
@@ -88,9 +113,11 @@ const MessageList = ({
       {messages.map((message, index) => (
         <MessageBubble
           key={message.id}
+          ref={message.id === cited?.item.messages[cited.index] ? citedRef : undefined}
           message={message}
           isOwn={message.sender === currentUserId}
           showSender={messages[index - 1]?.sender !== message.sender}
+          mark={markOf(message.id)}
         />
       ))}
       <div ref={messagesEndRef} />

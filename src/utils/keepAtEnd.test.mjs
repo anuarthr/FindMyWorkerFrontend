@@ -69,6 +69,18 @@ test('quien subió a leer se queda donde estaba', () => {
   assert.equal(list.scrollTop, 900);
 });
 
+test('si se llevó a un mensaje anterior, se queda en él', () => {
+  stop();
+  list.scrollTop = 900;
+  stop = keepAtEnd(list, false);
+  resizeTo({ offsetHeight: 324 });
+  assert.equal(list.scrollTop, 900);
+  // Y si después baja al final, vuelve a quedarse en lo último
+  scrollTo(list.end);
+  resizeTo({ offsetHeight: 250 });
+  assert.equal(list.scrollTop, CONTENT - 250);
+});
+
 test('al volver al final, vuelve a quedarse en él', () => {
   scrollTo(list.end);
   scrollTo(700);

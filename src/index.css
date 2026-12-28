@@ -25,6 +25,9 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* Pantallas bajas: un teléfono acostado o una página muy ampliada */
+@custom-variant short (@media (max-height: 30rem));
+
 @layer base {
   body {
     background-color: var(--color-page);

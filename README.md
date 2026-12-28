@@ -30,6 +30,7 @@ Aplicación web moderna para FindMyWorker - plataforma de conexión inteligente 
 - Sistema de salas por orden
 - Notificaciones en tiempo real
 - Indicador de estado activo solo en órdenes válidas
+- «¿Qué acordamos?» lee el chat de una orden y separa lo acordado, lo propuesto y lo que falta por decidir. Cada dato lleva a su mensaje
 
 ### 📦 Gestión de Órdenes
 - Creación y seguimiento de órdenes de servicio
@@ -143,6 +144,7 @@ npm test          # Pruebas con el corredor de Node (22.15 o posterior)
 src/
 ├── api/                          # Servicios de API
 │   ├── agent.js                 # API del asistente para contratar
+│   ├── agreements.js            # API de «¿qué acordamos?»
 │   ├── axios.js                 # Instancia configurada de Axios
 │   ├── knowledge.js             # API de la ayuda con fuentes
 │   ├── orders.js                # API de órdenes
@@ -158,6 +160,7 @@ src/
 │   │   ├── Passage.jsx          # Un texto de las fuentes, con su enlace
 │   │   └── WrittenAnswer.jsx    # Respuesta de un modelo, con citas a esos textos
 │   ├── chat/                    # Sistema de chat WebSocket
+│   │   ├── Agreements.jsx       # «¿Qué acordamos?», encima de la conversación
 │   │   ├── ChatRoom.jsx
 │   │   ├── MessageList.jsx
 │   │   ├── FloatingChat.jsx
@@ -194,6 +197,7 @@ src/
 │   └── ChatProvider.jsx         # Chat abierto y mensajes sin leer
 ├── hooks/
 │   ├── useAgent.js                 # Hook de la conversación con el asistente
+│   ├── useAgreements.js            # Hook de «¿qué acordamos?»
 │   ├── useKnowledge.js             # Hook de la ayuda con fuentes
 │   ├── useRecommendationSearch.js  # Hook de búsqueda IA
 │   ├── useWebSocketChat.js
@@ -221,6 +225,7 @@ src/
 │       └── EditProfile.jsx
 └── utils/
     ├── agentConversation.js     # Qué conversación con el asistente se puede seguir
+    ├── agreementTexts.js        # Cómo se escribe cada dato acordado en un chat
     ├── aiGatewayHelpers.js      # Cuentas del panel de la pasarela
     ├── aiTracesHelpers.js       # Cuentas y textos de las trazas de la IA
     ├── dateFormatters.js
@@ -319,6 +324,18 @@ src/
 - Persistencia de mensajes
 - Auto-scroll a último mensaje
 - Solo activo en órdenes válidas (ACCEPTED, IN_ESCROW)
+
+### 🤝 ¿Qué acordamos?
+
+**Dónde:** en el chat de una orden, para su cliente y su trabajador. El botón sale si hay mensajes y el backend tiene la ruta.
+
+**Endpoints:** `GET /api/orders/{id}/agreements/` dice si leerá un modelo de IA, sin gastar cuota. `POST`, en la misma ruta, lee el chat.
+
+- El `POST` solo sale cuando la persona lo pide, y el backend admite 5 por minuto. Si va a leer un modelo, antes se avisa de que el texto sale hacia un servicio de IA con los datos personales que se reconocen tapados
+- Lo acordado, lo propuesto (y quién lo propuso), lo que no quedó claro y lo que queda por decidir van en grupos con su título: no hay que distinguirlos por el color
+- Pulsar un dato lleva a su mensaje, lo señala y le da el foco. Si es de una página anterior, la carga
+- La lectura puede equivocarse, y la pantalla lo dice siempre. Qué acierta y en qué falla: `docs/CHAT_AGREEMENTS.md`, en el repositorio del backend
+- La conversación sigue montada debajo: al volver, están el sitio de la lista y lo que se estaba escribiendo
 
 ### 📦 Gestión de Órdenes
 
@@ -483,6 +500,7 @@ const { t } = useTranslation();
 
 **Chat:**
 - WebSocket `/ws/chat/{order_id}/` - Conexión de chat
+- `GET` y `POST /orders/{id}/agreements/` - Qué se acordó en el chat
 
 **Reviews:**
 - `GET /orders/reviews/` - Listar reviews

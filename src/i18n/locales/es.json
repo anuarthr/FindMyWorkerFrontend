@@ -514,6 +514,77 @@
     "inboxError": "No pudimos cargar tus mensajes.",
     "unreadCount": "{{count}} sin leer"
   },
+  "agreements": {
+    "title": "¿Qué acordamos?",
+    "backToMessages": "Volver a los mensajes",
+    "backToReading": "Volver al resumen",
+    "warning": "Para contestar, el texto de este chat sale hacia un servicio de inteligencia artificial. Antes tapamos los nombres, los teléfonos, las direcciones y otros datos personales que reconocemos, pero alguno se puede escapar.",
+    "read": "Leer el chat",
+    "reading": {
+      "rules": "Leyendo el chat...",
+      "model": "Leyendo el chat... Puede tardar medio minuto."
+    },
+    "ready": "Listo. Debajo está lo que encontramos en el chat.",
+    "nothing": "{{message}}",
+    "nothing_proposals": "{{message}}",
+    "notice": {
+      "rules": "{{notice}}",
+      "model": "{{notice}}"
+    },
+    "partial": "Se leyeron los {{read}} mensajes más recientes, de {{total}}.",
+    "outdated": "Hay mensajes nuevos desde que pediste esta lectura.",
+    "readAgain": "Leer otra vez",
+    "agreed": "Acordado",
+    "proposed": "Propuesto, todavía sin aceptar",
+    "proposedBy": {
+      "client": "Lo propuso el cliente",
+      "worker": "Lo propuso el trabajador"
+    },
+    "unclear": "No quedó claro",
+    "unclearHint": "De esto se habló, pero los mensajes no bastan para dar el dato.",
+    "noMessages": "Búscalo en la conversación.",
+    "pending": "Queda por decidir",
+    "seeMessages_one": "Ver el mensaje",
+    "seeMessages_other": "Ver los {{count}} mensajes",
+    "mark_one": "{{topic}}",
+    "mark_other": "{{topic}}, {{number}} de {{count}}",
+    "topics": {
+      "price": "Precio",
+      "date": "Día",
+      "time": "Hora",
+      "materials": "Materiales"
+    },
+    "between": "entre {{from}} y {{to}}",
+    "price": {
+      "job": "{{amount}} por todo el trabajo",
+      "hour": "{{amount}} por hora",
+      "day": "{{amount}} por día",
+      "meter": "{{amount}} por metro",
+      "unit": "{{amount}} por unidad"
+    },
+    "hour_one": "la {{time}}",
+    "hour_other": "las {{time}}",
+    "time": {
+      "at": "a {{hour}}",
+      "after": "a partir de {{hour}}",
+      "before": "antes de {{hour}}",
+      "morning": "por la mañana",
+      "afternoon": "por la tarde",
+      "evening": "por la noche"
+    },
+    "materials": {
+      "included": "los pone el trabajador y van en el precio",
+      "apart": "los pone el trabajador y se pagan aparte",
+      "client": "los pone el cliente"
+    },
+    "errors": {
+      "throttled": "Se pidió demasiadas veces seguidas. Espera un minuto y vuelve a intentarlo.",
+      "throttled_one": "Se pidió demasiadas veces seguidas. Espera {{count}} minuto y vuelve a intentarlo.",
+      "throttled_other": "Se pidió demasiadas veces seguidas. Espera {{count}} minutos y vuelve a intentarlo.",
+      "forbidden": "Solo el cliente y el trabajador de esta orden pueden pedirlo.",
+      "failed": "No pudimos leer el chat. Inténtalo de nuevo en un momento."
+    }
+  },
   "roles": {
     "client": "Cliente",
     "worker": "Trabajador",

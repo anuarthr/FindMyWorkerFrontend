@@ -514,6 +514,77 @@
     "inboxError": "We could not load your messages.",
     "unreadCount": "{{count}} unread"
   },
+  "agreements": {
+    "title": "What did we agree on?",
+    "backToMessages": "Back to the messages",
+    "backToReading": "Back to the summary",
+    "warning": "To answer, the text of this chat goes to an artificial intelligence service. Before that, we hide the names, phone numbers, addresses and other personal details we recognize, but some may slip through.",
+    "read": "Read the chat",
+    "reading": {
+      "rules": "Reading the chat...",
+      "model": "Reading the chat... It can take half a minute."
+    },
+    "ready": "Done. What we found in the chat is below.",
+    "nothing": "We found no agreement in the messages that were read.",
+    "nothing_proposals": "We found no agreement in the messages that were read, only proposals.",
+    "notice": {
+      "rules": "It was read by a program that looks for known phrases, and it can be wrong: check each item in its message. It does not change the order, and its price comes from the approved hours.",
+      "model": "It was read by an artificial intelligence model, and it can be wrong: check each item in its message. It does not change the order, and its price comes from the approved hours."
+    },
+    "partial": "The {{read}} most recent messages were read, out of {{total}}.",
+    "outdated": "There are new messages since you asked for this reading.",
+    "readAgain": "Read again",
+    "agreed": "Agreed",
+    "proposed": "Proposed, not accepted yet",
+    "proposedBy": {
+      "client": "The client proposed it",
+      "worker": "The worker proposed it"
+    },
+    "unclear": "Not clear",
+    "unclearHint": "This came up, but the messages are not enough to give the detail.",
+    "noMessages": "Look for it in the conversation.",
+    "pending": "Left to decide",
+    "seeMessages_one": "See the message",
+    "seeMessages_other": "See the {{count}} messages",
+    "mark_one": "{{topic}}",
+    "mark_other": "{{topic}}, {{number}} of {{count}}",
+    "topics": {
+      "price": "Price",
+      "date": "Day",
+      "time": "Time",
+      "materials": "Materials"
+    },
+    "between": "between {{from}} and {{to}}",
+    "price": {
+      "job": "{{amount}} for the whole job",
+      "hour": "{{amount}} per hour",
+      "day": "{{amount}} per day",
+      "meter": "{{amount}} per meter",
+      "unit": "{{amount}} per unit"
+    },
+    "hour_one": "{{time}}",
+    "hour_other": "{{time}}",
+    "time": {
+      "at": "at {{hour}}",
+      "after": "from {{hour}} on",
+      "before": "before {{hour}}",
+      "morning": "in the morning",
+      "afternoon": "in the afternoon",
+      "evening": "in the evening"
+    },
+    "materials": {
+      "included": "the worker brings them and they are in the price",
+      "apart": "the worker brings them and they are paid separately",
+      "client": "the client brings them"
+    },
+    "errors": {
+      "throttled": "It was asked for too many times in a row. Wait a minute and try again.",
+      "throttled_one": "It was asked for too many times in a row. Wait {{count}} minute and try again.",
+      "throttled_other": "It was asked for too many times in a row. Wait {{count}} minutes and try again.",
+      "forbidden": "Only the client and the worker of this order can ask for it.",
+      "failed": "We could not read the chat. Try again in a moment."
+    }
+  },
   "roles": {
     "client": "Client",
     "worker": "Worker",

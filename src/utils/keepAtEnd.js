@@ -2,11 +2,11 @@
  * Mantiene una lista en su final cuando encoge: sale un aviso, se gira el teléfono o se
  * amplía la página. Sin esto, lo último queda por debajo de la vista. Quien subió a leer
  * se queda donde estaba.
- * @param {HTMLElement} list - Lista recién pintada, que está al final o bajando hacia él
+ * @param {HTMLElement} list - Lista recién pintada
+ * @param {boolean} [atEnd=true] - Está al final o bajando hacia él. false si se llevó a un mensaje anterior
  * @returns {Function} Deja de vigilarla
  */
-export const keepAtEnd = (list) => {
-  let atEnd = true;
+export const keepAtEnd = (list, atEnd = true) => {
   let { scrollTop: top, offsetWidth: width, offsetHeight: height } = list;
 
   const handleScroll = () => {
