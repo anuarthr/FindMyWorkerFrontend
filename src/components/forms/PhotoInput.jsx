@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
@@ -12,10 +12,16 @@ const PhotoInput = ({ name, label, optional, hint, error, photo, currentUrl, dis
   const { t } = useTranslation();
   const id = useId();
   const inputRef = useRef(null);
+  const messageRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const shown = photo.preview || currentUrl;
   const message = photo.error || error || hint || t('photo.hint');
   const isError = Boolean(photo.error || error);
+
+  // El aviso va debajo de la foto: en un teléfono pequeño lo taparían los botones de la ventana
+  useEffect(() => {
+    if (isError) messageRef.current.scrollIntoView({ block: 'nearest' });
+  }, [isError, message]);
 
   const handleChange = (event) => {
     photo.select(event.target.files?.[0]);
@@ -80,7 +86,11 @@ const PhotoInput = ({ name, label, optional, hint, error, photo, currentUrl, dis
           </span>
         </label>
       )}
-      <p id={`${id}-message`} className={`mt-1.5 text-sm ${isError ? 'text-red-700 font-medium' : 'text-muted'}`}>
+      <p
+        ref={messageRef}
+        id={`${id}-message`}
+        className={`mt-1.5 text-sm scroll-my-5 ${isError ? 'text-red-700 font-medium' : 'text-muted'}`}
+      >
         {message}
       </p>
     </div>

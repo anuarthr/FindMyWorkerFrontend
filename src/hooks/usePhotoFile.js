@@ -7,9 +7,10 @@ const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /**
  * Una foto elegida en un formulario, con su vista previa y las comprobaciones que
  * también hace el backend (JPG, PNG o WEBP, hasta 5 MB). No sube nada.
+ * @param {Function} [onChange] - Al elegir otra foto o quitarla, para borrar el aviso de la anterior
  * @returns {{file: File|null, preview: string|null, error: string, select: Function, clear: Function}}
  */
-export const usePhotoFile = () => {
+export const usePhotoFile = (onChange) => {
   const { t } = useTranslation();
   const [photo, setPhoto] = useState({ file: null, preview: null });
   const [error, setError] = useState('');
@@ -30,12 +31,14 @@ export const usePhotoFile = () => {
     }
     setError('');
     setPhoto({ file, preview: URL.createObjectURL(file) });
-  }, [t]);
+    onChange?.();
+  }, [t, onChange]);
 
   const clear = useCallback(() => {
     setError('');
     setPhoto({ file: null, preview: null });
-  }, []);
+    onChange?.();
+  }, [onChange]);
 
   return { ...photo, error, select, clear };
 };

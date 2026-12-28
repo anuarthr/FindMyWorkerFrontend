@@ -4,8 +4,10 @@
  */
 
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createReview } from '../api/reviews';
-import { validateReviewData, extractReviewErrors } from '../utils/reviewHelpers';
+import { readApiErrors } from '../utils/formErrors';
+import { validateReviewData } from '../utils/reviewHelpers';
 
 /**
  * useCreateReview - Hook para crear evaluaciones de trabajadores
@@ -15,12 +17,12 @@ import { validateReviewData, extractReviewErrors } from '../utils/reviewHelpers'
  * 
  * @example
  * const { submitReview, submitting, error, success } = useCreateReview(38);
- * await submitReview({ rating: 5, comment: "Excelente trabajo!" });
+ * const { review, fields } = await submitReview({ rating: 5, comment: "Excelente trabajo!" });
  */
 export const useCreateReview = (orderId) => {
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
   const [createdReview, setCreatedReview] = useState(null);
 
@@ -30,11 +32,12 @@ export const useCreateReview = (orderId) => {
    * @param {Object} reviewData
    * @param {number} reviewData.rating - Calificación (1-5)
    * @param {string} reviewData.comment - Comentario de la evaluación
-   * @returns {Promise<Object|null>} Evaluación creada o null en caso de error
+   * @param {File} [reviewData.image] - Foto del trabajo
+   * @returns {Promise<{review: (Object|null), fields: Object}>} Evaluación creada o, si no se
+   *   pudo, null y los avisos de cada campo
    */
   const submitReview = useCallback(async (reviewData) => {
     setError(null);
-    setFieldErrors({});
     setSuccess(false);
     setCreatedReview(null);
 
@@ -45,8 +48,7 @@ export const useCreateReview = (orderId) => {
     );
 
     if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors);
-      return null;
+      return { review: null, fields: validationErrors };
     }
 
     try {
@@ -60,34 +62,28 @@ export const useCreateReview = (orderId) => {
 
       setSuccess(true);
       setCreatedReview(review);
-      return review;
+      return { review, fields: {} };
 
     } catch (err) {
       console.error('Error creating review:', err);
 
-      // Verificar si es un error de validación del backend
-      if (err.response?.status === 400) {
-        const errors = extractReviewErrors(err.response);
-        if (errors.general) {
-          setError(errors.general);
-        } else {
-          setFieldErrors(errors);
-        }
-      } else {
-        setError(err.message || 'Error al crear la evaluación');
-      }
-
-      return null;
+      // Solo trae `response` el 400 que explica campo por campo; en lo demás, createReview ya pone el texto
+      const { fields, general } = readApiErrors(
+        err,
+        ['rating', 'comment', 'image'],
+        err.response ? t('reviews.errors.generic') : err.message,
+      );
+      setError(general);
+      return { review: null, fields };
 
     } finally {
       setSubmitting(false);
     }
-  }, [orderId]);
+  }, [orderId, t]);
 
   const reset = useCallback(() => {
     setSubmitting(false);
     setError(null);
-    setFieldErrors({});
     setSuccess(false);
     setCreatedReview(null);
   }, []);
@@ -96,7 +92,6 @@ export const useCreateReview = (orderId) => {
     submitReview,
     submitting,
     error,
-    fieldErrors,
     success,
     createdReview,
     reset

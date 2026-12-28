@@ -21,8 +21,8 @@ const MIN_COMMENT = 10;
 const ReviewForm = ({ onClose, orderId, workerName, onSuccess }) => {
   const { t } = useTranslation();
   const { errors, showErrors, clearError, formRef } = useFormErrors();
-  const { submitReview, submitting, error, fieldErrors } = useCreateReview(orderId);
-  const photo = usePhotoFile();
+  const { submitReview, submitting, error } = useCreateReview(orderId);
+  const photo = usePhotoFile(() => clearError('image'));
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
 
@@ -34,8 +34,11 @@ const ReviewForm = ({ onClose, orderId, workerName, onSuccess }) => {
     });
     if (hasErrors) return;
 
-    const review = await submitReview({ rating, comment, image: photo.file });
-    if (!review) return;
+    const { review, fields } = await submitReview({ rating, comment, image: photo.file });
+    if (!review) {
+      setTimeout(() => showErrors(fields));
+      return;
+    }
     toast.success(t('reviews.successTitle'));
     onSuccess(review);
     onClose();
@@ -62,19 +65,26 @@ const ReviewForm = ({ onClose, orderId, workerName, onSuccess }) => {
         value={rating}
         onChange={(value) => { setRating(value); clearError('rating'); }}
         disabled={submitting}
-        error={errors.rating || fieldErrors.rating}
+        error={errors.rating}
       />
       <TextArea
         name="comment"
         label={t('reviews.comment')}
         hint={t('reviews.commentPlaceholder')}
-        error={errors.comment || fieldErrors.comment}
+        error={errors.comment}
         rows={5}
         value={comment}
         onChange={(event) => { setComment(event.target.value); clearError('comment'); }}
         disabled={submitting}
       />
-      <PhotoInput label={t('reviews.imageLabel')} optional photo={photo} disabled={submitting} />
+      <PhotoInput
+        name="image"
+        label={t('reviews.imageLabel')}
+        optional
+        error={errors.image}
+        photo={photo}
+        disabled={submitting}
+      />
     </Modal>
   );
 };
