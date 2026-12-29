@@ -48,44 +48,6 @@ export const validateReviewData = (rating, comment) => {
 };
 
 /**
- * Extrae y normaliza errores de la respuesta del backend al crear una evaluación
- * Convierte arrays y mensajes anidados en un formato uniforme
- * @param {Object} errorResponse - Objeto de respuesta de error de Axios
- * @param {Object} errorResponse.data - Datos del error del backend
- * @returns {Object} Objeto normalizado con errores {rating?: string, comment?: string, general?: string}
- * @example extractReviewErrors({data: {rating: ['Invalid rating']}}) // {rating: 'Invalid rating'}
- */
-export const extractReviewErrors = (errorResponse) => {
-  const errors = {};
-
-  if (!errorResponse || !errorResponse.data) {
-    return { general: 'Error desconocido. Intenta de nuevo.' };
-  }
-
-  const data = errorResponse.data;
-
-  if (data.rating) {
-    errors.rating = Array.isArray(data.rating) ? data.rating[0] : data.rating;
-  }
-
-  if (data.comment) {
-    errors.comment = Array.isArray(data.comment) ? data.comment[0] : data.comment;
-  }
-
-  if (data.non_field_errors) {
-    errors.general = Array.isArray(data.non_field_errors)
-      ? data.non_field_errors[0]
-      : data.non_field_errors;
-  }
-
-  if (data.detail) {
-    errors.general = data.detail;
-  }
-
-  return errors;
-};
-
-/**
  * Calcula la distribución porcentual de calificaciones de un conjunto de evaluaciones
  * Útil para mostrar gráficos de distribución de estrellas
  * @param {Array} reviews - Array de evaluaciones con propiedad 'rating'
