@@ -15,7 +15,7 @@ const ChatInput = ({ onSendMessage, isConnected }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="shrink-0 border-t border-line p-3 flex items-center gap-2">
+    <form onSubmit={handleSubmit} className="shrink-0 border-t border-line p-3 short:py-1 flex items-center gap-2">
       <input
         type="text"
         value={message}

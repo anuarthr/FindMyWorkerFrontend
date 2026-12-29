@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import i18next from 'i18next';
 import {
-  axisTicks, barPosition, codeText, findingText, formatDuration, readFilters, stepAbout, stepData, stepKind, stepName,
+  FEATURES, axisTicks, barPosition, codeText, findingText, formatDuration, readFilters, stepAbout, stepData, stepKind, stepName,
   stepProblem, stepTree, summaryText, writeFilters,
 } from './aiTracesHelpers.js';
 
@@ -103,6 +103,7 @@ test('codeText usa los textos de los otros paneles, y un código desconocido sal
   assert.equal(codeText('source', 'rules', t), 'Las reglas de respaldo');
   assert.equal(codeText('source', 'search', t), 'Solo la búsqueda');
   assert.equal(codeText('feature', 'agent', t), 'Asistente para contratar');
+  assert.equal(codeText('feature', 'agreements', t), '¿Qué acordamos?');
   for (const kind of ['reason', 'source', 'outcome', 'feature', 'zone']) assert.equal(codeText(kind, 'algo_nuevo', t), 'algo_nuevo');
   assert.equal(codeText('reason', 'django.db.utils.OperationalError', t), 'django.db.utils.OperationalError');
 });
@@ -118,6 +119,8 @@ test('summaryText cuenta qué salió, en cuánto y quién decidió', () => {
   assert.equal(summary('intake', 'request', 'model', 803.7), '«Cuéntame qué pasa» armó una solicitud en 804 ms. Decidió el modelo.');
   assert.equal(summary('agent', 'error', '', 27160.7), 'El agente se rompió a los 27,2 s. Nadie alcanzó a contestar.');
   assert.equal(summary('knowledge', 'unavailable', 'search', 1220), 'La ayuda no redactó una respuesta. Tardó 1,2 s. Solo contestó la búsqueda.');
+  assert.equal(summary('agreements', 'agreed', 'model', 2310), '«¿Qué acordamos?» encontró algo acordado en 2,3 s. Decidió el modelo.');
+  assert.equal(summary('agreements', 'nothing', 'rules', 12), '«¿Qué acordamos?» no encontró acuerdos ni propuestas. Tardó 12 ms. Decidieron las reglas de respaldo.');
 });
 
 test('summaryText no se rompe con una función, un resultado o un origen que no conoce', () => {
@@ -156,6 +159,13 @@ test('findingText escribe una frase por cada código', () => {
     finding({ code: 'model_failed', model: 'openai/gpt-oss-120b', reason: 'figures_not_in_passages' }),
     'gpt-oss-120b no dio una respuesta que sirviera: traía cifras que no están en el pasaje que cita.',
   );
+  assert.equal(
+    finding({ code: 'left_out', reason: 'value_not_in_messages' }),
+    'Un dato leído en el chat no se enseñó: la cifra, el día o la hora no están en los mensajes que cita.',
+  );
+  assert.equal(finding({ code: 'left_out', reason: 'citation_missing' }), 'Un dato leído en el chat no se enseñó: faltaba decir de qué texto o mensaje salía.');
+  assert.match(finding({ code: 'lowered', count: 1 }), /^Un dato leído como acuerdo salió como propuesta/);
+  assert.match(finding({ code: 'lowered', count: 2 }), /^2 datos leídos como acuerdos salieron como propuestas/);
   assert.equal(
     finding({ code: 'broke', reason: 'RuntimeError', step: 'execute_tool buscar_trabajadores' }),
     'Se rompió en el paso «Busca trabajadores». Error del programa: RuntimeError.',
@@ -212,6 +222,9 @@ test('stepData escribe cada valor como lo lee una persona', () => {
   assert.equal(value('gen_ai.request.temperature', 0.2), '0,2');
   assert.equal(value('findmyworker.knowledge.mode', 'words'), 'Por palabras');
   assert.equal(value('findmyworker.knowledge.cited', ['ley-1480/articulo-08#3', 'app/pagos#1']), 'ley-1480/articulo-08#3, app/pagos#1');
+  assert.equal(value('findmyworker.agreements.agreed', ['price', 'date']), 'Precio, Día');
+  assert.equal(value('findmyworker.agreements.proposed', []), 'Ninguno');
+  assert.equal(value('findmyworker.agreements.left_out', ['unknown_message']), 'Citaba un mensaje que no está en el chat');
   assert.equal(value('gen_ai.request.model', 'openai/gpt-oss-20b'), 'openai/gpt-oss-20b');
   assert.deepEqual(stepData({ 'dato.nuevo': 'x' }, t, 'es-CO'), [{ name: 'dato.nuevo', label: 'dato.nuevo', value: 'x' }]);
 });
@@ -230,17 +243,23 @@ const ATTRIBUTES = [
   'findmyworker.agent.quality', 'findmyworker.agent.messages_cleared', 'findmyworker.agent.messages_as_notes', 'findmyworker.tool.outcome',
   'findmyworker.proposal.trades', 'findmyworker.proposal.meets', 'findmyworker.proposal.reasons_kept', 'findmyworker.proposal.notice',
   'findmyworker.knowledge.passages', 'findmyworker.knowledge.cited', 'findmyworker.knowledge.enough', 'findmyworker.knowledge.mode',
+  'findmyworker.agreements.messages_read', 'findmyworker.agreements.messages_total', 'findmyworker.agreements.masked',
+  'findmyworker.agreements.messages_stripped', 'findmyworker.agreements.agreed', 'findmyworker.agreements.proposed',
+  'findmyworker.agreements.left_out', 'findmyworker.agreements.lowered',
 ];
 const CODES = {
-  feature: ['agent', 'intake', 'knowledge'],
+  feature: ['agent', 'intake', 'knowledge', 'agreements'],
   source: ['model', 'cache', 'rules', 'guard', 'search'],
-  outcome: ['request', 'out_of_scope', 'proposal', 'message', 'stopped', 'written', 'not_in_sources', 'unavailable', 'error'],
+  outcome: [
+    'request', 'out_of_scope', 'proposal', 'message', 'stopped', 'written', 'not_in_sources', 'unavailable', 'agreed', 'proposed', 'nothing', 'error',
+  ],
   reason: [
     'disabled', 'no_key', 'not_recorded', 'daily_limit', 'person_limit', 'cooling_down', 'too_long', 'step_limit', 'rate_limited',
     'timeout', 'unreachable', 'http_error', 'bad_response', 'invalid_output', 'empty_answer', 'second_look', 'unknown_tool',
     'bad_arguments', 'too_many_calls', 'worker_not_found', 'cannot_take_orders', 'better_rated_left_out', 'reviews_not_read',
     'verdict_missing', 'quote_not_in_reviews', 'names_unproposed_workers',
     'citation_missing', 'unknown_passage', 'figures_not_in_passages', 'has_link',
+    'no_messages', 'unknown_message', 'value_not_in_messages', 'unit_not_in_messages',
   ],
   state: ['ready', 'half_open', 'circuit_open', 'cooling_down', 'minute_limit', 'daily_limit', 'too_long', 'no_key'],
   trade: ['PLUMBER', 'ELECTRICIAN', 'MASON', 'PAINTER', 'CARPENTER', 'OTHER'],
@@ -251,14 +270,15 @@ const CODES = {
   toolOutcome: ['ok', 'repeated', 'rejected', 'questioned'],
   finishReason: ['stop', 'tool_calls', 'length'],
   mode: ['words', 'hybrid'],
+  topic: ['price', 'date', 'time', 'materials'],
 };
 const FINDINGS = [
   'model_failed', 'nobody_asked', 'waited', 'refused', 'second_look', 'nothing_found', 'rules', 'not_written', 'reasons_replaced', 'stopped',
-  'broke',
+  'broke', 'left_out', 'lowered',
 ];
 const STEPS = [
-  'invoke_agent hiring_agent', 'invoke_workflow problem_intake', 'invoke_workflow knowledge_answer', 'wait_for_room', 'gateway agent',
-  'chat a/b', 'check_message', 'rules', 'retrieval',
+  'invoke_agent hiring_agent', 'invoke_workflow problem_intake', 'invoke_workflow knowledge_answer', 'invoke_workflow chat_agreements',
+  'wait_for_room', 'gateway agent', 'chat a/b', 'check_message', 'rules', 'retrieval',
   'execute_tool buscar_trabajadores', 'execute_tool ver_resenas_trabajadores', 'execute_tool proponer_opciones', 'execute_tool unknown',
 ];
 
@@ -276,7 +296,21 @@ for (const [language, translate] of [['es', t], ['en', inEnglish]]) {
     }
     for (const name of STEPS) assert.ok(stepName(name, translate) !== name && stepAbout(name, translate), name);
   });
+
+  test(`cada función tiene su resumen y sus textos en el panel de la pasarela (${language})`, () => {
+    const { summary: summaries } = texts[language].aiTraces;
+    for (const feature of CODES.feature) {
+      assert.ok(summaries[feature]?.error, feature);
+      const { title, unit, otherwise } = texts[language].aiGateway.routes[feature];
+      assert.ok(title && unit && otherwise, feature);
+    }
+    for (const outcome of ['agreed', 'proposed', 'nothing']) assert.ok(summaries.agreements[outcome], outcome);
+  });
 }
+
+test('el filtro ofrece todas las funciones', () => {
+  assert.deepEqual(FEATURES, CODES.feature);
+});
 
 test('los dos idiomas tienen las mismas claves', () => {
   const keys = (value, path) => (

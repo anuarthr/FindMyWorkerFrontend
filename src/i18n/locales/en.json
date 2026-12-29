@@ -514,6 +514,77 @@
     "inboxError": "We could not load your messages.",
     "unreadCount": "{{count}} unread"
   },
+  "agreements": {
+    "title": "What did we agree on?",
+    "backToMessages": "Back to the messages",
+    "backToReading": "Back to the summary",
+    "warning": "To answer, the text of this chat goes to an artificial intelligence service. Before that, we hide the names, phone numbers, addresses and other personal details we recognize, but some may slip through.",
+    "read": "Read the chat",
+    "reading": {
+      "rules": "Reading the chat...",
+      "model": "Reading the chat... It can take half a minute."
+    },
+    "ready": "Done. What we found in the chat is below.",
+    "nothing": "We found no agreement in the messages that were read.",
+    "nothing_proposals": "We found no agreement in the messages that were read, only proposals.",
+    "notice": {
+      "rules": "It was read by a program that looks for known phrases, and it can be wrong: check each item in its message. It does not change the order, and its price comes from the approved hours.",
+      "model": "It was read by an artificial intelligence model, and it can be wrong: check each item in its message. It does not change the order, and its price comes from the approved hours."
+    },
+    "partial": "The {{read}} most recent messages were read, out of {{total}}.",
+    "outdated": "There are new messages since you asked for this reading.",
+    "readAgain": "Read again",
+    "agreed": "Agreed",
+    "proposed": "Proposed, not accepted yet",
+    "proposedBy": {
+      "client": "The client proposed it",
+      "worker": "The worker proposed it"
+    },
+    "unclear": "Not clear",
+    "unclearHint": "This came up, but the messages are not enough to give the detail.",
+    "noMessages": "Look for it in the conversation.",
+    "pending": "Left to decide",
+    "seeMessages_one": "See the message",
+    "seeMessages_other": "See the {{count}} messages",
+    "mark_one": "{{topic}}",
+    "mark_other": "{{topic}}, {{number}} of {{count}}",
+    "topics": {
+      "price": "Price",
+      "date": "Day",
+      "time": "Time",
+      "materials": "Materials"
+    },
+    "between": "between {{from}} and {{to}}",
+    "price": {
+      "job": "{{amount}} for the whole job",
+      "hour": "{{amount}} per hour",
+      "day": "{{amount}} per day",
+      "meter": "{{amount}} per meter",
+      "unit": "{{amount}} per unit"
+    },
+    "hour_one": "{{time}}",
+    "hour_other": "{{time}}",
+    "time": {
+      "at": "at {{hour}}",
+      "after": "from {{hour}} on",
+      "before": "before {{hour}}",
+      "morning": "in the morning",
+      "afternoon": "in the afternoon",
+      "evening": "in the evening"
+    },
+    "materials": {
+      "included": "the worker brings them and they are in the price",
+      "apart": "the worker brings them and they are paid separately",
+      "client": "the client brings them"
+    },
+    "errors": {
+      "throttled": "It was asked for too many times in a row. Wait a minute and try again.",
+      "throttled_one": "It was asked for too many times in a row. Wait {{count}} minute and try again.",
+      "throttled_other": "It was asked for too many times in a row. Wait {{count}} minutes and try again.",
+      "forbidden": "Only the client and the worker of this order can ask for it.",
+      "failed": "We could not read the chat. Try again in a moment."
+    }
+  },
   "roles": {
     "client": "Client",
     "worker": "Worker",
@@ -923,6 +994,11 @@
         "title": "Help answers",
         "unit": "one per question without a saved answer",
         "otherwise": "The passages are shown as they are"
+      },
+      "agreements": {
+        "title": "What did we agree on?",
+        "unit": "one per chat without a saved reading",
+        "otherwise": "The rules of known phrases read the chat"
       }
     },
     "requests": {
@@ -1063,7 +1139,7 @@
     "subtitle": "What happened in each answer of the AI, step by step: which model it asked, what the code did not accept and where the time went.",
     "kept": {
       "title": "What is kept and what is not",
-      "text": "The steps, the times, the amounts, the reasons, the numbers of the conversation and of the workers, and which help texts were used stay. What the person wrote and what the AI answered never do. Whose answer it was is not kept either, although the conversation number leads to the account in the database. They are deleted once they are 14 days old, when the server starts."
+      "text": "The steps, the times, the amounts, the reasons, the numbers of the conversation and of the workers, which help texts were used and which topics were agreed on in the chat of an order stay. What the person wrote and what the AI answered never do. Whose answer it was is not kept either, although the conversation number leads to the account in the database. They are deleted once they are 14 days old, when the server starts."
     },
     "filters": {
       "feature": "Feature",
@@ -1086,7 +1162,7 @@
     },
     "empty": {
       "title": "There are no traces yet",
-      "text": "Every answer of “Tell me what is wrong”, of the hiring assistant and of the help leaves one."
+      "text": "Every answer of “Tell me what is wrong”, of the hiring assistant, of the help and of “What did we agree on?” leaves one."
     },
     "noMatches": {
       "title": "No answers with those filters",
@@ -1102,7 +1178,7 @@
     },
     "detail": {
       "title": "An answer of the AI",
-      "when": "{{feature}}. {{when}}, Colombia time.",
+      "when": "{{feature}} · {{when}}, Colombia time",
       "goneTitle": "This trace is gone",
       "goneText": "Traces are deleted after 14 days. If this one is newer, check that the link is complete.",
       "backToList": "See the ones left"
@@ -1115,6 +1191,9 @@
       "written": "Wrote an answer",
       "not_in_sources": "Did not find it in the sources",
       "unavailable": "Wrote no answer",
+      "agreed": "Found something agreed on",
+      "proposed": "Only found proposals",
+      "nothing": "Found no agreements or proposals",
       "stopped": "Ended without an answer",
       "error": "Broke"
     },
@@ -1136,6 +1215,12 @@
         "not_in_sources": "The help did not find the answer in the sources. It took {{time}}.",
         "unavailable": "The help wrote no answer. It took {{time}}.",
         "error": "The help broke after {{time}}."
+      },
+      "agreements": {
+        "agreed": "“What did we agree on?” found something agreed on in {{time}}.",
+        "proposed": "“What did we agree on?” only found proposals. It took {{time}}.",
+        "nothing": "“What did we agree on?” found no agreements or proposals. It took {{time}}.",
+        "error": "“What did we agree on?” broke after {{time}}."
       },
       "other": "{{outcome}} in {{time}}."
     },
@@ -1177,6 +1262,9 @@
       "not_written": "The help wrote no answer: {{reason}}.",
       "reasons_replaced_one": "The code changed one reason the model wrote, because the data did not back it.",
       "reasons_replaced_other": "The code changed {{count}} reasons the model wrote, because the data did not back them.",
+      "left_out": "One thing read in the chat was not shown: {{reason}}.",
+      "lowered_one": "One thing read as an agreement was shown as a proposal, because only one of the two people had written it.",
+      "lowered_other": "{{count}} things read as agreements were shown as proposals, because only one of the two people had written them.",
       "stopped": "The agent ended without an answer: {{reason}}.",
       "broke": "It broke in the step “{{step}}”. Program error: {{reason}}."
     },
@@ -1197,10 +1285,14 @@
       "verdict_missing": "It did not say whether each person has what was asked for",
       "quote_not_in_reviews": "It quoted words that are not in the reviews",
       "names_unproposed_workers": "It named workers instead of suggesting them",
-      "citation_missing": "A sentence did not say which passage it came from",
+      "citation_missing": "It did not say which text or message it came from",
       "unknown_passage": "It cited a passage it was not given",
       "figures_not_in_passages": "It had figures that are not in the passage it cites",
-      "has_link": "It had a link"
+      "has_link": "It had a link",
+      "no_messages": "The chat had no messages",
+      "unknown_message": "It cited a message that is not in the chat",
+      "value_not_in_messages": "The amount, the day or the time is not in the messages it cites",
+      "unit_not_in_messages": "The messages it cites do not say that the price is per hour, per day, per meter or per unit"
     },
     "waterfall": {
       "title": "The steps",
@@ -1316,7 +1408,15 @@
       "findmyworker.knowledge.passages": "Texts found, in order",
       "findmyworker.knowledge.cited": "Texts quoted",
       "findmyworker.knowledge.enough": "The search alone would have shown them",
-      "findmyworker.knowledge.mode": "How it searched"
+      "findmyworker.knowledge.mode": "How it searched",
+      "findmyworker.agreements.messages_read": "Messages read",
+      "findmyworker.agreements.messages_total": "Messages the chat has",
+      "findmyworker.agreements.masked": "Personal data hidden",
+      "findmyworker.agreements.messages_stripped": "Messages with orders for the AI taken out",
+      "findmyworker.agreements.agreed": "Topics with an agreement",
+      "findmyworker.agreements.proposed": "Topics with proposals",
+      "findmyworker.agreements.left_out": "Why each thing left out was not shown",
+      "findmyworker.agreements.lowered": "Agreements shown as proposals"
     },
     "values": {
       "yes": "Yes",
