@@ -48,6 +48,7 @@ let held; // respuestas retenidas, por ruta
 let unreachable; // rutas cuya próxima petición se corta sin respuesta
 let tooMany; // cabeceras del 429 que recibe quien entra, si ya hubo demasiados intentos
 let wake; // lo que tarda en contestar GET /api/health/
+let down; // GET /api/health/ no contesta bien
 let serial = 0;
 
 const issue = (account) => {
@@ -97,7 +98,7 @@ const hold = (path) => {
 };
 
 // --- La app --------------------------------------------------------------------------
-const { default: api } = await import('../api/axios.js');
+const { default: api, wakeBackend } = await import('../api/axios.js');
 const { AuthProvider } = await import('./AuthProvider.jsx');
 const { ChatProvider } = await import('./ChatProvider.jsx');
 const { useAuth } = await import('./AuthContext.jsx');
@@ -117,7 +118,7 @@ Object.assign(globalThis, {
   },
   HTMLIFrameElement: class {},
   IS_REACT_ACT_ENVIRONMENT: true,
-  fetch: async () => { await wake; return { ok: true }; }, // GET /api/health/
+  fetch: async () => { await wake; return { ok: !down }; }, // GET /api/health/
 });
 
 let auth;
@@ -175,6 +176,7 @@ beforeEach(() => {
   unreachable = new Set();
   tooMany = undefined;
   wake = undefined;
+  down = false;
   stored.clear();
   console.error = ignore; // la app apunta en la consola los fallos que aquí se provocan
   console.warn = ignore;
@@ -198,6 +200,51 @@ test('con el servidor dormido la app ya se ve, y la sesión guardada se abre cua
 
   assert.equal(auth.loading, false);
   assert.equal(auth.user.first_name, 'Ana');
+});
+
+/** Abre la web con la sesión de Ana guardada y un servidor que no contesta en todo el plazo. */
+let later = 0;
+const openAfterDeadline = async (t) => {
+  later += 60 * 60 * 1000; // una hora después de la última respuesta ya no se da por despierto
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + later });
+  down = true;
+  await openApp({ as: 'ana' });
+  for (let waited = 0; waited <= 180000; waited += 2000) {
+    await act(async () => { t.mock.timers.tick(2000); });
+  }
+  assert.equal(auth.loading, true);
+  assert.deepEqual(received, []);
+  down = false;
+};
+
+test('si el servidor contesta pasado el plazo, la sesión guardada se abre igual', async (t) => {
+  await openAfterDeadline(t);
+
+  await act(async () => { await wakeBackend(); }); // lo que hace la siguiente pantalla que lo espera
+
+  assert.equal(auth.loading, false);
+  assert.equal(auth.user.first_name, 'Ana');
+});
+
+test('pasado el plazo se puede entrar con otra cuenta', async (t) => {
+  await openAfterDeadline(t);
+
+  assert.deepEqual(await enter('carla'), { success: true });
+
+  assert.equal(auth.loading, false);
+  assertOnlyCarla();
+});
+
+test('entrar con otra cuenta mientras se comprueba la guardada no deja la app esperando', async () => {
+  const release = hold('users/me/');
+  await openApp({ as: 'ana' });
+  assert.equal(auth.loading, true);
+
+  assert.deepEqual(await enter('carla'), { success: true });
+  await release();
+
+  assert.equal(auth.loading, false);
+  assertOnlyCarla();
 });
 
 test('entrar con otra cuenta cierra la sesión que había y revoca su refresh token', async () => {

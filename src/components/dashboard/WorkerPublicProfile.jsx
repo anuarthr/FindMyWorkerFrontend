@@ -78,7 +78,7 @@ const WorkerPublicProfile = () => {
   // cuenta como contratación de esa búsqueda.
   const recommendationLogId = useLocation().state?.recommendationLogId ?? null;
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: openingSession } = useAuth();
   const { openChat } = useChat();
   const [worker, setWorker] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -102,6 +102,10 @@ const WorkerPublicProfile = () => {
    * trabajador se abre su chat y, si no, se le ofrece contratar.
    */
   const handleSendMessage = useCallback(async () => {
+    if (openingSession) {
+      toast(t('serverWait.openingSession'));
+      return;
+    }
     if (user?.role !== 'CLIENT') {
       toast.error(t('workerPublicProfile.messageOnlyClients'));
       return;
@@ -125,7 +129,7 @@ const WorkerPublicProfile = () => {
     } finally {
       setMessageLoading(false);
     }
-  }, [user, id, openChat, t]);
+  }, [user, openingSession, id, openChat, t]);
 
   const handleHiringClose = (order) => {
     setIsHiringModalOpen(false);

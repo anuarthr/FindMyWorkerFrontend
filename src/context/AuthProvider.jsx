@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
-import api, { closeSession, wakeBackend } from '../api/axios';
+import api, { closeSession, nextBackendAnswer, wakeBackend } from '../api/axios';
 import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
 import { minutesToWait } from '../utils/requestFailure';
@@ -32,6 +32,8 @@ export const AuthProvider = ({ children }) => {
     closeSession();
     setUser(null);
     setIsAuthenticated(false);
+    // Si se estaba comprobando la sesión que se cierra, su respuesta ya no llega nunca (api/axios)
+    setLoading(false);
   }, []);
 
   /**
@@ -45,8 +47,8 @@ export const AuthProvider = ({ children }) => {
           const decoded = jwtDecode(token);
           // Verificar si el token no ha expirado
           if (decoded.exp * 1000 > Date.now()) {
-            // Sin respuesta en el plazo la sesión sigue por comprobar: quien la espera ofrece reintentar
-            if (!(await wakeBackend())) return;
+            // Sin respuesta en el plazo la sesión sigue por comprobar: se hace en cuanto conteste algo
+            if (!(await wakeBackend())) await nextBackendAnswer();
             const res = await api.get('users/me/');
             setUser(res.data);
             setIsAuthenticated(true);

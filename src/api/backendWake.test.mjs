@@ -152,6 +152,20 @@ test('cada respuesta de la app cuenta como señal de vida', async () => {
   assert.equal(state.calls.length, 1);
 });
 
+test('quien se quedó sin respuesta en el plazo se entera de la siguiente', async () => {
+  const { state, wake } = fakeRender();
+  let answered = false;
+  wake.nextAnswer().then(() => { answered = true; });
+
+  await Promise.resolve();
+  assert.equal(answered, false);
+  assert.equal(state.calls.length, 0); // esperar no pregunta nada
+
+  wake.noteAnswer();
+  await Promise.resolve();
+  assert.equal(answered, true);
+});
+
 test('tras markAsleep vuelve a preguntar', async () => {
   const { state, wake } = fakeRender();
   await wake.wait();

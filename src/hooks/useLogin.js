@@ -24,7 +24,7 @@ export const useLogin = () => {
     try {
       // La espera la explica la propia pantalla (ServerWait), sin el aviso general encima
       if (!(await wakeBackend())) {
-        setError(t('errors.network'));
+        setError(`${t('serverWait.downTitle')}. ${t('serverWait.downText')}`);
         return;
       }
       const res = await login(email, password);

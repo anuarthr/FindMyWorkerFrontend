@@ -54,6 +54,9 @@ const waitForBackend = async () => {
  */
 export const wakeBackend = () => backend.wait();
 
+/** Se cumple con la próxima respuesta del backend, aunque el plazo de `wakeBackend` ya pasara */
+export const nextBackendAnswer = () => backend.nextAnswer();
+
 /** Cuándo empezó la espera en curso (Date.now), o null: lo enseña quien explica la espera */
 export const backendWaitingSince = () => backend.waitingSince();
 
