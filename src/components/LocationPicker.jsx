@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
 import Button from './ui/Button';
+import 'leaflet/dist/leaflet.css';
 // Side effect: configura el L.Icon.Default con los assets bundleados,
 // arreglando el marker roto en producción cuando no se pasa `icon` prop.
 import '../utils/mapIcons';

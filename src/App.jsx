@@ -1,23 +1,25 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthProvider';
 import { ChatProvider } from './context/ChatProvider';
 import { wakeBackend } from './api/axios';
 import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Dashboard from './pages/Dashboard';
-import UserProfile from './pages/UserProfile';
-import ChangePassword from './pages/ChangePassword';
 import ProtectedRoute from './components/ProtectedRoute';
+import ErrorBoundary from './components/admin/ErrorBoundary';
+import PageFailed from './components/common/PageFailed';
 import Loading from './components/ui/Loading';
 import FloatingChatManager from './components/chat/FloatingChatManager';
 
-// Rutas con dependencias pesadas (Leaflet, recharts, mapa de portfolio) se
-// cargan bajo demanda para reducir el bundle inicial.
+// Con la portada llega solo lo suyo; cada pantalla se carga al abrirla. Leaflet y
+// recharts, lo que más pesa, van con las pantallas que los usan.
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
+const ChangePassword = lazy(() => import('./pages/ChangePassword'));
 const SearchWorkers = lazy(() => import('./pages/SearchWorkers'));
 const Help = lazy(() => import('./pages/Help'));
 const Assistant = lazy(() => import('./pages/Assistant'));
@@ -34,6 +36,12 @@ const OrderDetail = lazy(() => import('./pages/OrderDetail'));
 
 const RouteFallback = () => <Loading className="min-h-screen" />;
 
+/** Si una pantalla no se pudo abrir, las demás siguen: «atrás» vuelve a la anterior */
+const PageBoundary = ({ children }) => {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname} fallback={<PageFailed />}>{children}</ErrorBoundary>;
+};
+
 function App() {
   // Empieza a despertar el backend al montar la app, mientras el usuario lee
   // la portada o el login: pregunta a /api/health/ hasta que contesta. Las
@@ -46,6 +54,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ChatProvider>
+          <PageBoundary>
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -199,6 +208,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>
+          </PageBoundary>
 
           <FloatingChatManager />
           <Toaster

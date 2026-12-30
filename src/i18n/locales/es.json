@@ -1515,7 +1515,11 @@
     "generic": "Ocurrió un error. Por favor inténtalo de nuevo.",
     "forbidden": "No tienes permiso para realizar esta acción.",
     "notFound": "Recurso no encontrado.",
-    "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo."
+    "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo.",
+    "pageFailed": "Esta pantalla no se pudo abrir",
+    "pageFailedText": "Puede que haya una versión nueva de la aplicación o que se cortara la conexión. Recarga la página para seguir.",
+    "reload": "Recargar",
+    "goHome": "Ir al inicio"
   },
   "serverWait": {
     "title": "Despertando el servidor",
