@@ -7,14 +7,18 @@
 import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import ClientHome from '../components/dashboard/ClientHome';
 import WorkerHome from '../components/dashboard/WorkerHome';
 import { Page } from '../components/ui/Page';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { isPlatformAdmin } from '../utils/roles';
 
 const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  useDocumentTitle(t('common.dashboard'));
 
   // Admin tiene su propio panel en /admin (con navbar y métricas). Si
   // un admin aterriza aquí (p.ej. tras login), lo redirigimos para que

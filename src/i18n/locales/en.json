@@ -20,7 +20,8 @@
     "next": "Next",
     "previous": "Previous",
     "retry": "Try again",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "dashboard": "My dashboard"
   },
   "clientHome": {
     "greeting": "What needs fixing, {{name}}?",

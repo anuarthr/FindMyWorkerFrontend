@@ -4,12 +4,14 @@ import Footer from '../components/common/Footer';
 import DemoAccounts from '../components/demo/DemoAccounts';
 import Alert from '../components/ui/Alert';
 import { DEMO_PASSWORD } from '../config/demoAccounts';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLogin } from '../hooks/useLogin';
 
 /** Entrada sin registro: se elige una cuenta de ejemplo y ya se está dentro */
 const Demo = () => {
   const { t } = useTranslation();
   const { enter, pending, error } = useLogin();
+  useDocumentTitle(t('demo.title'));
 
   return (
     <div className="min-h-screen flex flex-col bg-page">

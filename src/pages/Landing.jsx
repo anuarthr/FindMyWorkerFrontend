@@ -10,6 +10,7 @@ import { MEASURED_ON } from '../components/landing/measurements';
 import Button from '../components/ui/Button';
 import { buttonClass } from '../components/ui/buttonClass';
 import { REPOSITORIES } from '../config/constants';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { getDateLocale } from '../utils/orderHelpers';
 
 // Los cinco oficios que cubre la plataforma (OTHER no se anuncia).
@@ -27,6 +28,7 @@ const HEADING = 'text-2xl sm:text-3xl font-bold text-neutral-dark';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('landing.pageTitle'));
   // Mediodía, para que ninguna zona horaria la cambie de día
   const measuredOn = new Date(`${MEASURED_ON}T12:00:00`).toLocaleDateString(getDateLocale(i18n.language), { dateStyle: 'long' });
 

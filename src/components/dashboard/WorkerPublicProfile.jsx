@@ -7,6 +7,7 @@ import { listMyOrders } from '../../api/orders';
 import { getWorkerById } from '../../api/workers';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { canChatInStatus } from '../../utils/websocket';
@@ -23,6 +24,7 @@ import { Page, PageLoading } from '../ui/Page';
 
 /** Nombre, oficio y señales de confianza del trabajador */
 const WorkerSummary = ({ worker, name, t }) => {
+  useDocumentTitle(name);
   const userData = worker.user || worker;
   const rating = parseFloat(worker.average_rating || 0);
   // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.

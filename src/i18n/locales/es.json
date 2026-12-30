@@ -20,7 +20,8 @@
     "next": "Siguiente",
     "previous": "Anterior",
     "retry": "Reintentar",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "dashboard": "Mi panel"
   },
   "clientHome": {
     "greeting": "¿Qué necesitas arreglar, {{name}}?",

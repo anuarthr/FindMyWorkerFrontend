@@ -7,6 +7,12 @@ import es from './locales/es.json';
 
 const STORAGE_KEY = 'i18nextLng';
 
+// Un enlace compartido puede traer el idioma: `/?lang=en`
+const getLinkLanguage = () => {
+  const asked = new URLSearchParams(window.location.search).get('lang');
+  return ['es', 'en'].includes(asked) ? asked : null;
+};
+
 // Español salvo que la persona haya elegido inglés antes. El almacenamiento
 // puede estar bloqueado (modo privado): entonces el idioma dura lo que la visita.
 const getSavedLanguage = () => {
@@ -31,7 +37,7 @@ i18n
       es: { translation: es }
     },
     // Con `lng` el detector no decide el idioma, solo guarda el que se elige
-    lng: getSavedLanguage(),
+    lng: getLinkLanguage() ?? getSavedLanguage(),
     fallbackLng: 'es',
     detection: {
       lookupLocalStorage: STORAGE_KEY,

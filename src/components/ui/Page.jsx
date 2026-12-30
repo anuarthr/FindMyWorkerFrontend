@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import AppNavbar from '../common/AppNavbar';
 import Header from '../common/Header';
 import Loading from './Loading';
@@ -20,9 +21,10 @@ export const Page = ({ width = 'page', className = '', children }) => {
   );
 };
 
-/** Enlace de volver, título y acciones de la pantalla */
+/** Enlace de volver, título (también el de la pestaña) y acciones de la pantalla */
 export const PageHeader = ({ title, subtitle, backTo = '/dashboard', backLabel, actions }) => {
   const { t } = useTranslation();
+  useDocumentTitle(title);
 
   return (
     <header className="mb-6 sm:mb-8">
