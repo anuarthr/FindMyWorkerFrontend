@@ -5,11 +5,12 @@ import { formatNumber } from '../../../utils/dashboardHelpers';
  * Cantidades por categoría: una barra por fila y la cifra al lado, así que no
  * hace falta ni eje ni leyenda.
  * @param {{key: string, label: string, value: number}[]} items
- * @param {number} [total] - Si llega, junto a la cifra sale el porcentaje
+ * @param {number} [total] - Si llega, junto a la cifra sale el porcentaje y la barra llena es el total;
+ *   si no, la barra llena es la cantidad más alta
  */
 const BarList = ({ items, total }) => {
   const { i18n } = useTranslation();
-  const max = Math.max(...items.map((item) => item.value), 1);
+  const max = total > 0 ? total : Math.max(...items.map((item) => item.value), 1);
   // «66,7 %» en español y «66.7%» en inglés
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 });
 

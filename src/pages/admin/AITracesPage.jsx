@@ -112,7 +112,9 @@ const AITracesPage = () => {
         ) : data.results.length === 0 ? (
           <EmptyState
             title={t(isFiltered ? 'aiTraces.noMatches.title' : 'aiTraces.empty.title')}
-            action={isFiltered && <Button variant="secondary" to="/admin/ai-traces">{t('aiTraces.filters.clear')}</Button>}
+            action={isFiltered
+              ? <Button variant="secondary" to="/admin/ai-traces">{t('aiTraces.filters.clear')}</Button>
+              : <Button variant="secondary" to="/admin/ai-evaluations">{t('aiTraces.empty.action')}</Button>}
           >
             {t(isFiltered ? 'aiTraces.noMatches.text' : 'aiTraces.empty.text')}
           </EmptyState>

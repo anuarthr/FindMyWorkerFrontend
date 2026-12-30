@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
@@ -31,6 +31,19 @@ const ERROR_KEYS = {
 };
 
 const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
+
+/** Sin uso no hay cifras de producción, pero sí las de los casos de prueba */
+const NoUsage = ({ children }) => {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <p className="text-muted">{children}</p>
+      <Link to="/admin/ai-evaluations" className="inline-flex items-center min-h-11 font-semibold text-primary hover:underline">
+        {t('aiQuality.seeEvaluations')}
+      </Link>
+    </Card>
+  );
+};
 
 /** Fechas y versión del prompt. Se aplican al pulsar, no a cada tecla. */
 const Filters = ({ applied, versions, currentVersion, loading, onApply }) => {
@@ -109,7 +122,7 @@ const IntakeSection = ({ data, fmt }) => {
       <SectionHeading id="ai-intake" title={t('aiQuality.intake.title')} description={t('aiQuality.intake.description')} />
 
       {calls === 0 ? (
-        <Card><p className="text-muted">{t('aiQuality.intake.empty')}</p></Card>
+        <NoUsage>{t('aiQuality.intake.empty')}</NoUsage>
       ) : (
         <>
           <StatStrip className="grid-cols-2 lg:grid-cols-4">
@@ -137,7 +150,7 @@ const IntakeSection = ({ data, fmt }) => {
             />
           </StatStrip>
 
-          <div className="grid lg:grid-cols-2 gap-6 items-start">
+          <div className="grid lg:grid-cols-2 gap-6">
             <Card titleAs="h3" title={t('aiQuality.sources.title')} description={t('aiQuality.sources.description')}>
               <BarList
                 total={calls}
@@ -253,7 +266,7 @@ const SearchSection = ({ search, fmt }) => {
       <SectionHeading id="ai-search" title={t('aiQuality.search.title')} description={t('aiQuality.search.description')} />
 
       {search.total_queries === 0 ? (
-        <Card><p className="text-muted">{t('aiQuality.search.empty')}</p></Card>
+        <NoUsage>{t('aiQuality.search.empty')}</NoUsage>
       ) : (
         <>
           <StatStrip className="grid-cols-2 lg:grid-cols-4">

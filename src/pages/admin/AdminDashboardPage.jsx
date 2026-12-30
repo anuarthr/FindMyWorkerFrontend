@@ -46,7 +46,7 @@ const Metrics = ({ data }) => {
         />
       </StatStrip>
 
-      <div className="grid lg:grid-cols-2 gap-6 items-start">
+      <div className="grid lg:grid-cols-2 gap-6">
         <Card title={t('adminDashboard.userDistribution')}>
           <BarList
             total={users.total}
