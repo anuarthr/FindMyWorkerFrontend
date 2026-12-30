@@ -251,8 +251,7 @@
     "requestNew": "Request a new link"
   },
   "admin": {
-    "dashboardTitle": "Verify workers",
-    "dashboardSubtitle": "Check each profile before it can receive requests.",
+    "dashboardTitle": "Administration",
     "emptyStateTitle": "Nothing pending",
     "emptyStateBody": "No workers waiting for verification.",
     "statusDefined": "Location set",
@@ -271,7 +270,15 @@
     "pendingRequests_other": "{{count}} profiles to check",
     "aiQualityBtn": "AI quality",
     "aiGatewayBtn": "Model gateway",
-    "aiTracesBtn": "AI traces"
+    "aiTracesBtn": "AI traces",
+    "verifyDescription": "Until you approve a profile, clients cannot hire that worker.",
+    "panelsTitle": "Panels",
+    "metricsAbout": "Users, orders and income of the platform.",
+    "aiEvaluationsBtn": "AI measurements",
+    "aiEvaluationsAbout": "How often each AI feature is right on test cases, and what it is compared with.",
+    "aiQualityAbout": "Who answered in production, how long it took and how often the rules had to step in.",
+    "aiGatewayAbout": "Which models there are, how much quota is left and which one is asked first.",
+    "aiTracesAbout": "Every answer of the AI, step by step."
   },
   "editProfile": {
     "title": "Edit professional profile",
@@ -789,7 +796,7 @@
   },
   "adminDashboard": {
     "title": "Metrics",
-    "verifications": "Verifications",
+    "verifications": "Administration",
     "lastUpdate": "Updated {{when}}",
     "refresh": "Refresh",
     "totalUsers": "Users",
@@ -962,7 +969,8 @@
     "errors": {
       "badRange": "Check the dates: the server did not accept that range.",
       "serverError": "We could not load the AI figures."
-    }
+    },
+    "seeEvaluations": "See what was measured with test cases"
   },
   "aiGateway": {
     "title": "Model gateway",
@@ -1162,7 +1170,8 @@
     },
     "empty": {
       "title": "There are no traces yet",
-      "text": "Every answer of “Tell me what is wrong”, of the hiring assistant, of the help and of “What did we agree on?” leaves one."
+      "text": "Every answer of “Tell me what is wrong”, of the hiring assistant, of the help and of “What did we agree on?” leaves one.",
+      "action": "See the measurements"
     },
     "noMatches": {
       "title": "No answers with those filters",
@@ -1461,6 +1470,178 @@
       "mamatoco": "Mamatoco",
       "bastidas": "Bastidas"
     }
+  },
+  "aiEvaluations": {
+    "title": "AI measurements",
+    "subtitle": "What each feature got right on stored test cases, including what did not turn out better. This page does not depend on usage: the figures are in the repository.",
+    "empty": "The server has no stored measurements.",
+    "loadError": "We could not load the measurements.",
+    "inUse": "In use",
+    "baseline": "what the others are compared with",
+    "outOf": "{{value}} of {{total}}",
+    "heldOut": "cases not used for tuning",
+    "notHeldOut": "cases it was tuned with",
+    "lessIsBetter": "less is better",
+    "caveatsTitle": "Where the figure comes from",
+    "measuredOn": "Last measured on {{date}}.",
+    "noDate": "The repository does not say when it was measured.",
+    "readDocs": "How it was measured",
+    "newTab": "(opens in a new tab)",
+    "more": "Other measures",
+    "comparisonsTitle": "Compared with each other",
+    "verdict": {
+      "better": "better, and unlikely to be chance",
+      "worse": "worse, and unlikely to be chance",
+      "unproven": "the difference may be chance"
+    },
+    "caveats": {
+      "simulated": "It is an invented day, not real usage of the application.",
+      "tuned": "These are the same cases it was tuned with: on others it may do worse.",
+      "writtenByModel": "A language model wrote the cases and no person has reviewed them.",
+      "writtenByAuthor": "The cases were written by the same person who designed the rule that scores them.",
+      "gradedByModel": "A language model decided which answers were right.",
+      "live": "The model answered only once, and only the result of that run was kept.",
+      "recorded": "The model answered only once: its answers were kept and are graded again.",
+      "repeated": "The automated tests repeat it on every change.",
+      "notRepeated": "The automated tests cannot repeat it."
+    },
+    "units": {
+      "queries_one": "{{value}} search",
+      "queries_other": "{{value}} searches",
+      "descriptions_one": "{{value}} description",
+      "descriptions_other": "{{value}} descriptions",
+      "scenarios_one": "{{value}} conversation",
+      "scenarios_other": "{{value}} conversations",
+      "verdicts_one": "{{value}} answer",
+      "verdicts_other": "{{value}} answers",
+      "questions_one": "{{value}} question",
+      "questions_other": "{{value}} questions",
+      "chats_one": "{{value}} chat",
+      "chats_other": "{{value}} chats",
+      "texts_one": "{{value}} text",
+      "texts_other": "{{value}} texts",
+      "reviews_one": "{{value}} review",
+      "reviews_other": "{{value}} reviews",
+      "complaints_one": "{{value}} complaint",
+      "complaints_other": "{{value}} complaints",
+      "requests_one": "{{value}} request",
+      "requests_other": "{{value}} requests",
+      "turns_one": "{{value}} message",
+      "turns_other": "{{value}} messages",
+      "conversations_one": "{{value}} conversation",
+      "conversations_other": "{{value}} conversations"
+    },
+    "metrics": {
+      "ndcg_at_5": "Order of the first five (NDCG@5, 1 is perfect)",
+      "trade_accuracy": "Gets the trade right",
+      "urgency_accuracy": "Gets the urgency right",
+      "scope_accuracy": "Recognises whether it is a job for the home",
+      "scenarios_completed": "Conversations that end as they should",
+      "verdicts_right": "Says correctly whether a worker meets what was asked",
+      "recall_at_5": "Of the useful passages, how many are among the first five",
+      "answered": "Answers when there is an answer",
+      "silent_without_answer": "Stays silent when there is none",
+      "answers_right": "Answers the question correctly",
+      "answers_fully_supported": "Every sentence is in the passages it cites",
+      "agreements_right": "Agreements it finds",
+      "agreements_made_up": "Agreements it makes up",
+      "chats_without_errors": "Chats read without a single mistake",
+      "macro_f1": "Average score across categories (macro F1, 1 is perfect)",
+      "complaints_read_as_praise": "Complaints read as praise",
+      "answered_by_a_model": "Requests answered by a model, not by the rules",
+      "prompt_tokens": "Tokens in the next call to the model",
+      "facts_kept": "Facts of the conversation still present",
+      "last_answers_right": "Last message answered correctly"
+    },
+    "results": {
+      "rules": "Rules",
+      "words": "By words",
+      "vectors": "By meaning (vectors)",
+      "model": "Model"
+    },
+    "worker_search": {
+      "name": "Worker search",
+      "what": "Ranks workers by what the client writes.",
+      "results": {
+        "tfidf": "Words only",
+        "hybrid": "Words, trade and rating",
+        "tfidf_vectors": "Words and vectors",
+        "hybrid_vectors": "Words, trade, rating and vectors",
+        "hybrid_trade_vectors": "Words, trade and rating, with the vectors inside the score"
+      }
+    },
+    "problem_intake": {
+      "name": "“Tell me what’s wrong”",
+      "what": "Takes the trade, the urgency and the job from what the client writes."
+    },
+    "hiring_agent": {
+      "name": "Hiring assistant",
+      "what": "Talks, searches for workers and shows options with what their reviews say."
+    },
+    "help_retrieval": {
+      "name": "Help: finding the passage",
+      "what": "Searches the help texts for the one that answers the question.",
+      "results": {
+        "hybrid": "Words and vectors"
+      }
+    },
+    "help_answers": {
+      "name": "Help: written answer",
+      "what": "Writes the answer from the passages found and cites where each sentence comes from.",
+      "results": {
+        "search": "Only the passages, nothing written",
+        "search_then_model": "Model, if the search thinks there is an answer",
+        "model": "Model, always"
+      }
+    },
+    "chat_agreements": {
+      "name": "“What did we agree on?”",
+      "what": "Reads the chat of an order and takes out the date, the price and whatever else was agreed.",
+      "results": {
+        "model": "Model, helped by the rules",
+        "model_without_rules": "Model, without that help",
+        "model_without_checks": "Model, without checking its answer"
+      }
+    },
+    "trade_classifier": {
+      "name": "Trade classifier",
+      "what": "A small model trained in the project that picks the trade of a text.",
+      "results": {
+        "classifier": "Model trained here"
+      }
+    },
+    "review_aspects": {
+      "name": "Reading reviews",
+      "what": "Says what a review tells about punctuality, cleanliness, manners and honesty.",
+      "results": {
+        "trained_model": "Model trained here",
+        "both": "Both together"
+      }
+    },
+    "model_gateway": {
+      "name": "Model gateway",
+      "what": "When a model fails or runs out of quota, it asks another one.",
+      "results": {
+        "no_fallback": "A single model",
+        "priority": "In order of preference",
+        "round_robin": "Taking turns",
+        "most_quota_left": "The one with most quota left",
+        "lowest_latency": "The fastest one"
+      }
+    },
+    "agent_memory": {
+      "name": "Assistant memory",
+      "what": "Decides which part of a long conversation is sent to the model again.",
+      "results": {
+        "whole_log": "The whole conversation",
+        "without_results": "Without what the tools returned",
+        "app": "What the application sends",
+        "notes": "Notes of the old messages",
+        "last_two_turns": "Only the last two messages"
+      }
+    },
+    "compared": "“{{name}}” against “{{against}}”: {{verdict}}.",
+    "promptVersion": "prompt {{version}}"
   },
   "validation": {
     "minLength": "Must be at least {{count}} characters",

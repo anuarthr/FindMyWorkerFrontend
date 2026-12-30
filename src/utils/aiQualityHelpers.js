@@ -20,6 +20,7 @@ export const makeFormatters = (language, missingLabel) => {
   const locale = getDateLocale(language);
   const count = new Intl.NumberFormat(locale);
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const score = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   // Como BarList: «66,7 %» en español y «66.7%» en inglés
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
   const seconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -32,6 +33,8 @@ export const makeFormatters = (language, missingLabel) => {
     whole: (value) => (missing(value) ? missingLabel : count.format(Math.round(value))),
     decimal: (value) => (missing(value) ? missingLabel : decimal.format(value)),
     percent: (value) => (missing(value) ? missingLabel : percent.format(value)),
+    /** Una nota de 0 a 1: siempre con tres decimales, para que se puedan comparar */
+    score: (value) => (missing(value) ? missingLabel : score.format(value)),
     compact: (value) => compact.format(value),
     /** Milisegundos: «850 ms» por debajo del segundo y «2,8 s» por encima */
     duration: (ms) => {
