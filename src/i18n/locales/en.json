@@ -1545,9 +1545,88 @@
     "step3Title": "Pay when it is done",
     "step3Desc": "Payment is held and released when you confirm the job was done well.",
     "demoTitle": "See it from the inside",
-    "demoText": "Log in with a sample account: a client with requests and reviews, or a plumber with a portfolio.",
+    "demoText": "Pick a sample account: a client with requests and reviews, a plumber with a portfolio, or the administrator, with the dashboards that measure the AI.",
     "demoCta": "Open the demo",
-    "portfolioNote": "Portfolio project: payments are simulated."
+    "portfolioNote": "Portfolio project: payments are simulated.",
+    "pageTitle": "Tradespeople in Santa Marta",
+    "demoNote": "The demo needs no sign-up.",
+    "recordingNote": "Conversation recorded in Spanish with {{model}} on December 22, 2026, with made-up people, and translated here. Rates are in Colombian pesos. The top-rated plumber comes last, because a review says he arrived late. It also gets one wrong: Marta does have a review about it, “took a while to arrive”.",
+    "ai": {
+      "title": "What the AI does, and how well",
+      "intro": "Every feature was measured on test cases and compared with a simpler version. The cases are made up and most were written by Claude, a language model: they tell whether a change helps or hurts, not how the app would do with real clients.",
+      "limitTitle": "What it does not prove",
+      "measuredOn": "In red, what the app uses. Measured on {{date}} with each model's saved answers; live runs carry their own date.",
+      "outOf": "{{value}} of {{total}}",
+      "percent": "{{value}}%",
+      "by": {
+        "rules": "Rules, no model",
+        "words": "Words only",
+        "ours": "Words, trade, rating and distance"
+      },
+      "agent": {
+        "name": "Hiring assistant",
+        "what": "An agent that searches, reads reviews and suggests up to three people, each with the review behind it. It cannot hire, pay or cancel.",
+        "metric": "Requests solved",
+        "limit": "How it does with new requests: its instructions were tuned on these same ones. It is a single live run, on December 22, 2026."
+      },
+      "intake": {
+        "name": "Tell me what's wrong",
+        "what": "Turns “my kitchen sink is blocked” into a trade, an urgency and the words to search with. It reads Spanish.",
+        "metric": "Trades identified",
+        "limit": "That it finds better people: with the search the app uses, the text as written gives almost the same. It is a single run, on December 15, 2026."
+      },
+      "search": {
+        "name": "Search",
+        "what": "You write what you need and it puts the best match first.",
+        "metric": "Order of the top five (NDCG@5, from 0 to 1)",
+        "limit": "That a real client would agree: the 40 queries, the workers and the rule that scores them came from the same hand. Distance is not measured."
+      },
+      "help": {
+        "name": "Help with sources (RAG)",
+        "what": "Answers with linked passages from the help and from the Colombian consumer statute, or says it found nothing.",
+        "metric": "Useful passages found in the top five",
+        "limit": "That it answers everything: out of 30 questions, it says it found nothing in 7 of the 10 with no answer, but also in 7 of the 20 that have one."
+      },
+      "agreements": {
+        "name": "What did we agree on?",
+        "what": "Reads the chat of an order and picks out the price, the day, the time and the materials, each with the messages that prove it.",
+        "metric": "Agreements read correctly",
+        "limit": "That the model reads better: a gap like this comes up by chance about 3 times in 10. That is why the app uses the rules."
+      }
+    },
+    "behind": {
+      "title": "What is behind it",
+      "stack": "Built with Django, PostgreSQL (PostGIS and pgvector), React and WebSockets, on free plans.",
+      "code_backend": "Backend and AI code",
+      "code_web": "Web code",
+      "gateway": {
+        "name": "Model gateway",
+        "what": "Looks after each model's quota and tries the next one when one fails. If none is left, the rules answer."
+      },
+      "memory": {
+        "name": "Conversation memory",
+        "what": "Lives in PostgreSQL, and each message goes out with what fits in a token budget."
+      },
+      "traces": {
+        "name": "OpenTelemetry traces",
+        "what": "The steps, time and tokens of every answer, without storing any text."
+      },
+      "filters": {
+        "name": "Filters before the model",
+        "what": "They cover the phone numbers, emails and addresses they recognize and, except in the help, remove sentences that try to give the model orders."
+      },
+      "mcp": {
+        "name": "MCP server",
+        "what": "Five tools for an AI assistant to search, read reviews and request a service with permission."
+      },
+      "evals": {
+        "name": "Evaluations in CI",
+        "what": "The measurements that call no model run again on every change, and a change that makes one worse does not pass."
+      }
+    },
+    "step1Example": "The kitchen sink is blocked and the water won't go down",
+    "held": "Payment held",
+    "heldFor": "{{hours}} hours at {{rate}}"
   },
   "demo": {
     "title": "Go in with a sample account",
@@ -1564,14 +1643,20 @@
     "login": "Log in",
     "register": "Sign up",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "ai": "The AI, measured",
+    "dashboard": "Go to my dashboard",
+    "sections": "Home page sections"
   },
   "footer": {
     "tagline": "Trusted tradespeople in Santa Marta.",
     "platform": "Platform",
     "login": "Log in",
     "register": "Sign up",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "demo": "Demo",
+    "code_backend": "Backend code",
+    "code_web": "Web code"
   },
   "photo": {
     "choose": "Choose a photo",

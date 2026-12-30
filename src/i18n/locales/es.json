@@ -1545,9 +1545,88 @@
     "step3Title": "Paga al terminar",
     "step3Desc": "El pago queda en garantía y se libera cuando confirmas que el trabajo quedó bien.",
     "demoTitle": "Míralo por dentro",
-    "demoText": "Entra con una cuenta de ejemplo: un cliente con solicitudes y reseñas, o un plomero con su portafolio.",
+    "demoText": "Elige una cuenta de ejemplo: un cliente con solicitudes y reseñas, un plomero con su portafolio o el administrador, con los paneles que miden la IA.",
     "demoCta": "Entrar a la demo",
-    "portfolioNote": "Proyecto de portafolio: los pagos son simulados."
+    "portfolioNote": "Proyecto de portafolio: los pagos son simulados.",
+    "pageTitle": "Gente de oficio en Santa Marta",
+    "demoNote": "La demo no pide registro.",
+    "recordingNote": "Conversación grabada con {{model}} el 22 de diciembre de 2026, con personas inventadas. El mejor calificado queda de último, porque una reseña dice que llegó tarde. También se equivoca: Marta sí tiene una reseña que lo cuenta, «Se demoró un poco en llegar».",
+    "ai": {
+      "title": "Qué hace la IA, y qué tan bien",
+      "intro": "Cada función se midió con casos de prueba y se comparó con una versión más simple. Los casos son inventados y la mayoría los escribió Claude, un modelo de lenguaje: dicen si un cambio ayuda o estorba, no cómo le iría a la aplicación con clientes reales.",
+      "limitTitle": "Lo que no demuestra",
+      "measuredOn": "En rojo, lo que usa la aplicación. Medido el {{date}} con las respuestas guardadas de cada modelo; las pruebas en vivo llevan su propia fecha.",
+      "outOf": "{{value}} de {{total}}",
+      "percent": "{{value}} %",
+      "by": {
+        "rules": "Reglas, sin modelo",
+        "words": "Solo palabras",
+        "ours": "Palabras, oficio, calificación y distancia"
+      },
+      "agent": {
+        "name": "Asistente para contratar",
+        "what": "Un agente que busca, lee reseñas y propone hasta tres personas, cada una con la reseña que lo sostiene. No puede contratar, pagar ni cancelar.",
+        "metric": "Pedidos resueltos",
+        "limit": "Cómo le va con pedidos nuevos: sus instrucciones se ajustaron con estos mismos. Es una sola prueba en vivo, del 22 de diciembre de 2026."
+      },
+      "intake": {
+        "name": "Cuéntame qué pasa",
+        "what": "Convierte «se me tapó el lavaplatos» en un oficio, una urgencia y las palabras para buscar.",
+        "metric": "Oficios acertados",
+        "limit": "Que así se encuentre a mejor gente: con el buscador de la aplicación, el texto tal cual da casi lo mismo. Es una sola prueba, del 15 de diciembre de 2026."
+      },
+      "search": {
+        "name": "Búsqueda",
+        "what": "Escribes lo que necesitas y pone primero a quien mejor encaja.",
+        "metric": "Orden de los cinco primeros (NDCG@5, de 0 a 1)",
+        "limit": "Que un cliente real estaría de acuerdo: las 40 consultas, los trabajadores y la regla que los puntúa salieron de la misma mano. La distancia no se mide."
+      },
+      "help": {
+        "name": "Ayuda con fuentes (RAG)",
+        "what": "Contesta con pasajes enlazados de la ayuda y del Estatuto del Consumidor, o dice que no encontró nada.",
+        "metric": "Pasajes que sirven, entre los cinco primeros",
+        "limit": "Que lo conteste todo: en 30 preguntas, dice que no encontró nada en 7 de las 10 que no tienen respuesta, pero también en 7 de las 20 que sí."
+      },
+      "agreements": {
+        "name": "¿Qué acordamos?",
+        "what": "Lee el chat de una orden y saca el precio, el día, la hora y los materiales, cada uno con los mensajes que lo prueban.",
+        "metric": "Acuerdos bien leídos",
+        "limit": "Que el modelo lea mejor: una diferencia así sale por azar unas 3 veces de cada 10. Por eso la aplicación usa las reglas."
+      }
+    },
+    "behind": {
+      "title": "Lo que hay detrás",
+      "stack": "Hecho con Django, PostgreSQL (PostGIS y pgvector), React y WebSockets, en planes gratuitos.",
+      "code_backend": "Código del backend y la IA",
+      "code_web": "Código de la web",
+      "gateway": {
+        "name": "Pasarela de modelos",
+        "what": "Cuida la cuota de cada modelo y prueba con el siguiente si uno falla. Si no queda ninguno, contestan las reglas."
+      },
+      "memory": {
+        "name": "Memoria de la conversación",
+        "what": "Vive en PostgreSQL y cada mensaje sale con lo que cabe en un presupuesto de tokens."
+      },
+      "traces": {
+        "name": "Trazas con OpenTelemetry",
+        "what": "Los pasos, el tiempo y los tokens de cada respuesta, sin guardar ningún texto."
+      },
+      "filters": {
+        "name": "Filtros antes del modelo",
+        "what": "Tapan los teléfonos, correos y direcciones que reconocen y, menos en la ayuda, quitan las frases que intentan darle órdenes al modelo."
+      },
+      "mcp": {
+        "name": "Servidor MCP",
+        "what": "Cinco herramientas para que un asistente de IA busque, lea reseñas y pida un servicio con permiso."
+      },
+      "evals": {
+        "name": "Evaluaciones en CI",
+        "what": "Las medidas que no llaman a un modelo se repiten con cada cambio, y si una empeora el cambio no pasa."
+      }
+    },
+    "step1Example": "Se me tapó el lavaplatos y el agua no baja",
+    "held": "Pago en garantía",
+    "heldFor": "{{hours}} horas a {{rate}}"
   },
   "demo": {
     "title": "Entra con una cuenta de ejemplo",
@@ -1564,14 +1643,20 @@
     "login": "Iniciar sesión",
     "register": "Crear cuenta",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "ai": "La IA, medida",
+    "dashboard": "Ir a mi panel",
+    "sections": "Secciones de la portada"
   },
   "footer": {
     "tagline": "Oficios de confianza en Santa Marta.",
     "platform": "Plataforma",
     "login": "Iniciar sesión",
     "register": "Crear cuenta",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "demo": "Demo",
+    "code_backend": "Código del backend",
+    "code_web": "Código de la web"
   },
   "photo": {
     "choose": "Elige una foto",
