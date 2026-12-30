@@ -6,6 +6,16 @@
 import api from './axios';
 import i18n from '../i18n';
 
+/** La reseña de una orden terminada, o null si el cliente todavía no la ha escrito */
+export const getOrderReview = async (orderId) => {
+  try {
+    return (await api.get(`/orders/${orderId}/review/`)).data;
+  } catch (error) {
+    if (error.response?.status === 404) return null;
+    throw error;
+  }
+};
+
 /**
  * Crear una evaluación para una orden completada
  * 

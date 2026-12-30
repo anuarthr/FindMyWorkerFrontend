@@ -1,22 +1,25 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import WorkerMap from './WorkerMap';
 import FiltersSidebar from './FiltersSidebar';
 import WorkerCard from './WorkerCard';
-import ClientOrders from './ClientOrders';
 import { EMPTY_FILTERS, countFilters } from './workerFilters';
 import { WorkerGridSkeleton } from '../common/Skeletons';
+import OpenOrders from '../orders/OpenOrders';
 import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import { controlClass } from '../ui/controlClass';
 import EmptyState from '../ui/EmptyState';
-import { isAgentOn } from '../../api/agent';
+import Loading from '../ui/Loading';
 import { getWorkers } from '../../api/workers';
+import { useAgentOn } from '../../hooks/useAgentOn';
 import { savedConversation } from '../../utils/agentConversation';
 import { loadClientLocation } from '../../utils/clientLocation';
+
+// El mapa trae Leaflet, que pesa más que el resto del inicio: se baja al pedirlo
+const WorkerMap = lazy(() => import('./WorkerMap'));
 
 /**
  * Ubicación por defecto (Santa Marta, Colombia)
@@ -58,19 +61,7 @@ const ClientHome = ({ user }) => {
   // Con qué se pidió la lista que se ve, para pedir igual la página siguiente
   const searched = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
-  // El asistente solo se ofrece si el backend lo tiene encendido
-  const [assistantLabel, setAssistantLabel] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    isAgentOn().then(
-      (isOn) => {
-        if (active && isOn) setAssistantLabel(savedConversation(user?.id) ? 'clientHome.assistantResume' : 'clientHome.assistantCta');
-      },
-      () => {}
-    );
-    return () => { active = false; };
-  }, [user?.id]);
+  const hasAssistant = useAgentOn();
 
   const handleRetry = useCallback(() => {
     setFetchError(false);
@@ -193,7 +184,11 @@ const ClientHome = ({ user }) => {
         <p className="mt-2 text-muted max-w-prose">{t('clientHome.intakeHint')}</p>
         <div className="mt-4 flex flex-col sm:flex-row gap-3">
           <Button to="/search-workers">{t('clientHome.intakeCta')}</Button>
-          {assistantLabel && <Button variant="secondary" to="/assistant">{t(assistantLabel)}</Button>}
+          {hasAssistant && (
+            <Button variant="secondary" to="/assistant">
+              {t(savedConversation(user?.id) ? 'clientHome.assistantResume' : 'clientHome.assistantCta')}
+            </Button>
+          )}
         </div>
         <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
           {t('clientHome.helpHint')}
@@ -202,6 +197,8 @@ const ClientHome = ({ user }) => {
           </Link>
         </p>
       </section>
+
+      <OpenOrders isClient />
 
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         <FiltersSidebar
@@ -254,7 +251,9 @@ const ClientHome = ({ user }) => {
             ) : viewMode === 'map' ? (
               <>
                 <div className="h-[60vh] min-h-[22rem] rounded-xl overflow-hidden border border-line bg-neutral-light">
-                  <WorkerMap workers={workers} userLocation={userLocation} />
+                  <Suspense fallback={<Loading className="h-full" />}>
+                    <WorkerMap workers={workers} userLocation={userLocation} />
+                  </Suspense>
                 </div>
                 <p className="mt-2 text-sm text-muted">{t('workerMap.areaNote')}</p>
               </>
@@ -284,8 +283,6 @@ const ClientHome = ({ user }) => {
           </div>
         </section>
       </div>
-
-      <ClientOrders />
     </div>
   );
 };

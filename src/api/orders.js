@@ -1,3 +1,4 @@
+import { allPages } from './allPages';
 import api from './axios';
 
 /**
@@ -53,20 +54,11 @@ export const createServiceOrder = async ({ worker, description, recommendation_l
 };
 
 /**
- * Obtiene la lista de órdenes del usuario actual
- * @param {string|null} status - Filtrar por estado de la orden (opcional)
- * @returns {Promise<Array>} Lista de órdenes
+ * Todas las órdenes de quien tiene la sesión, de la más nueva a la más vieja
+ * @returns {Promise<Array>}
  */
-export const listMyOrders = async (status = null) => {
-  try {
-    const params = status ? { status } : {};
-    const response = await api.get('/orders/list/', { params });
-    return response.data;
-  } catch (error) {
-    console.error('Error al obtener órdenes:', error);
-    throw error;
-  }
-};
+export const listMyOrders = () =>
+  allPages(async (page) => (await api.get('/orders/list/', { params: { page, page_size: 100 } })).data);
 
 /**
  * Obtiene los detalles completos de una orden específica
@@ -82,6 +74,9 @@ export const getOrderDetail = async (orderId) => {
     throw error;
   }
 };
+
+/** La cuenta de una orden: horas aprobadas y por aprobar, lo que suman y el total */
+export const getPriceSummary = async (orderId) => (await api.get(`/orders/${orderId}/price-summary/`)).data;
 
 /**
  * Actualiza el estado de una orden

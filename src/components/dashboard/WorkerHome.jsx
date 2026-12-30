@@ -4,12 +4,12 @@ import { useTranslation, Trans } from 'react-i18next';
 import api from '../../api/axios';
 import { useWorkerStats } from '../../hooks/useWorkerStats';
 import { formatPesos, getProfessionLabel } from '../../utils/profileHelpers';
+import OpenOrders from '../orders/OpenOrders';
 import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
 import { PageHeader } from '../ui/Page';
 import { Stat, StatStrip } from '../ui/Stats';
-import WorkerOrders from './WorkerOrders';
 
 /** Panel del trabajador: estado de su perfil, sus cifras y sus órdenes */
 const WorkerHome = ({ user }) => {
@@ -55,12 +55,6 @@ const WorkerHome = ({ user }) => {
               </span>
             ) : t('workerHome.subtitle')
           }
-          actions={(
-            <>
-              <Button variant="secondary" to="/profile/edit">{t('workerHome.edit')}</Button>
-              <Button variant="secondary" to="/worker/portfolio">{t('workerHome.myPortfolio')}</Button>
-            </>
-          )}
         />
 
         {!hasData && (
@@ -103,7 +97,7 @@ const WorkerHome = ({ user }) => {
         </StatStrip>
       )}
 
-      {isVerified && hasData && <WorkerOrders />}
+      {isVerified && hasData && <OpenOrders isClient={false} />}
     </div>
   );
 };

@@ -106,9 +106,7 @@ const WorkerPublicProfile = () => {
     }
     setMessageLoading(true);
     try {
-      const data = await listMyOrders();
-      const orders = Array.isArray(data) ? data : (data?.results || data?.data || []);
-      const active = orders.find((order) =>
+      const active = (await listMyOrders()).find((order) =>
         canChatInStatus(order.status) && String(order.worker ?? order.worker_id ?? '') === String(id)
       );
       if (active) {
@@ -127,7 +125,9 @@ const WorkerPublicProfile = () => {
 
   const handleHiringClose = (order) => {
     setIsHiringModalOpen(false);
-    if (order) toast.success(t('hiringModal.sent'));
+    if (!order) return;
+    toast.success(t('hiringModal.sent'));
+    navigate(`/orders/${order.id}`);
   };
 
   if (loading) return <PageLoading />;

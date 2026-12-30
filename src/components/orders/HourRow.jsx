@@ -2,8 +2,10 @@
  * Componentes compartidos para visualización de horas de trabajo
  */
 
+import { useRef } from 'react';
 import { Pencil, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useFocusAfter } from '../../hooks/useFocusAfter';
 import { formatDay } from '../../utils/orderHelpers';
 import { formatPesos } from '../../utils/profileHelpers';
 import Button from '../ui/Button';
@@ -43,9 +45,12 @@ export const PaymentAmount = ({ amount }) => (
 export const ApprovalActions = ({ hour, isApproving, onApprove }) => {
   const { t } = useTranslation();
   const approved = hour.approved_by_client;
+  const buttonRef = useRef(null);
+  useFocusAfter(isApproving, buttonRef);
 
   return (
     <Button
+      ref={buttonRef}
       variant={approved ? 'quiet' : 'confirm'}
       className="px-4 text-sm"
       loading={isApproving}

@@ -6,6 +6,7 @@ import { useChat } from '../../context/ChatContext';
 import { useDropdown } from '../../hooks/useDropdown';
 import { listMyOrders } from '../../api/orders';
 import { canChatInStatus, formatMessageTime } from '../../utils/websocket';
+import { isClientOf } from '../../utils/nextStep';
 import { getAvatarUrl } from '../../utils/profileHelpers';
 import { getStatusLabel } from '../../utils/orderHelpers';
 import Loading from '../ui/Loading';
@@ -85,9 +86,8 @@ const ConversationList = ({ onOpen }) => {
   useEffect(() => {
     let cancelled = false;
     listMyOrders()
-      .then((data) => {
-        const list = Array.isArray(data) ? data : data?.results || data?.data || [];
-        if (!cancelled) setOrders(list.filter((order) => canChatInStatus(order.status)));
+      .then((all) => {
+        if (!cancelled) setOrders(all.filter((order) => canChatInStatus(order.status)));
       })
       .catch((err) => {
         console.error('Error cargando los mensajes:', err);
@@ -106,7 +106,7 @@ const ConversationList = ({ onOpen }) => {
         <Conversation
           key={order.id}
           order={order}
-          isClient={user?.role === 'CLIENT'}
+          isClient={isClientOf(order, user)}
           isCurrent={activeChat?.orderId === order.id}
           unreadCount={unread.byOrder[String(order.id)] || 0}
           onOpen={onOpen}
