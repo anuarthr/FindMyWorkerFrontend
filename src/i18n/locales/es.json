@@ -1549,6 +1549,16 @@
     "demoCta": "Entrar a la demo",
     "portfolioNote": "Proyecto de portafolio: los pagos son simulados."
   },
+  "demo": {
+    "title": "Entra con una cuenta de ejemplo",
+    "subtitle": "No hay que registrarse ni escribir nada. Las personas son inventadas y los pagos, simulados.",
+    "try_client": "Busca con tus palabras, pídele opciones al asistente, chatea y paga una orden.",
+    "try_plumber": "El otro lado: perfil, portafolio, solicitudes y horas de trabajo.",
+    "try_electrician": "Una trabajadora con un trabajo ya pagado, en garantía.",
+    "try_painter": "Un trabajador con un trabajo todavía sin pagar.",
+    "try_admin": "Las métricas y los paneles de la IA: calidad, modelos, cuota y trazas.",
+    "shared": "Son cuentas compartidas: lo que hagas lo verán otras visitas."
+  },
   "header": {
     "howItWorks": "Cómo funciona",
     "login": "Iniciar sesión",

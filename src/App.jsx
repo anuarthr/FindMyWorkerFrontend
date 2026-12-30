@@ -13,6 +13,7 @@ import FloatingChatManager from './components/chat/FloatingChatManager';
 
 // Con la portada llega solo lo suyo; cada pantalla se carga al abrirla. Leaflet y
 // recharts, lo que más pesa, van con las pantallas que los usan.
+const Demo = lazy(() => import('./pages/Demo'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
@@ -58,6 +59,7 @@ function App() {
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Landing />} />
+            <Route path="/demo" element={<Demo />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

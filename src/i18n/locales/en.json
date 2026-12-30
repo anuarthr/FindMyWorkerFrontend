@@ -1549,6 +1549,16 @@
     "demoCta": "Open the demo",
     "portfolioNote": "Portfolio project: payments are simulated."
   },
+  "demo": {
+    "title": "Go in with a sample account",
+    "subtitle": "No sign-up and nothing to type. The people are made up and the payments are simulated. The sample data is in Spanish.",
+    "try_client": "Search in your own words, ask the assistant for options, chat and pay for a job.",
+    "try_plumber": "The other side: profile, portfolio, requests and hours worked.",
+    "try_electrician": "A worker with a job already paid for, held until it is done.",
+    "try_painter": "A worker with a job still to be paid.",
+    "try_admin": "The metrics and the AI dashboards: quality, models, quota and traces.",
+    "shared": "These accounts are shared: other visitors will see what you do."
+  },
   "header": {
     "howItWorks": "How it works",
     "login": "Log in",
