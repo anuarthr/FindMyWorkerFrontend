@@ -114,6 +114,18 @@ test('las esperas simultáneas comparten las mismas preguntas', async () => {
   assert.equal(state.calls.length, 2);
 });
 
+test('mientras espera dice desde cuándo, y deja de decirlo cuando contesta', async () => {
+  const { state, wake } = fakeRender({ wakesAt: 40000 });
+  state.clock = 5000;
+  assert.equal(wake.waitingSince(), null);
+
+  const waiting = wake.wait();
+  assert.equal(wake.waitingSince(), 5000);
+  await waiting;
+
+  assert.equal(wake.waitingSince(), null);
+});
+
 test('tras 14 minutos sin respuestas vuelve a preguntar antes de dar el backend por despierto', async () => {
   const { state, wake } = fakeRender();
   await wake.wait();

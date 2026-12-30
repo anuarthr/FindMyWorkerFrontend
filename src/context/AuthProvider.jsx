@@ -1,11 +1,20 @@
 import { useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
-import api, { closeSession } from '../api/axios';
+import api, { closeSession, wakeBackend } from '../api/axios';
 import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
 import { minutesToWait } from '../utils/requestFailure';
 import { AuthContext } from './AuthContext';
+
+/** Con el almacenamiento bloqueado no hay sesión que comprobar */
+const savedToken = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Provider de autenticación que envuelve la aplicación
@@ -15,7 +24,8 @@ import { AuthContext } from './AuthContext';
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // Solo hay algo que comprobar si quedó una sesión guardada
+  const [loading, setLoading] = useState(() => Boolean(savedToken()));
 
   /** Cierra la sesión: revoca y borra sus tokens, y vacía la cuenta */
   const logout = useCallback(() => {
@@ -29,12 +39,14 @@ export const AuthProvider = ({ children }) => {
    */
   useEffect(() => {
     const checkAuth = async () => {
-      const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+      const token = savedToken();
       if (token) {
         try {
           const decoded = jwtDecode(token);
           // Verificar si el token no ha expirado
           if (decoded.exp * 1000 > Date.now()) {
+            // Sin respuesta en el plazo la sesión sigue por comprobar: quien la espera ofrece reintentar
+            if (!(await wakeBackend())) return;
             const res = await api.get('users/me/');
             setUser(res.data);
             setIsAuthenticated(true);
@@ -97,8 +109,10 @@ export const AuthProvider = ({ children }) => {
   }, [logout]);
 
   return (
+    // Mientras se comprueba la sesión, `loading`: la portada y las demás páginas públicas ya se
+    // ven, y las que piden sesión lo explican (ProtectedRoute). Con el servidor dormido son minutos.
     <AuthContext.Provider value={{ user, setUser, login, logout, isAuthenticated, loading }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

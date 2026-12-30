@@ -184,6 +184,22 @@ afterEach(async () => {
   Object.assign(console, { error, warn });
 });
 
+// Va la primera: en las demás el servidor ya contestó
+test('con el servidor dormido la app ya se ve, y la sesión guardada se abre cuando contesta', async () => {
+  const awake = Promise.withResolvers();
+  wake = awake.promise;
+  await openApp({ as: 'ana' });
+
+  assert.equal(auth.loading, true);
+  assert.equal(auth.user, null);
+  assert.deepEqual(received, []);
+
+  await act(async () => { awake.resolve(); });
+
+  assert.equal(auth.loading, false);
+  assert.equal(auth.user.first_name, 'Ana');
+});
+
 test('entrar con otra cuenta cierra la sesión que había y revoca su refresh token', async () => {
   await openApp({ as: 'ana' });
   assert.equal(chat.unread.total, 3);

@@ -49,7 +49,7 @@ const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {number} [options.attemptTimeoutMs] - Límite de cada pregunta
  * @param {number} [options.pauseMs] - Pausa entre preguntas
  * @param {number} [options.idleMs] - Sin respuestas durante este tiempo, se vuelve a preguntar
- * @returns {{isAwake: Function, noteAnswer: Function, markAsleep: Function, wait: Function}}
+ * @returns {{isAwake: Function, noteAnswer: Function, markAsleep: Function, wait: Function, waitingSince: Function}}
  */
 export function createBackendWake({
   origin,
@@ -67,6 +67,7 @@ export function createBackendWake({
   let awake = false;
   let lastAnswerAt = 0;
   let pending = null;
+  let pendingSince = null;
 
   const noteAnswer = () => {
     awake = true;
@@ -128,11 +129,16 @@ export function createBackendWake({
     wait: () => {
       if (isAwake()) return Promise.resolve(true);
       if (!pending) {
+        pendingSince = now();
         pending = poll().finally(() => {
           pending = null;
+          pendingSince = null;
         });
       }
       return pending;
     },
+
+    /** Cuándo empezó la espera en curso (milisegundos del reloj), o null si no se espera nada. */
+    waitingSince: () => pendingSince,
   };
 }

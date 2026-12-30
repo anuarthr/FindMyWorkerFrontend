@@ -1517,6 +1517,15 @@
     "notFound": "Recurso no encontrado.",
     "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo."
   },
+  "serverWait": {
+    "title": "Despertando el servidor",
+    "text": "Está en un plan gratuito y se duerme cuando nadie lo usa. Suele tardar uno o dos minutos.",
+    "thenEnter": "Entrarás en cuanto conteste.",
+    "thenSession": "Tu sesión se abrirá en cuanto conteste.",
+    "openingSession": "Abriendo tu sesión...",
+    "downTitle": "El servidor no contesta",
+    "downText": "Lleva tres minutos sin responder. Revisa tu conexión y vuelve a intentarlo."
+  },
   "landing": {
     "heroTitle": "Gente de oficio en Santa Marta, con tarifa y reseñas a la vista",
     "heroSubtitle": "Cuenta qué se dañó y te decimos qué oficio necesitas, quién está cerca y cuánto cobra por hora. El pago queda en garantía hasta que confirmas que el trabajo está hecho.",

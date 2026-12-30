@@ -54,6 +54,9 @@ const waitForBackend = async () => {
  */
 export const wakeBackend = () => backend.wait();
 
+/** Cuándo empezó la espera en curso (Date.now), o null: lo enseña quien explica la espera */
+export const backendWaitingSince = () => backend.waitingSince();
+
 /**
  * Peticiones que se pueden repetir sin riesgo si se cortaron mientras el backend
  * despertaba: las de lectura y el inicio de sesión. Otra escritura (crear una

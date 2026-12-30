@@ -12,13 +12,13 @@ import { Navigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { useAuth } from '../context/AuthContext';
 import { canAccessRole } from '../utils/roles';
-import Loading from './ui/Loading';
+import OpeningSession from './common/OpeningSession';
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { user, isAuthenticated, loading } = useAuth();
 
   // Estado de carga
-  if (loading) return <Loading className="min-h-screen" />;
+  if (loading) return <OpeningSession />;
 
   // No autenticado - redirigir a login
   if (!isAuthenticated) {
