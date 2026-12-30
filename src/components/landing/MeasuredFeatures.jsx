@@ -11,7 +11,10 @@ const Result = ({ name, value, total, percent, share, main }) => {
   return (
     <li>
       <p className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-neutral-dark">{t(`landing.ai.by.${name}`, { defaultValue: name })}</span>
+        <span className="text-neutral-dark">
+          {t(`landing.ai.by.${name}`, { defaultValue: name })}
+          {main && <span className="sr-only"> {t('landing.ai.chosen')}</span>}
+        </span>
         <span className={`shrink-0 tabular-nums ${main ? 'font-bold text-neutral-dark' : 'text-muted'}`}>{text}</span>
       </p>
       <div className="mt-1 h-2 bg-neutral-light" aria-hidden="true">

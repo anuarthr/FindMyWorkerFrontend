@@ -1554,21 +1554,22 @@
     "recordingNote": "Conversación grabada con {{model}} el 22 de diciembre de 2026, con personas inventadas. El mejor calificado queda de último, porque una reseña dice que llegó tarde. También se equivoca: Marta sí tiene una reseña que lo cuenta, «Se demoró un poco en llegar».",
     "ai": {
       "title": "Qué hace la IA, y qué tan bien",
-      "intro": "Cada función se midió con casos de prueba y se comparó con una versión más simple. Los casos son inventados y la mayoría los escribió Claude, un modelo de lenguaje: dicen si un cambio ayuda o estorba, no cómo le iría a la aplicación con clientes reales.",
+      "intro": "Cada función se midió con casos de prueba y casi todas se compararon con una versión más simple. Los casos son inventados y la mayoría los escribió Claude, un modelo de lenguaje: dicen si un cambio ayuda o estorba, no cómo le iría a la aplicación con clientes reales.",
       "limitTitle": "Lo que no demuestra",
-      "measuredOn": "En rojo, lo que usa la aplicación. Medido el {{date}} con las respuestas guardadas de cada modelo; las pruebas en vivo llevan su propia fecha.",
+      "measuredOn": "En rojo, la opción elegida para la aplicación. Medido el {{date}} con las respuestas guardadas de cada modelo; las pruebas en vivo llevan su propia fecha.",
       "outOf": "{{value}} de {{total}}",
       "percent": "{{value}} %",
       "by": {
         "rules": "Reglas, sin modelo",
         "words": "Solo palabras",
-        "ours": "Palabras, oficio, calificación y distancia"
+        "ours": "Palabras, oficio, calificación y distancia",
+        "model_and_rules": "gpt-oss-120b, con ayuda de las reglas"
       },
       "agent": {
         "name": "Asistente para contratar",
-        "what": "Un agente que busca, lee reseñas y propone hasta tres personas, cada una con la reseña que lo sostiene. No puede contratar, pagar ni cancelar.",
+        "what": "Un agente que busca y propone hasta tres personas. Si pides algo que solo cuentan las reseñas, como la puntualidad, las lee y te enseña la que lo prueba. No puede contratar, pagar ni cancelar.",
         "metric": "Pedidos resueltos",
-        "limit": "Cómo le va con pedidos nuevos: sus instrucciones se ajustaron con estos mismos. Es una sola prueba en vivo, del 22 de diciembre de 2026."
+        "limit": "Cómo le va con pedidos nuevos: sus instrucciones se ajustaron con estos mismos. Y al leer reseñas acertó 6 de 8, una menos que las reglas. Es una sola prueba en vivo, del 22 de diciembre de 2026."
       },
       "intake": {
         "name": "Cuéntame qué pasa",
@@ -1585,15 +1586,16 @@
       "help": {
         "name": "Ayuda con fuentes (RAG)",
         "what": "Contesta con pasajes enlazados de la ayuda y del Estatuto del Consumidor, o dice que no encontró nada.",
-        "metric": "Pasajes que sirven, entre los cinco primeros",
+        "metric": "De los pasajes que sirven, los que salen entre los cinco primeros",
         "limit": "Que lo conteste todo: en 30 preguntas, dice que no encontró nada en 7 de las 10 que no tienen respuesta, pero también en 7 de las 20 que sí."
       },
       "agreements": {
         "name": "¿Qué acordamos?",
         "what": "Lee el chat de una orden y saca el precio, el día, la hora y los materiales, cada uno con los mensajes que lo prueban.",
         "metric": "Acuerdos bien leídos",
-        "limit": "Que el modelo lea mejor: una diferencia así sale por azar unas 3 veces de cada 10. Por eso la aplicación usa las reglas."
-      }
+        "limit": "Que el modelo lea mejor: una diferencia así sale por azar unas 3 veces de cada 10. La aplicación usa las reglas, que no mandan la conversación a otra empresa."
+      },
+      "chosen": "(la opción elegida)"
     },
     "behind": {
       "title": "Lo que hay detrás",
@@ -1602,7 +1604,7 @@
       "code_web": "Código de la web",
       "gateway": {
         "name": "Pasarela de modelos",
-        "what": "Cuida la cuota de cada modelo y prueba con el siguiente si uno falla. Si no queda ninguno, contestan las reglas."
+        "what": "Cuida la cuota de cada modelo. Si uno falla, «Cuéntame qué pasa» le pregunta a otro; y si no queda ninguno, cada función sigue sin modelo."
       },
       "memory": {
         "name": "Memoria de la conversación",
@@ -1622,7 +1624,7 @@
       },
       "evals": {
         "name": "Evaluaciones en CI",
-        "what": "Las medidas que no llaman a un modelo se repiten con cada cambio, y si una empeora el cambio no pasa."
+        "what": "Las medidas que no llaman a un modelo se repiten con cada cambio, y si una empeora la CI falla."
       }
     },
     "step1Example": "Se me tapó el lavaplatos y el agua no baja",
@@ -1632,10 +1634,10 @@
   "demo": {
     "title": "Entra con una cuenta de ejemplo",
     "subtitle": "No hay que registrarse ni escribir nada. Las personas son inventadas y los pagos, simulados.",
-    "try_client": "Busca con tus palabras, pídele opciones al asistente, chatea y paga una orden.",
+    "try_client": "Busca con tus palabras, pídele opciones al asistente, chatea y contrata.",
     "try_plumber": "El otro lado: perfil, portafolio, solicitudes y horas de trabajo.",
-    "try_electrician": "Una trabajadora con un trabajo ya pagado, en garantía.",
-    "try_painter": "Un trabajador con un trabajo todavía sin pagar.",
+    "try_electrician": "Órdenes, horas y mensajes de una electricista.",
+    "try_painter": "Órdenes, horas y mensajes de un pintor.",
     "try_admin": "Las métricas y los paneles de la IA: calidad, modelos, cuota y trazas.",
     "shared": "Son cuentas compartidas: lo que hagas lo verán otras visitas."
   },

@@ -1554,21 +1554,22 @@
     "recordingNote": "Conversation recorded in Spanish with {{model}} on December 22, 2026, with made-up people, and translated here. Rates are in Colombian pesos. The top-rated plumber comes last, because a review says he arrived late. It also gets one wrong: Marta does have a review about it, “took a while to arrive”.",
     "ai": {
       "title": "What the AI does, and how well",
-      "intro": "Every feature was measured on test cases and compared with a simpler version. The cases are made up and most were written by Claude, a language model: they tell whether a change helps or hurts, not how the app would do with real clients.",
+      "intro": "Every feature was measured on test cases and almost all were compared with a simpler version. The cases are made up and most were written by Claude, a language model: they tell whether a change helps or hurts, not how the app would do with real clients.",
       "limitTitle": "What it does not prove",
-      "measuredOn": "In red, what the app uses. Measured on {{date}} with each model's saved answers; live runs carry their own date.",
+      "measuredOn": "In red, the option chosen for the app. Measured on {{date}} with each model's saved answers; live runs carry their own date.",
       "outOf": "{{value}} of {{total}}",
       "percent": "{{value}}%",
       "by": {
         "rules": "Rules, no model",
         "words": "Words only",
-        "ours": "Words, trade, rating and distance"
+        "ours": "Words, trade, rating and distance",
+        "model_and_rules": "gpt-oss-120b, helped by the rules"
       },
       "agent": {
         "name": "Hiring assistant",
-        "what": "An agent that searches, reads reviews and suggests up to three people, each with the review behind it. It cannot hire, pay or cancel.",
+        "what": "An agent that searches and suggests up to three people. If you ask for something only reviews tell, such as punctuality, it reads them and shows you the one that proves it. It cannot hire, pay or cancel.",
         "metric": "Requests solved",
-        "limit": "How it does with new requests: its instructions were tuned on these same ones. It is a single live run, on December 22, 2026."
+        "limit": "How it does with new requests: its instructions were tuned on these same ones. And it read 6 of 8 reviews correctly, one fewer than the rules. It is a single live run, on December 22, 2026."
       },
       "intake": {
         "name": "Tell me what's wrong",
@@ -1585,15 +1586,16 @@
       "help": {
         "name": "Help with sources (RAG)",
         "what": "Answers with linked passages from the help and from the Colombian consumer statute, or says it found nothing.",
-        "metric": "Useful passages found in the top five",
+        "metric": "Share of the useful passages found in the top five",
         "limit": "That it answers everything: out of 30 questions, it says it found nothing in 7 of the 10 with no answer, but also in 7 of the 20 that have one."
       },
       "agreements": {
         "name": "What did we agree on?",
         "what": "Reads the chat of an order and picks out the price, the day, the time and the materials, each with the messages that prove it.",
         "metric": "Agreements read correctly",
-        "limit": "That the model reads better: a gap like this comes up by chance about 3 times in 10. That is why the app uses the rules."
-      }
+        "limit": "That the model reads better: a gap like this comes up by chance about 3 times in 10. The app uses the rules, which do not send the conversation to another company."
+      },
+      "chosen": "(the chosen option)"
     },
     "behind": {
       "title": "What is behind it",
@@ -1602,7 +1604,7 @@
       "code_web": "Web code",
       "gateway": {
         "name": "Model gateway",
-        "what": "Looks after each model's quota and tries the next one when one fails. If none is left, the rules answer."
+        "what": "Looks after each model's quota. If one fails, “Tell me what's wrong” asks another; and if none is left, every feature carries on without a model."
       },
       "memory": {
         "name": "Conversation memory",
@@ -1614,7 +1616,7 @@
       },
       "filters": {
         "name": "Filters before the model",
-        "what": "They cover the phone numbers, emails and addresses they recognize and, except in the help, remove sentences that try to give the model orders."
+        "what": "They mask the phone numbers, emails and addresses they recognize and, except in the help, remove sentences that try to give the model instructions."
       },
       "mcp": {
         "name": "MCP server",
@@ -1622,7 +1624,7 @@
       },
       "evals": {
         "name": "Evaluations in CI",
-        "what": "The measurements that call no model run again on every change, and a change that makes one worse does not pass."
+        "what": "The measurements that call no model run again on every change, and CI fails if one gets worse."
       }
     },
     "step1Example": "The kitchen sink is blocked and the water won't go down",
@@ -1630,12 +1632,12 @@
     "heldFor": "{{hours}} hours at {{rate}}"
   },
   "demo": {
-    "title": "Go in with a sample account",
+    "title": "Log in with a sample account",
     "subtitle": "No sign-up and nothing to type. The people are made up and the payments are simulated. The sample data is in Spanish.",
-    "try_client": "Search in your own words, ask the assistant for options, chat and pay for a job.",
+    "try_client": "Search in your own words, ask the assistant for options, chat and hire.",
     "try_plumber": "The other side: profile, portfolio, requests and hours worked.",
-    "try_electrician": "A worker with a job already paid for, held until it is done.",
-    "try_painter": "A worker with a job still to be paid.",
+    "try_electrician": "An electrician's orders, hours and messages.",
+    "try_painter": "A painter's orders, hours and messages.",
     "try_admin": "The metrics and the AI dashboards: quality, models, quota and traces.",
     "shared": "These accounts are shared: other visitors will see what you do."
   },

@@ -15,5 +15,5 @@ export const MEASURED = [
   { key: 'intake', results: [{ name: 'rules', ...descriptions(19) }, { name: 'gpt-oss-20b', ...descriptions(23), main: true }] },
   { key: 'search', results: [{ name: 'words', value: 0.755, share: 0.755 }, { name: 'ours', value: 0.861, share: 0.861, main: true }] },
   { key: 'help', results: [{ name: 'words', percent: 65, share: 0.65, main: true }] },
-  { key: 'agreements', results: [{ name: 'rules', ...agreements(42), main: true }, { name: 'gpt-oss-120b', ...agreements(46) }] },
+  { key: 'agreements', results: [{ name: 'rules', ...agreements(42), main: true }, { name: 'model_and_rules', ...agreements(46) }] },
 ];
