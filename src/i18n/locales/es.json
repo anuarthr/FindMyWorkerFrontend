@@ -313,6 +313,7 @@
     "assistant": "Asistente",
     "profile": "Perfil profesional",
     "metrics": "Métricas",
+    "evaluations": "Mediciones IA",
     "quality": "Calidad IA",
     "models": "Modelos",
     "traces": "Trazas"
@@ -699,8 +700,8 @@
     "locationError": "No pudimos obtener tu ubicación. Elígela en el mapa.",
     "gpsNotSupported": "Tu navegador no comparte la ubicación. Elígela en el mapa.",
     "languageNote": "Por ahora solo entiende español.",
-    "aiUnavailable": "El buscador no está disponible",
     "failed": "No pudimos hacer la búsqueda. Inténtalo de nuevo en un momento.",
+    "aiUnavailable": "El buscador no está disponible",
     "aiUnavailableDesc": "Mientras tanto, busca con los filtros del panel.",
     "backToDashboard": "Volver al panel",
     "unavailable": "No disponible",
@@ -1751,8 +1752,8 @@
     "forbidden": "No tienes permiso para realizar esta acción.",
     "notFound": "Recurso no encontrado.",
     "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo.",
-    "pageFailed": "Esta pantalla no se pudo abrir",
     "timeout": "El servidor tardó demasiado en contestar. Inténtalo de nuevo.",
+    "pageFailed": "Esta pantalla no se pudo abrir",
     "pageFailedText": "Puede que haya una versión nueva de la aplicación o que se cortara la conexión. Recarga la página para seguir.",
     "reload": "Recargar",
     "goHome": "Ir al inicio"

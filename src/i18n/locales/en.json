@@ -313,6 +313,7 @@
     "assistant": "Assistant",
     "profile": "Professional profile",
     "metrics": "Metrics",
+    "evaluations": "AI measurements",
     "quality": "AI quality",
     "models": "Models",
     "traces": "Traces"
@@ -699,8 +700,8 @@
     "locationError": "We could not get your location. Pick it on the map.",
     "gpsNotSupported": "Your browser does not share the location. Pick it on the map.",
     "languageNote": "For now it only understands Spanish.",
-    "aiUnavailable": "The search is not available",
     "failed": "We couldn't run the search. Try again in a moment.",
+    "aiUnavailable": "The search is not available",
     "aiUnavailableDesc": "Meanwhile, use the filters on your dashboard.",
     "backToDashboard": "Back to dashboard",
     "unavailable": "Unavailable",
@@ -1751,8 +1752,8 @@
     "forbidden": "You do not have permission to perform this action.",
     "notFound": "Resource not found.",
     "network": "We can’t reach the server. Check your internet connection and try again.",
-    "pageFailed": "This page couldn't be opened",
     "timeout": "The server took too long to answer. Try again.",
+    "pageFailed": "This page couldn't be opened",
     "pageFailedText": "There may be a new version of the app, or the connection may have dropped. Reload the page to continue.",
     "reload": "Reload",
     "goHome": "Go to the home page"
