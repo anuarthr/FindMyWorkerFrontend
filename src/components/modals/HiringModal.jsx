@@ -49,7 +49,8 @@ const HiringForm = ({
       onClose(await createServiceOrder(orderData));
     } catch (err) {
       console.error('Failed to create order:', err);
-      setError(err.message || t('hiringModal.errorMessage'));
+      // Con `response` el servidor contestó sin explicar qué pasó; en lo demás, el mensaje ya es para leerlo
+      setError(err.response ? t('hiringModal.errorMessage') : err.message);
       setLoading(false);
     }
   };

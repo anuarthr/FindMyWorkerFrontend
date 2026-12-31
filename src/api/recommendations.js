@@ -78,11 +78,8 @@ export const searchWorkers = async ({
     
     if (status === 400) {
       const data = error.response.data;
-      const errorMsg = data.language?.[0] || 
-                       data.query?.[0] ||
-                       data.error || 
-                       'Parámetros de búsqueda inválidos';
-      throw new Error(errorMsg);
+      const errorMsg = data.language?.[0] || data.query?.[0] || data.error;
+      if (errorMsg) throw new Error(errorMsg);
     }
     
     throw error;

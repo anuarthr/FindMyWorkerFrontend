@@ -17,7 +17,7 @@ const ReviewCard = ({ review }) => {
       <div className="flex items-center gap-3">
         <img src={getAvatarUrl(review.reviewer)} alt="" className="w-10 h-10 rounded-full object-cover bg-neutral-light shrink-0" />
         <div className="min-w-0">
-          <p className="font-semibold text-neutral-dark break-words">{getFullName(review.reviewer)}</p>
+          <p className="font-semibold text-neutral-dark break-words">{getFullName(review.reviewer, t('workerCard.defaultName'))}</p>
           <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
             <StarRating rating={review.rating} size="sm" />
             <time dateTime={review.created_at}>{formatRelativeDate(review.created_at, i18n.language)}</time>

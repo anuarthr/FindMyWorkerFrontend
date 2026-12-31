@@ -120,7 +120,8 @@
     "yearsExp_one": "1 año de experiencia",
     "yearsExp_other": "{{count}} años de experiencia",
     "completedJobsCount_one": "1 trabajo terminado",
-    "completedJobsCount_other": "{{count}} trabajos terminados"
+    "completedJobsCount_other": "{{count}} trabajos terminados",
+    "statsError": "No pudimos cargar tus ganancias y trabajos. Recarga la página."
   },
   "auth": {
     "loginTitle": "Inicia sesión",
@@ -699,6 +700,7 @@
     "gpsNotSupported": "Tu navegador no comparte la ubicación. Elígela en el mapa.",
     "languageNote": "Por ahora solo entiende español.",
     "aiUnavailable": "El buscador no está disponible",
+    "failed": "No pudimos hacer la búsqueda. Inténtalo de nuevo en un momento.",
     "aiUnavailableDesc": "Mientras tanto, busca con los filtros del panel.",
     "backToDashboard": "Volver al panel",
     "unavailable": "No disponible",
@@ -1750,6 +1752,7 @@
     "notFound": "Recurso no encontrado.",
     "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo.",
     "pageFailed": "Esta pantalla no se pudo abrir",
+    "timeout": "El servidor tardó demasiado en contestar. Inténtalo de nuevo.",
     "pageFailedText": "Puede que haya una versión nueva de la aplicación o que se cortara la conexión. Recarga la página para seguir.",
     "reload": "Recargar",
     "goHome": "Ir al inicio"

@@ -20,7 +20,7 @@ import { searchWorkers, getRecommendationHealth } from '../api/recommendations';
  * @returns {string} currentLanguage - Idioma actual detectado (es/en)
  */
 export const useRecommendationSearch = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [results, setResults] = useState([]);
   // log_id de la búsqueda que muestran los resultados (para registrar clics y contrataciones)
   const [logId, setLogId] = useState(null);
@@ -72,7 +72,7 @@ export const useRecommendationSearch = () => {
    */
   const search = useCallback(async (searchQuery, location, filters = {}) => {
     if (!searchQuery || searchQuery.trim().length < 3) {
-      setError('La búsqueda debe tener al menos 3 caracteres');
+      setError(t('search.queryTooShort'));
       return;
     }
 
@@ -132,13 +132,14 @@ export const useRecommendationSearch = () => {
       }
 
     } catch (err) {
-      setError(err.message || 'Error al buscar trabajadores');
+      // Con `response` el servidor contestó sin explicar qué pasó; en lo demás, el mensaje ya es para leerlo
+      setError(err.response ? t('search.failed') : err.message);
       setResults([]);
       setLogId(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   /**
    * Limpia resultados y errores

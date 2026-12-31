@@ -120,7 +120,8 @@
     "yearsExp_one": "1 year of experience",
     "yearsExp_other": "{{count}} years of experience",
     "completedJobsCount_one": "1 finished job",
-    "completedJobsCount_other": "{{count}} finished jobs"
+    "completedJobsCount_other": "{{count}} finished jobs",
+    "statsError": "We couldn't load your earnings and jobs. Reload the page."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -699,6 +700,7 @@
     "gpsNotSupported": "Your browser does not share the location. Pick it on the map.",
     "languageNote": "For now it only understands Spanish.",
     "aiUnavailable": "The search is not available",
+    "failed": "We couldn't run the search. Try again in a moment.",
     "aiUnavailableDesc": "Meanwhile, use the filters on your dashboard.",
     "backToDashboard": "Back to dashboard",
     "unavailable": "Unavailable",
@@ -1750,6 +1752,7 @@
     "notFound": "Resource not found.",
     "network": "We can’t reach the server. Check your internet connection and try again.",
     "pageFailed": "This page couldn't be opened",
+    "timeout": "The server took too long to answer. Try again.",
     "pageFailedText": "There may be a new version of the app, or the connection may have dropped. Reload the page to continue.",
     "reload": "Reload",
     "goHome": "Go to the home page"
