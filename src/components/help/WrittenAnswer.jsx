@@ -6,8 +6,9 @@ import Card from '../ui/Card';
 /**
  * Lo que contesta un modelo con los textos de debajo. Detrás de cada frase va el número de los
  * que cita, que lleva hasta ellos. El backend solo manda una respuesta si cada frase cita algún
- * texto y sus cifras están en él.
- * @param {Object} answer - De useKnowledge: {status, sentences}
+ * texto, sus cifras están en él y otro modelo, al revisarla, encuentra en él todo lo que dice.
+ * @param {Object} answer - De useKnowledge: {status, sentences, review}. review es lo que dijo esa
+ *   revisión: 'passed', 'failed' o nada si no la hubo
  * @param {Array} passages - Los textos, en el orden en que salen en la página
  */
 const WrittenAnswer = ({ answer, passages }) => {
@@ -46,11 +47,15 @@ const WrittenAnswer = ({ answer, passages }) => {
                 </Fragment>
               ))}
             </p>
-            <p className="mt-3 text-sm text-muted">{t('help.answerNotice')}</p>
+            <p className="mt-3 text-sm text-muted">
+              {t(answer.review === 'passed' ? 'help.reviewedAnswerNotice' : 'help.answerNotice')}
+            </p>
           </>
         )}
         {answer.status === 'not_in_sources' && <p className="text-neutral-dark">{t('help.notInSources')}</p>}
-        {answer.status === 'unavailable' && <p className="text-muted">{t('help.writingUnavailable')}</p>}
+        {answer.status === 'unavailable' && (
+          <p className="text-muted">{t(answer.review === 'failed' ? 'help.reviewFailed' : 'help.writingUnavailable')}</p>
+        )}
       </div>
     </Card>
   );
