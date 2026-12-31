@@ -772,7 +772,9 @@
     "answerNotice": "A model wrote it using only the texts below, in Spanish like them. It can be wrong: check what matters in them.",
     "citation": "Source {{number}}: {{title}}",
     "notInSources": "These are the closest texts, but they don't answer your question. Try other words or more detail.",
+    "reviewedAnswerNotice": "A model wrote it using only the texts below, in Spanish like them, and another one compared it with them. Both can be wrong: check what matters in the texts.",
     "writingUnavailable": "We can't write the answer right now. The texts we found are below.",
+    "reviewFailed": "The AI wrote an answer, but when it was reviewed not all of it was in the texts, so we don't show it. The ones we found are below.",
     "kind_app": "FindMyWorker help",
     "kind_ley": "Consumer protection",
     "readMore": "Read it all",
@@ -995,6 +997,11 @@
         "unit": "one per question without a saved answer",
         "otherwise": "The passages are shown as they are"
       },
+      "knowledge_review": {
+        "title": "Review of the help answers",
+        "unit": "one per written answer",
+        "otherwise": "The answer is not shown, only the passages"
+      },
       "agreements": {
         "title": "What did we agree on?",
         "unit": "one per chat without a saved reading",
@@ -1190,7 +1197,7 @@
       "message": "Answered with a message",
       "written": "Wrote an answer",
       "not_in_sources": "Did not find it in the sources",
-      "unavailable": "Wrote no answer",
+      "unavailable": "Showed no written answer",
       "agreed": "Found something agreed on",
       "proposed": "Only found proposals",
       "nothing": "Found no agreements or proposals",
@@ -1213,7 +1220,7 @@
       "knowledge": {
         "written": "The help wrote an answer in {{time}}.",
         "not_in_sources": "The help did not find the answer in the sources. It took {{time}}.",
-        "unavailable": "The help wrote no answer. It took {{time}}.",
+        "unavailable": "The help showed no written answer. It took {{time}}.",
         "error": "The help broke after {{time}}."
       },
       "agreements": {
@@ -1259,7 +1266,7 @@
       "nothing_found": "One search found nobody.",
       "nothing_found_retrieval": "The search found no text about the question.",
       "rules": "The fallback rules answered: {{reason}}.",
-      "not_written": "The help wrote no answer: {{reason}}.",
+      "not_written": "The help showed no written answer: {{reason}}.",
       "reasons_replaced_one": "The code changed one reason the model wrote, because the data did not back it.",
       "reasons_replaced_other": "The code changed {{count}} reasons the model wrote, because the data did not back them.",
       "left_out": "One thing read in the chat was not shown: {{reason}}.",
@@ -1289,6 +1296,8 @@
       "unknown_passage": "It cited a passage it was not given",
       "figures_not_in_passages": "It had figures that are not in the passage it cites",
       "has_link": "It had a link",
+      "not_backed": "One sentence was not entirely in the text it cites",
+      "review_incomplete": "It did not review every sentence",
       "no_messages": "The chat had no messages",
       "unknown_message": "It cited a message that is not in the chat",
       "value_not_in_messages": "The amount, the day or the time is not in the messages it cites",
@@ -1307,7 +1316,8 @@
       "failed": "Failed: {{reason}}",
       "rejected": "The code did not accept it: {{reason}}",
       "questioned": "The code sent it back: {{reason}}",
-      "empty": "No results"
+      "empty": "No results",
+      "review": "It stopped the answer"
     },
     "steps": {
       "whole": {
@@ -1349,6 +1359,10 @@
       "retrieval": {
         "name": "Searches the sources",
         "about": "The code looks for the texts of the help and of the law that are closest to the question."
+      },
+      "review": {
+        "name": "Reviews the answer",
+        "about": "Another model reads each sentence next to the text it cites. If one is not entirely in it, the answer is not shown."
       },
       "rules": {
         "name": "The rules decide",
@@ -1409,6 +1423,7 @@
       "findmyworker.knowledge.cited": "Texts quoted",
       "findmyworker.knowledge.enough": "The search alone would have shown them",
       "findmyworker.knowledge.mode": "How it searched",
+      "findmyworker.knowledge.verdicts": "Whether each sentence is in the text it cites",
       "findmyworker.agreements.messages_read": "Messages read",
       "findmyworker.agreements.messages_total": "Messages the chat has",
       "findmyworker.agreements.masked": "Personal data hidden",
@@ -1438,6 +1453,11 @@
     "modes": {
       "words": "By words",
       "hybrid": "By words and by meaning"
+    },
+    "verdicts": {
+      "yes": "All of it is",
+      "partly": "Part of it is",
+      "no": "It is not"
     },
     "qualities": {
       "puntualidad": "Punctuality",

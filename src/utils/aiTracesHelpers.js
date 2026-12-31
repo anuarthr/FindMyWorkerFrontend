@@ -88,6 +88,7 @@ const CODE_KEYS = {
   toolOutcome: (code) => `aiTraces.toolOutcomes.${code}`,
   finishReason: (code) => `aiTraces.finishReasons.${code}`,
   mode: (code) => `aiTraces.modes.${code}`,
+  verdict: (code) => `aiTraces.verdicts.${code}`,
   topic: (code) => `agreements.topics.${code}`,
 };
 
@@ -120,15 +121,19 @@ export const stepName = (name, t) => t(`aiTraces.steps.${stepKey(name)}.name`, {
 export const stepAbout = (name, t) => t(`aiTraces.steps.${stepKey(name)}.about`, { defaultValue: '' });
 
 /** En qué se va el tiempo de un paso: el modelo, nuestro código o una espera. `group` solo reúne a otros. */
-const STEP_KINDS = { whole: 'group', gateway: 'group', wait_for_room: 'wait', chat: 'model' };
+const STEP_KINDS = { whole: 'group', gateway: 'group', review: 'group', wait_for_room: 'wait', chat: 'model' };
 
 export const stepKind = (name) => STEP_KINDS[stepKey(name)] ?? 'code';
 
 /**
  * Lo que hay que mirar en un paso: falló (`failed`), el código no lo aceptó (`rejected`) o se lo
- * devolvió al modelo (`questioned`), o una búsqueda no encontró nada (`empty`). `null` si no hay nada.
+ * devolvió al modelo (`questioned`), o una búsqueda no encontró nada (`empty`). Una revisión que paró
+ * la respuesta de la ayuda también es `rejected`, con su texto. `null` si no hay nada.
  */
 export const stepProblem = (attributes, t) => {
+  if (attributes['findmyworker.knowledge.verdicts']?.some((verdict) => verdict !== 'yes')) {
+    return { kind: 'rejected', text: t('aiTraces.problems.review') };
+  }
   const error = attributes['error.type'];
   const outcome = attributes['findmyworker.tool.outcome'];
   // El agente busca trabajadores; la ayuda, textos
@@ -186,6 +191,7 @@ const ATTRIBUTE_CODES = {
   'findmyworker.proposal.trades': 'trade',
   'findmyworker.proposal.meets': 'meets',
   'findmyworker.knowledge.mode': 'mode',
+  'findmyworker.knowledge.verdicts': 'verdict',
   'findmyworker.agreements.agreed': 'topic',
   'findmyworker.agreements.proposed': 'topic',
   'findmyworker.agreements.left_out': 'reason',
