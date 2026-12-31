@@ -1551,7 +1551,7 @@
       "tuned": "These are the same cases it was tuned with: on others it may do worse.",
       "writtenByModel": "A language model wrote the cases and no person has reviewed them.",
       "writtenByAuthor": "The cases were written by the same person who designed the rule that scores them.",
-      "gradedByModel": "A language model decided which answers were right.",
+      "gradedByModel": "A language model decided what was right.",
       "live": "The model answered only once, and only the result of that run was kept.",
       "recorded": "The model answered only once: its answers were kept and are graded again.",
       "repeated": "The automated tests repeat it on every change.",
@@ -1568,6 +1568,10 @@
       "verdicts_other": "{{value}} answers",
       "questions_one": "{{value}} question",
       "questions_other": "{{value}} questions",
+      "sentences_one": "{{value}} sentence",
+      "sentences_other": "{{value}} sentences",
+      "answers_one": "{{value}} written answer",
+      "answers_other": "{{value}} written answers",
       "chats_one": "{{value}} chat",
       "chats_other": "{{value}} chats",
       "texts_one": "{{value}} text",
@@ -1595,6 +1599,10 @@
       "silent_without_answer": "Stays silent when there is none",
       "answers_right": "Answers the question correctly",
       "answers_fully_supported": "Every sentence is in the passages it cites",
+      "wrong_sentences_found": "Finds the sentences with something that is not in what they cite",
+      "good_sentences_accused": "Rejects sentences that are in what they cite",
+      "answers_shown_with_an_error": "Answers shown with a sentence that is not in what it cites",
+      "good_answers_shown": "Well-supported answers that are shown",
       "agreements_right": "Agreements it finds",
       "agreements_made_up": "Agreements it makes up",
       "chats_without_errors": "Chats read without a single mistake",
@@ -1644,6 +1652,15 @@
         "search": "Only the passages, nothing written",
         "search_then_model": "Model, if the search thinks there is an answer",
         "model": "Model, always"
+      }
+    },
+    "help_review": {
+      "name": "Help: review of the answer",
+      "what": "Another model reads each written sentence next to what it cites. If one is not entirely there, the answer is not shown.",
+      "results": {
+        "common_words": "Counting shared words",
+        "no_review": "No review",
+        "model": "Reviewing model"
       }
     },
     "chat_agreements": {

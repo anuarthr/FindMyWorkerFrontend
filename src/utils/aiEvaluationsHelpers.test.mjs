@@ -102,6 +102,11 @@ const CONTRACT = {
   hiring_agent: ['rules', 'scenarios_completed verdicts_right', 'scenarios verdicts'],
   help_retrieval: ['words vectors hybrid', 'recall_at_5 ndcg_at_5 answered silent_without_answer', 'questions'],
   help_answers: ['search search_then_model model', 'answers_right answers_fully_supported answered silent_without_answer', 'questions'],
+  help_review: [
+    'common_words no_review model',
+    'wrong_sentences_found good_sentences_accused answers_shown_with_an_error good_answers_shown',
+    'sentences answers',
+  ],
   chat_agreements: ['rules model model_without_rules model_without_checks', 'agreements_right agreements_made_up chats_without_errors', 'chats'],
   trade_classifier: ['rules classifier', 'macro_f1', 'texts'],
   review_aspects: ['rules trained_model both', 'macro_f1 complaints_read_as_praise', 'reviews complaints'],
