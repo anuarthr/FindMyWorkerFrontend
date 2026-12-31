@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Star, MapPin, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { recordRecommendationClick } from '../../api/recommendations';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import Button from '../ui/Button';
 
@@ -17,7 +18,7 @@ const getMatch = (score) => {
  * @param {string|null} [logId] - log_id de la búsqueda que devolvió este resultado
  */
 const WorkerCard = ({ worker, logId = null }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const userData = worker.user || worker;
   const profile = worker.worker_profile || worker;
 
@@ -51,7 +52,7 @@ const WorkerCard = ({ worker, logId = null }) => {
             {rating > 0 ? (
               <span className="inline-flex items-center gap-1">
                 <Star size={14} className="text-primary fill-current" aria-hidden="true" />
-                <span className="font-semibold text-neutral-dark">{rating.toFixed(1)}</span>
+                <span className="font-semibold text-neutral-dark">{formatDecimal(rating, i18n.language)}</span>
                 <span className="sr-only">{t('workerCard.outOfFive')}</span>
               </span>
             ) : (
@@ -60,7 +61,7 @@ const WorkerCard = ({ worker, logId = null }) => {
             {worker.distance_km != null && (
               <span className="inline-flex items-center gap-1">
                 <MapPin size={14} aria-hidden="true" />
-                {worker.distance_km.toFixed(1)} km
+                {formatDecimal(worker.distance_km, i18n.language)} km
               </span>
             )}
             {/* Las recomendaciones solo traen trabajadores verificados y no mandan el campo */}

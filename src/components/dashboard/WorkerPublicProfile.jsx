@@ -8,6 +8,7 @@ import { getWorkerById } from '../../api/workers';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { usePortfolio } from '../../hooks/usePortfolio';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { canChatInStatus } from '../../utils/websocket';
 import HiringModal from '../modals/HiringModal';
@@ -25,6 +26,7 @@ import { Page, PageLoading } from '../ui/Page';
 const WorkerSummary = ({ worker, name, t }) => {
   const userData = worker.user || worker;
   const rating = parseFloat(worker.average_rating || 0);
+  const { i18n } = useTranslation();
   // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.
   const place = [userData.city, userData.state].filter(Boolean).join(', ');
 
@@ -42,7 +44,7 @@ const WorkerSummary = ({ worker, name, t }) => {
           {rating > 0 ? (
             <span className="inline-flex items-center gap-1">
               <Star size={16} className="text-primary fill-current" aria-hidden="true" />
-              <span className="font-semibold text-neutral-dark">{rating.toFixed(1)}</span>
+              <span className="font-semibold text-neutral-dark">{formatDecimal(rating, i18n.language)}</span>
               <span className="sr-only">{t('workerCard.outOfFive')}</span>
             </span>
           ) : (

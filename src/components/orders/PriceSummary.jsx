@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../../utils/numberFormatters';
 import { formatPesos } from '../../utils/profileHelpers';
 
-const Hours = ({ hours }) => hours > 0 && (
-  <span className="font-normal text-muted">({hours.toLocaleString('es-CO')} h)</span>
-);
+const Hours = ({ hours }) => {
+  const { i18n } = useTranslation();
+  return hours > 0 && <span className="font-normal text-muted">({formatNumber(hours, i18n.language)} h)</span>;
+};
 
 /**
  * La cuenta de la orden, al pie de sus horas. La calcula el servidor con las aprobadas.

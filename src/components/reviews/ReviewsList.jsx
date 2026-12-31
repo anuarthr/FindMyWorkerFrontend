@@ -6,6 +6,7 @@ import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
 import useWorkerReviews from '../../hooks/useWorkerReviews';
+import { formatDecimal } from '../../utils/numberFormatters';
 
 /**
  * Reseñas de un trabajador, con su promedio arriba.
@@ -13,7 +14,7 @@ import useWorkerReviews from '../../hooks/useWorkerReviews';
  * @param {number} [pageSize=10] - Reseñas por página
  */
 const ReviewsList = ({ workerId, pageSize = 10 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { reviews, worker, loading, loadingMore, error, hasMore, loadMore } = useWorkerReviews(workerId, pageSize);
 
   if (loading) return <Loading />;
@@ -26,7 +27,7 @@ const ReviewsList = ({ workerId, pageSize = 10 }) => {
     <>
       {average > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-5">
-          <span className="text-3xl font-bold text-neutral-dark tabular-nums">{average.toFixed(1)}</span>
+          <span className="text-3xl font-bold text-neutral-dark tabular-nums">{formatDecimal(average, i18n.language)}</span>
           <StarRating rating={average} />
           <span className="text-muted">{t('reviews.reviewsCount', { count: worker.total_reviews || reviews.length })}</span>
         </div>

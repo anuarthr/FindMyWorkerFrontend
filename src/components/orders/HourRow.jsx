@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { Pencil, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFocusAfter } from '../../hooks/useFocusAfter';
+import { formatNumber } from '../../utils/numberFormatters';
 import { formatDay } from '../../utils/orderHelpers';
 import { formatPesos } from '../../utils/profileHelpers';
 import Button from '../ui/Button';
@@ -17,9 +18,10 @@ export const DateCell = ({ date }) => {
 };
 
 /** Cantidad de horas */
-export const HoursBadge = ({ hours }) => (
-  <span className="text-neutral-dark tabular-nums whitespace-nowrap">{parseFloat(hours).toLocaleString('es-CO')} h</span>
-);
+export const HoursBadge = ({ hours }) => {
+  const { i18n } = useTranslation();
+  return <span className="text-neutral-dark tabular-nums whitespace-nowrap">{formatNumber(hours, i18n.language)} h</span>;
+};
 
 /** Si el cliente aprobó el registro */
 export const ApprovalStatusBadge = ({ approved }) => {
