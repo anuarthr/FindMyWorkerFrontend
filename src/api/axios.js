@@ -2,6 +2,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import i18n from '../i18n';
 import { API_CONFIG, STORAGE_KEYS } from '../config/constants';
+import { isSameAccount } from '../utils/tokens';
 import { createBackendWake } from './backendWake';
 
 /**
@@ -153,7 +154,26 @@ export const closeSession = () => {
   revokeRefreshToken(refresh);
 };
 
-const performTokenRefresh = async () => {
+/**
+ * Cada refresh token vale una sola vez, así que las pestañas se turnan para renovar: dos que
+ * se abren juntas gastarían el mismo y una se quedaría sin sesión. Sin Web Locks (la web
+ * servida sin https), cada una va por su cuenta.
+ */
+const inTurn = (task) => (navigator.locks ? navigator.locks.request('token-refresh', task) : task());
+
+/**
+ * Renueva la sesión guardada.
+ * @param {string} rejected - Token de acceso que el servidor ya no acepta
+ * @returns {Promise<string>} Token de acceso con el que repetir la petición
+ */
+const performTokenRefresh = async (rejected) => {
+  const saved = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+  if (saved !== rejected) {
+    // Otra pestaña se adelantó. Si renovó esta sesión, vale su token; si es otra cuenta, no
+    if (isSameAccount(saved, rejected)) return saved;
+    throw new Error('SESSION_CLOSED');
+  }
+
   const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
   if (!refresh) throw new Error('NO_REFRESH_TOKEN');
 
@@ -176,6 +196,16 @@ const performTokenRefresh = async () => {
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, data.refresh);
   }
   return data.access;
+};
+
+/**
+ * Lleva a /login a quien se quedó sin sesión a mitad de camino. Al abrir la web no
+ * (`_opening`, en AuthProvider): quien llega a la portada con una sesión que ya no vale la ve
+ * como cualquier visitante, y de las páginas que piden sesión se encarga ProtectedRoute.
+ */
+const leaveForLogin = (config) => {
+  if (config._opening || window.location.pathname.includes('/login')) return;
+  window.location.href = '/login';
 };
 
 /**
@@ -261,12 +291,13 @@ api.interceptors.response.use(
     if (status === 401 && original && !original._retry && !isRefreshCall && !isLogin(original)) {
       const hadToken = !!localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
       const refresh = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+      const rejected = original.headers.Authorization?.replace('Bearer ', '');
 
       if (hadToken && refresh) {
         original._retry = true;
         try {
           if (!refreshInFlight) {
-            refreshInFlight = performTokenRefresh().finally(() => {
+            refreshInFlight = inTurn(() => performTokenRefresh(rejected)).finally(() => {
               refreshInFlight = null;
             });
           }
@@ -278,19 +309,17 @@ api.interceptors.response.use(
           if (isFromClosedSession(original)) return neverAnswers();
           console.warn('Refresh JWT falló, cerrando sesión:', refreshErr?.message);
           // Si ya hay otro, es de quien entró desde otra pestaña: no es el que falló
-          if (localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN) === refresh) clearTokens();
-          if (!window.location.pathname.includes('/login')) {
-            window.location.href = '/login';
-          }
+          if (localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) === rejected) clearTokens();
+          leaveForLogin(original);
           return Promise.reject(refreshErr);
         }
       }
 
       // No hay refresh o no había sesión activa → comportamiento anterior.
       clearTokens();
-      if (hadToken && !window.location.pathname.includes('/login')) {
-        console.warn('Sesión expirada, redirigiendo al login...');
-        window.location.href = '/login';
+      if (hadToken) {
+        console.warn('Sesión expirada');
+        leaveForLogin(original);
       }
     }
 

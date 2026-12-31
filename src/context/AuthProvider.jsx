@@ -2,15 +2,15 @@ import { useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import api, { closeSession, nextBackendAnswer, wakeBackend } from '../api/axios';
-import { jwtDecode } from 'jwt-decode';
 import { STORAGE_KEYS } from '../config/constants';
 import { minutesToWait } from '../utils/requestFailure';
+import { isCurrent, isSameAccount } from '../utils/tokens';
 import { AuthContext } from './AuthContext';
 
 /** Con el almacenamiento bloqueado no hay sesión que comprobar */
-const savedToken = () => {
+const savedToken = (key = STORAGE_KEYS.ACCESS_TOKEN) => {
   try {
-    return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
@@ -44,12 +44,12 @@ export const AuthProvider = ({ children }) => {
       const token = savedToken();
       if (token) {
         try {
-          const decoded = jwtDecode(token);
-          // Verificar si el token no ha expirado
-          if (decoded.exp * 1000 > Date.now()) {
+          // El token de acceso dura una hora y el de renovación, un día. Mientras valga uno hay
+          // sesión: al pedir la cuenta, api/axios renueva el de acceso si hace falta
+          if (isCurrent(token) || isCurrent(savedToken(STORAGE_KEYS.REFRESH_TOKEN))) {
             // Sin respuesta en el plazo la sesión sigue por comprobar: se hace en cuanto conteste algo
             if (!(await wakeBackend())) await nextBackendAnswer();
-            const res = await api.get('users/me/');
+            const res = await api.get('users/me/', { _opening: true });
             setUser(res.data);
             setIsAuthenticated(true);
           } else {
@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (error) {
           // No hacer logout si es timeout - el backend puede estar lento
-          if (error.code !== 'ECONNABORTED' && error.response?.status === 401) {
+          if (!savedToken() || (error.code !== 'ECONNABORTED' && error.response?.status === 401)) {
             console.error("Error de autenticación:", error);
             logout();
           } else {
@@ -72,6 +72,19 @@ export const AuthProvider = ({ children }) => {
     };
     checkAuth();
   }, [logout]);
+
+  /**
+   * Las pestañas comparten la sesión guardada. Si en otra se entró con otra cuenta o se cerró,
+   * esta se recarga: seguiría enseñando lo de una cuenta y pidiendo con los permisos de la otra.
+   */
+  useEffect(() => {
+    const followOtherTab = ({ key, oldValue, newValue }) => {
+      if (key !== STORAGE_KEYS.ACCESS_TOKEN || !oldValue || isSameAccount(oldValue, newValue)) return;
+      window.location.reload();
+    };
+    window.addEventListener('storage', followOtherTab);
+    return () => window.removeEventListener('storage', followOtherTab);
+  }, []);
 
   /**
    * Inicia sesión con email y contraseña. Si ya había una sesión, la cierra en cuanto el

@@ -51,14 +51,22 @@ let wake; // lo que tarda en contestar GET /api/health/
 let down; // GET /api/health/ no contesta bien
 let serial = 0;
 
-const issue = (account) => {
+const encode = (payload) => `${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`;
+const payloadOf = (token) => JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+const accountOf = (access) => payloadOf(access).account;
+const isOver = (token) => payloadOf(token).exp < Date.now() / 1000;
+
+/** Como el servidor: el token de acceso vale una hora y el de renovación, un día. */
+const issue = (account, hoursAgo = 0) => {
   serial += 1;
-  const payload = { account, serial, exp: Date.now() / 1000 + 3600 };
-  const tokens = { access: `x.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.x`, refresh: `${account}-${serial}` };
+  const since = Date.now() / 1000 - hoursAgo * 3600;
+  const tokens = {
+    access: `x.${encode({ account, user_id: ACCOUNTS[account].id, serial, exp: since + 3600 })}`,
+    refresh: `${account}-${serial}.${encode({ exp: since + 24 * 3600 })}`,
+  };
   validRefresh.add(tokens.refresh);
   return tokens;
 };
-const accountOf = (access) => JSON.parse(Buffer.from(access.split('.')[1], 'base64url')).account;
 
 const answer = (path, body, access) => {
   const account = access && accountOf(access);
@@ -70,7 +78,7 @@ const answer = (path, body, access) => {
   // Rotar un refresh token o cerrar la sesión lo deja sin valor
   if (path === 'auth/refresh/') return validRefresh.delete(body.refresh) ? [200, issue(body.refresh.split('-')[0])] : [401, {}];
   if (path === 'auth/logout/') return validRefresh.delete(body.refresh) ? [200, {}] : [401, {}];
-  if (!account || expired.has(access)) return [401, {}];
+  if (!account || expired.has(access) || isOver(access)) return [401, {}];
   if (path === '/orders/chat/unread/') {
     return [200, { total: UNREAD[account], orders: UNREAD[account] ? [{ order_id: 101, unread_count: UNREAD[account] }] : [] }];
   }
@@ -99,6 +107,8 @@ const hold = (path) => {
 
 // --- La app --------------------------------------------------------------------------
 const { default: api, wakeBackend } = await import('../api/axios.js');
+// Otra pestaña: el mismo cliente, cargado aparte, con el almacenamiento y los turnos en común
+const { default: otherTab } = await import(new URL('../api/axios.js?otra', import.meta.url).href);
 const { AuthProvider } = await import('./AuthProvider.jsx');
 const { ChatProvider } = await import('./ChatProvider.jsx');
 const { useAuth } = await import('./AuthContext.jsx');
@@ -107,10 +117,14 @@ const { useChat } = await import('./ChatContext.jsx');
 const ignore = () => {};
 const events = { addEventListener: ignore, removeEventListener: ignore };
 const stored = new Map();
+const listeners = new Map(); // de window
+let reloads;
 Object.assign(globalThis, {
   window: globalThis,
+  addEventListener: (type, listener) => listeners.set(type, listener),
+  removeEventListener: (type) => listeners.delete(type),
   document: { hidden: false, ...events },
-  location: {},
+  location: { reload: () => { reloads += 1; } },
   localStorage: {
     getItem: (key) => stored.get(key) ?? null,
     setItem: (key, value) => stored.set(key, value),
@@ -134,15 +148,22 @@ const save = ({ access, refresh }) => {
   stored.set('access_token', access);
   stored.set('refresh_token', refresh);
 };
-/** Abre la web, con la sesión de Ana ya guardada o sin ninguna. */
-const openApp = async ({ as } = {}) => {
-  if (as) save(issue(as));
+/**
+ * Abre la web, sin sesión o con una guardada de hace `hoursAgo` horas, que el servidor puede
+ * no querer ya. Devuelve lo que se pidió al abrirla.
+ */
+const openApp = async ({ as, hoursAgo, revoked } = {}) => {
+  if (as) save(issue(as, hoursAgo));
+  if (revoked) {
+    expireAccess();
+    validRefresh.clear();
+  }
   Object.assign(location, { pathname: '/dashboard', href: '' });
   root = createRoot({ nodeType: 1, nodeName: 'DIV', tagName: 'DIV', ownerDocument: { nodeType: 9, ...events }, ...events });
   await act(async () => {
     root.render(createElement(AuthProvider, null, createElement(ChatProvider, null, createElement(Screen))));
   });
-  received.length = 0;
+  return received.splice(0);
 };
 /** Entra desde /login; si sale bien, la app pasa al panel. */
 const enter = async (who) => {
@@ -156,6 +177,7 @@ const enter = async (who) => {
 const ask = (request) => act(async () => { request().catch(ignore); });
 const expireAccess = () => expired.add(stored.get('access_token'));
 const times = (request) => received.filter((r) => r === request).length;
+const nextTurn = () => new Promise((resolve) => { setImmediate(resolve); });
 
 /** Lo que hay en pantalla y en el navegador es de Carla, y en el servidor solo vale su sesión. */
 const assertOnlyCarla = () => {
@@ -165,6 +187,13 @@ const assertOnlyCarla = () => {
   assert.equal(accountOf(stored.get('access_token')), 'carla');
   assert.deepEqual([...validRefresh], [stored.get('refresh_token')]);
   assert.equal(location.href, ''); // y nadie la ha mandado a /login
+};
+
+/** Se ve la página que se abrió, sin sesión y sin restos de la que había. */
+const assertVisitor = () => {
+  assert.deepEqual([auth.loading, auth.isAuthenticated, auth.user], [false, false, null]);
+  assert.deepEqual([...stored], []);
+  assert.equal(location.href, '');
 };
 
 const { error, warn } = console;
@@ -177,6 +206,7 @@ beforeEach(() => {
   tooMany = undefined;
   wake = undefined;
   down = false;
+  reloads = 0;
   stored.clear();
   console.error = ignore; // la app apunta en la consola los fallos que aquí se provocan
   console.warn = ignore;
@@ -233,6 +263,50 @@ test('pasado el plazo se puede entrar con otra cuenta', async (t) => {
 
   assert.equal(auth.loading, false);
   assertOnlyCarla();
+});
+
+test('pasada la hora del token de acceso, la sesión se abre renovándolo', async () => {
+  await openApp({ as: 'ana', hoursAgo: 2 });
+
+  assert.deepEqual([auth.loading, auth.user.first_name, chat.unread.total], [false, 'Ana', 3]);
+  assert.deepEqual([...validRefresh], [stored.get('refresh_token')]);
+  assert.equal(location.href, '');
+});
+
+test('pasado el día, la sesión se cierra sin preguntar por la cuenta', async () => {
+  const requests = await openApp({ as: 'ana', hoursAgo: 25 });
+
+  assertVisitor();
+  assert.deepEqual(requests, ['nadie POST auth/logout/']);
+});
+
+for (const hoursAgo of [0, 2]) {
+  test(`una sesión de hace ${hoursAgo} horas que el servidor ya no quiere deja ver la página como visitante`, async () => {
+    await openApp({ as: 'ana', hoursAgo, revoked: true });
+
+    assertVisitor();
+  });
+}
+
+test('si la renovación se corta al abrir, la app no se da por abierta', async () => {
+  unreachable.add('auth/refresh/');
+  await openApp({ as: 'ana', hoursAgo: 2 });
+
+  assertVisitor();
+});
+
+test('dos pestañas que se abren a la vez gastan una sola renovación', async () => {
+  const release = hold('auth/refresh/');
+  await openApp({ as: 'ana', hoursAgo: 2 });
+  const other = otherTab.get('users/me/');
+  while (!times('ana GET users/me/')) await nextTurn();
+  await nextTurn(); // ya sabe que el token caducó, y la primera sigue renovando
+  await release();
+
+  assert.equal((await other).data.first_name, 'Ana');
+  assert.equal(auth.user.first_name, 'Ana');
+  assert.equal(times('nadie POST auth/refresh/'), 0); // la única salió al abrir la primera
+  assert.deepEqual([...validRefresh], [stored.get('refresh_token')]);
 });
 
 test('entrar con otra cuenta mientras se comprueba la guardada no deja la app esperando', async () => {
@@ -365,6 +439,39 @@ test('lo que esperaba a que el backend despertara no sale si su sesión se cerr�
   await act(async () => { awake.resolve(); });
 
   assert.deepEqual(received, ['ana GET /orders/chat/unread/', 'nadie POST auth/logout/']);
+});
+
+test('si otra pestaña entró con otra cuenta antes de que esta sepa que su token caducó, no usa ni borra los suyos', async () => {
+  await openApp({ as: 'ana' });
+  expireAccess();
+  const release = hold('/orders/chat/unread/');
+  await ask(chat.refreshUnread);
+
+  const carla = issue('carla');
+  save(carla);
+  await release();
+
+  assert.deepEqual([...stored.values()], [carla.access, carla.refresh]);
+  assert.ok(validRefresh.has(carla.refresh));
+  assert.equal(times('carla GET /orders/chat/unread/'), 0);
+  assert.equal(location.href, '/login');
+});
+
+test('la pestaña se recarga si en otra se cierra la sesión o entra otra cuenta, no si solo se renueva', async () => {
+  await openApp({ as: 'ana' });
+  const oldValue = stored.get('access_token');
+  const change = (event) => listeners.get('storage')({ key: 'access_token', oldValue, ...event });
+  const changeTo = (newValue) => change({ newValue });
+
+  changeTo(issue('ana').access);
+  change({ key: 'i18nextLng', newValue: 'en' });
+  change({ oldValue: null, newValue: issue('carla').access }); // aquí no había sesión que seguir
+  assert.equal(reloads, 0);
+
+  changeTo(issue('carla').access);
+  assert.equal(reloads, 1);
+  changeTo(null);
+  assert.equal(reloads, 2);
 });
 
 for (const renews of [true, false]) {
