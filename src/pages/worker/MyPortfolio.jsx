@@ -62,6 +62,7 @@ const MyPortfolio = () => {
   return (
     <Page>
       <PageHeader
+        backTo={null}
         title={t('portfolio.myPortfolioTitle')}
         subtitle={t('portfolio.subtitle')}
         actions={hasItems && <Button icon={Plus} onClick={() => openUpload()}>{t('portfolio.addProject')}</Button>}
