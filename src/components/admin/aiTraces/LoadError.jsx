@@ -12,8 +12,11 @@ const ERROR_KEYS = {
   network_error: 'adminDashboard.errors.networkError',
 };
 
-/** Por qué no cargaron las trazas. Con la sesión vencida lleva a iniciarla otra vez, como los otros paneles. */
-const LoadError = ({ error, loading, onRetry }) => {
+/**
+ * Por qué no cargó un panel. Con la sesión vencida lleva a iniciarla otra vez, como los otros.
+ * @param {string} [fallback] - Qué decir si el fallo no es de los conocidos; por defecto, lo de las trazas
+ */
+const LoadError = ({ error, loading, onRetry, fallback }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -34,7 +37,7 @@ const LoadError = ({ error, loading, onRetry }) => {
         <Button variant="secondary" className="px-4" onClick={onRetry} loading={loading}>{t('common.retry')}</Button>
       )}
     >
-      {t(ERROR_KEYS[error] || 'aiTraces.errors.serverError')}
+      {ERROR_KEYS[error] ? t(ERROR_KEYS[error]) : fallback || t('aiTraces.errors.serverError')}
     </Alert>
   );
 };

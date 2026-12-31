@@ -250,8 +250,7 @@
     "requestNew": "Pedir un enlace nuevo"
   },
   "admin": {
-    "dashboardTitle": "Verificar trabajadores",
-    "dashboardSubtitle": "Revisa cada perfil antes de que reciba solicitudes.",
+    "dashboardTitle": "Administración",
     "emptyStateTitle": "No hay nada pendiente",
     "emptyStateBody": "No hay trabajadores esperando verificación.",
     "statusDefined": "Con ubicación",
@@ -270,7 +269,15 @@
     "pendingRequests_other": "{{count}} perfiles por verificar",
     "aiQualityBtn": "Calidad de la IA",
     "aiGatewayBtn": "Pasarela de modelos",
-    "aiTracesBtn": "Trazas de la IA"
+    "aiTracesBtn": "Trazas de la IA",
+    "verifyDescription": "Hasta que apruebas un perfil, los clientes no pueden contratarlo.",
+    "panelsTitle": "Paneles",
+    "metricsAbout": "Usuarios, órdenes e ingresos de la plataforma.",
+    "aiEvaluationsBtn": "Mediciones de la IA",
+    "aiEvaluationsAbout": "Cuánto acierta cada función de IA con casos de prueba, y contra qué se compara.",
+    "aiQualityAbout": "Quién contestó en producción, cuánto tardó y cuántas veces hubo que usar las reglas.",
+    "aiGatewayAbout": "Qué modelos hay, cuánta cuota les queda y a cuál se le pregunta primero.",
+    "aiTracesAbout": "Cada respuesta de la IA, paso a paso."
   },
   "editProfile": {
     "title": "Editar perfil profesional",
@@ -821,7 +828,7 @@
   },
   "adminDashboard": {
     "title": "Métricas",
-    "verifications": "Verificaciones",
+    "verifications": "Administración",
     "lastUpdate": "Actualizado {{when}}",
     "refresh": "Actualizar",
     "totalUsers": "Usuarios",
@@ -994,7 +1001,8 @@
     "errors": {
       "badRange": "Revisa las fechas: el servidor no aceptó ese rango.",
       "serverError": "No pudimos cargar las cifras de la IA."
-    }
+    },
+    "seeEvaluations": "Ver lo que se midió con casos de prueba"
   },
   "aiGateway": {
     "title": "Pasarela de modelos",
@@ -1194,7 +1202,8 @@
     },
     "empty": {
       "title": "Todavía no hay trazas",
-      "text": "Cada respuesta de «Cuéntame qué pasa», del asistente para contratar, de la ayuda y de «¿Qué acordamos?» deja una."
+      "text": "Cada respuesta de «Cuéntame qué pasa», del asistente para contratar, de la ayuda y de «¿Qué acordamos?» deja una.",
+      "action": "Ver las mediciones"
     },
     "noMatches": {
       "title": "Ninguna respuesta con esos filtros",
@@ -1493,6 +1502,178 @@
       "mamatoco": "Mamatoco",
       "bastidas": "Bastidas"
     }
+  },
+  "aiEvaluations": {
+    "title": "Mediciones de la IA",
+    "subtitle": "Lo que acertó cada función con casos de prueba guardados, también lo que no salió mejor. Esta página no depende del uso: las cifras están en el repositorio.",
+    "empty": "El servidor no tiene ninguna medición guardada.",
+    "loadError": "No pudimos cargar las mediciones.",
+    "inUse": "En uso",
+    "baseline": "punto de comparación",
+    "outOf": "{{value}} de {{total}}",
+    "heldOut": "casos que no se usaron para ajustar",
+    "notHeldOut": "casos con los que se ajustó",
+    "lessIsBetter": "menos es mejor",
+    "caveatsTitle": "De dónde sale la cifra",
+    "measuredOn": "Última medición: {{date}}.",
+    "noDate": "El repositorio no dice cuándo se midió.",
+    "readDocs": "Cómo se midió",
+    "newTab": "(se abre en otra pestaña)",
+    "more": "Otras medidas",
+    "comparisonsTitle": "Comparados entre sí",
+    "verdict": {
+      "better": "mejor, y es poco probable que sea azar",
+      "worse": "peor, y es poco probable que sea azar",
+      "unproven": "la diferencia puede ser azar"
+    },
+    "caveats": {
+      "simulated": "Es un día inventado, no el uso real de la aplicación.",
+      "tuned": "Son los mismos casos con los que se ajustó: con otros puede salir peor.",
+      "writtenByModel": "Los casos los escribió un modelo de lenguaje y ninguna persona los ha revisado.",
+      "writtenByAuthor": "Los casos los escribió la misma persona que diseñó la regla con la que se puntúan.",
+      "gradedByModel": "Qué respuestas estaban bien lo decidió un modelo de lenguaje.",
+      "live": "El modelo contestó una sola vez, y de esa vez solo se guardó el resultado.",
+      "recorded": "El modelo contestó una sola vez: se guardaron sus respuestas y se corrigen de nuevo.",
+      "repeated": "Las pruebas automáticas la repiten con cada cambio.",
+      "notRepeated": "Las pruebas automáticas no pueden repetirla."
+    },
+    "units": {
+      "queries_one": "{{value}} búsqueda",
+      "queries_other": "{{value}} búsquedas",
+      "descriptions_one": "{{value}} descripción",
+      "descriptions_other": "{{value}} descripciones",
+      "scenarios_one": "{{value}} conversación",
+      "scenarios_other": "{{value}} conversaciones",
+      "verdicts_one": "{{value}} respuesta",
+      "verdicts_other": "{{value}} respuestas",
+      "questions_one": "{{value}} pregunta",
+      "questions_other": "{{value}} preguntas",
+      "chats_one": "{{value}} chat",
+      "chats_other": "{{value}} chats",
+      "texts_one": "{{value}} texto",
+      "texts_other": "{{value}} textos",
+      "reviews_one": "{{value}} reseña",
+      "reviews_other": "{{value}} reseñas",
+      "complaints_one": "{{value}} queja",
+      "complaints_other": "{{value}} quejas",
+      "requests_one": "{{value}} petición",
+      "requests_other": "{{value}} peticiones",
+      "turns_one": "{{value}} mensaje",
+      "turns_other": "{{value}} mensajes",
+      "conversations_one": "{{value}} conversación",
+      "conversations_other": "{{value}} conversaciones"
+    },
+    "metrics": {
+      "ndcg_at_5": "Orden de los cinco primeros (NDCG@5, 1 es perfecto)",
+      "trade_accuracy": "Acierta el oficio",
+      "urgency_accuracy": "Acierta la urgencia",
+      "scope_accuracy": "Reconoce si es un trabajo para la casa",
+      "scenarios_completed": "Conversaciones que terminan como debían",
+      "verdicts_right": "Dice bien si un trabajador cumple lo que se pidió",
+      "recall_at_5": "De los pasajes que sirven, cuántos salen entre los cinco primeros",
+      "answered": "Contesta cuando hay respuesta",
+      "silent_without_answer": "Calla cuando no la hay",
+      "answers_right": "Contesta bien lo que se preguntó",
+      "answers_fully_supported": "Todas sus frases están en los pasajes que cita",
+      "agreements_right": "Acuerdos que encuentra",
+      "agreements_made_up": "Acuerdos que se inventa",
+      "chats_without_errors": "Chats leídos sin un solo fallo",
+      "macro_f1": "Acierto medio entre categorías (F1 macro, 1 es perfecto)",
+      "complaints_read_as_praise": "Quejas leídas como elogios",
+      "answered_by_a_model": "Peticiones que contesta un modelo, y no las reglas",
+      "prompt_tokens": "Tokens que pesa la siguiente llamada al modelo",
+      "facts_kept": "Datos de la conversación que siguen presentes",
+      "last_answers_right": "Último mensaje bien contestado"
+    },
+    "results": {
+      "rules": "Reglas",
+      "words": "Por palabras",
+      "vectors": "Por significado (vectores)",
+      "model": "Modelo"
+    },
+    "worker_search": {
+      "name": "Buscador de trabajadores",
+      "what": "Ordena a los trabajadores según lo que escribe el cliente.",
+      "results": {
+        "tfidf": "Solo palabras",
+        "hybrid": "Palabras, oficio y calificación",
+        "tfidf_vectors": "Palabras y vectores",
+        "hybrid_vectors": "Palabras, oficio, calificación y vectores",
+        "hybrid_trade_vectors": "Palabras, oficio y calificación, con los vectores dentro de la nota"
+      }
+    },
+    "problem_intake": {
+      "name": "«Cuéntame qué pasa»",
+      "what": "De una descripción escrita por el cliente saca el oficio, la urgencia y el trabajo."
+    },
+    "hiring_agent": {
+      "name": "Asistente para contratar",
+      "what": "Conversa, busca trabajadores y enseña opciones con lo que dicen sus reseñas."
+    },
+    "help_retrieval": {
+      "name": "Ayuda: encontrar el pasaje",
+      "what": "Busca en los textos de ayuda el que contesta la pregunta.",
+      "results": {
+        "hybrid": "Palabras y vectores"
+      }
+    },
+    "help_answers": {
+      "name": "Ayuda: respuesta redactada",
+      "what": "Escribe la respuesta con los pasajes encontrados y cita de dónde sale cada frase.",
+      "results": {
+        "search": "Solo los pasajes, sin redactar",
+        "search_then_model": "Modelo, si la búsqueda cree que hay respuesta",
+        "model": "Modelo, siempre"
+      }
+    },
+    "chat_agreements": {
+      "name": "«¿Qué acordamos?»",
+      "what": "Lee el chat de una orden y saca la fecha, el precio y lo demás que acordaron.",
+      "results": {
+        "model": "Modelo, con la ayuda de las reglas",
+        "model_without_rules": "Modelo, sin esa ayuda",
+        "model_without_checks": "Modelo, sin comprobar lo que contesta"
+      }
+    },
+    "trade_classifier": {
+      "name": "Clasificador de oficios",
+      "what": "Un modelo pequeño entrenado en el proyecto que elige el oficio de un texto.",
+      "results": {
+        "classifier": "Modelo entrenado aquí"
+      }
+    },
+    "review_aspects": {
+      "name": "Lectura de reseñas",
+      "what": "Dice qué cuenta una reseña de la puntualidad, la limpieza, el trato y la honestidad.",
+      "results": {
+        "trained_model": "Modelo entrenado aquí",
+        "both": "Los dos juntos"
+      }
+    },
+    "model_gateway": {
+      "name": "Pasarela de modelos",
+      "what": "Cuando un modelo falla o se queda sin cuota, le pregunta a otro.",
+      "results": {
+        "no_fallback": "Un solo modelo",
+        "priority": "Por orden de preferencia",
+        "round_robin": "Por turnos",
+        "most_quota_left": "Al que le queda más cuota",
+        "lowest_latency": "Al más rápido"
+      }
+    },
+    "agent_memory": {
+      "name": "Memoria del asistente",
+      "what": "Decide qué parte de una conversación larga se le vuelve a mandar al modelo.",
+      "results": {
+        "whole_log": "Toda la conversación",
+        "without_results": "Sin lo que devolvieron las herramientas",
+        "app": "Lo que manda la aplicación",
+        "notes": "Notas de los mensajes viejos",
+        "last_two_turns": "Solo los dos últimos mensajes"
+      }
+    },
+    "compared": "«{{name}}» frente a «{{against}}»: {{verdict}}.",
+    "promptVersion": "instrucciones {{version}}"
   },
   "validation": {
     "minLength": "Debe tener al menos {{count}} caracteres",

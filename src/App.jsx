@@ -32,6 +32,7 @@ const AIQualityPage = lazy(() => import('./pages/admin/AIQualityPage'));
 const AIGatewayPage = lazy(() => import('./pages/admin/AIGatewayPage'));
 const AITracesPage = lazy(() => import('./pages/admin/AITracesPage'));
 const AITracePage = lazy(() => import('./pages/admin/AITracePage'));
+const AIEvaluationsPage = lazy(() => import('./pages/admin/AIEvaluationsPage'));
 const WorkerPublicProfile = lazy(() => import('./components/dashboard/WorkerPublicProfile'));
 const OrderDetail = lazy(() => import('./pages/OrderDetail'));
 const Orders = lazy(() => import('./pages/Orders'));
@@ -213,6 +214,15 @@ function App() {
               element={
                 <ProtectedRoute requiredRole="ADMIN">
                   <AITracePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin/ai-evaluations"
+              element={
+                <ProtectedRoute requiredRole="ADMIN">
+                  <AIEvaluationsPage />
                 </ProtectedRoute>
               }
             />

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
-import { MapPin, MapPinOff } from 'lucide-react';
+import { ChevronRight, MapPin, MapPinOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
@@ -41,7 +41,38 @@ const PendingWorker = ({ worker, onApprove, t }) => {
   );
 };
 
-/** Trabajadores por verificar: hasta que se aprueban, los clientes no pueden contratarlos */
+const PANELS = [
+  { to: '/admin/dashboard', name: 'admin.metricsBtn', about: 'admin.metricsAbout' },
+  { to: '/admin/ai-evaluations', name: 'admin.aiEvaluationsBtn', about: 'admin.aiEvaluationsAbout' },
+  { to: '/admin/ai-quality', name: 'admin.aiQualityBtn', about: 'admin.aiQualityAbout' },
+  { to: '/admin/ai-gateway', name: 'admin.aiGatewayBtn', about: 'admin.aiGatewayAbout' },
+  { to: '/admin/ai-traces', name: 'admin.aiTracesBtn', about: 'admin.aiTracesAbout' },
+];
+
+/** Los paneles, cada uno con lo que se puede mirar en él */
+const Panels = () => {
+  const { t } = useTranslation();
+
+  return (
+    <Card title={t('admin.panelsTitle')}>
+      <ul className="divide-y divide-line border-t border-line -mb-4 sm:-mb-6">
+        {PANELS.map(({ to, name, about }) => (
+          <li key={to}>
+            <Link to={to} className="group py-4 flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="block font-semibold text-neutral-dark group-hover:text-primary transition-colors">{t(name)}</span>
+                <span className="block text-sm text-muted">{t(about)}</span>
+              </span>
+              <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+};
+
+/** Inicio de la administración: los trabajadores que esperan verificación y la entrada a cada panel */
 const AdminDashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -102,33 +133,28 @@ const AdminDashboard = () => {
       <PageHeader
         backTo={null}
         title={t('admin.dashboardTitle')}
-        subtitle={t('admin.dashboardSubtitle')}
       />
-      {/* Debajo del título y no a su lado: en una tableta los cuatro no le dejan sitio */}
-      <div className="flex flex-wrap gap-3 -mt-2 sm:-mt-3 mb-6 sm:mb-8">
-        <Button variant="secondary" to="/admin/dashboard">{t('admin.metricsBtn')}</Button>
-        <Button variant="secondary" to="/admin/ai-quality">{t('admin.aiQualityBtn')}</Button>
-        <Button variant="secondary" to="/admin/ai-gateway">{t('admin.aiGatewayBtn')}</Button>
-        <Button variant="secondary" to="/admin/ai-traces">{t('admin.aiTracesBtn')}</Button>
-      </div>
 
-      {loading ? (
-        <Loading className="py-16" />
-      ) : loadFailed ? (
-        <Alert action={<Button variant="secondary" className="px-4" onClick={retry}>{t('common.retry')}</Button>}>
-          {t('admin.loadError')}
-        </Alert>
-      ) : workers.length === 0 ? (
-        <EmptyState title={t('admin.emptyStateTitle')}>{t('admin.emptyStateBody')}</EmptyState>
-      ) : (
-        <Card title={t('admin.pendingRequests', { count: workers.length })}>
-          <ul className="divide-y divide-line border-t border-line -mb-4 sm:-mb-6">
-            {workers.map((worker) => (
-              <PendingWorker key={worker.id} worker={worker} onApprove={handleApprove} t={t} />
-            ))}
-          </ul>
-        </Card>
-      )}
+      <div className="space-y-6">
+        {loading ? (
+          <Loading className="py-16" />
+        ) : loadFailed ? (
+          <Alert action={<Button variant="secondary" className="px-4" onClick={retry}>{t('common.retry')}</Button>}>
+            {t('admin.loadError')}
+          </Alert>
+        ) : workers.length === 0 ? (
+          <EmptyState title={t('admin.emptyStateTitle')}>{t('admin.emptyStateBody')}</EmptyState>
+        ) : (
+          <Card title={t('admin.pendingRequests', { count: workers.length })} description={t('admin.verifyDescription')}>
+            <ul className="divide-y divide-line border-t border-line -mb-4 sm:-mb-6">
+              {workers.map((worker) => (
+                <PendingWorker key={worker.id} worker={worker} onApprove={handleApprove} t={t} />
+              ))}
+            </ul>
+          </Card>
+        )}
+        <Panels />
+      </div>
     </Page>
   );
 };
