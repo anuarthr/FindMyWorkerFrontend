@@ -2,42 +2,59 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import Button from '../ui/Button';
 import LanguageSwitcher from './LanguageSwitcher';
 
-/** Barra superior pública: inicio, acceso y registro */
+// Secciones de la portada: en las demás pantallas no hay adónde bajar
+const SECTIONS = [
+  { href: '#how-it-works', label: 'header.howItWorks' },
+  { href: '#ai', label: 'header.ai' },
+];
+
+/** Barra superior pública: inicio, acceso y registro, o el panel de quien ya tiene la sesión abierta */
 export default function Header() {
   const { t } = useTranslation();
+  const { isAuthenticated, loading } = useAuth();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
-  // «Cómo funciona» es una sección de la portada: en las demás pantallas no hay adónde bajar
-  const howItWorks = pathname === '/' && (
+  const sections = pathname === '/' && SECTIONS.map(({ href, label }) => (
     <a
-      href="#how-it-works"
+      key={href}
+      href={href}
       onClick={closeMenu}
       className="inline-flex items-center min-h-11 md:px-3 text-sm font-semibold text-neutral-dark hover:text-primary transition-colors"
     >
-      {t('header.howItWorks')}
+      {t(label)}
     </a>
-  );
+  ));
+
+  // `loading`: hay una sesión guardada y se está comprobando
+  const account = isAuthenticated || loading
+    ? [{ to: '/dashboard', variant: 'secondary', label: 'header.dashboard' }]
+    : [
+      { to: '/login', variant: 'quiet', label: 'header.login' },
+      { to: '/register', variant: 'secondary', label: 'header.register' },
+    ];
 
   return (
     <header className="w-full bg-surface border-b border-line sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-2.5 min-h-11 shrink-0 hover:opacity-80 transition-opacity">
-          <img src="/FindMyWorkerLogoVects.png" alt="FindMyWorker" className="h-9 w-auto" />
+          <img src="/logo.png" alt="FindMyWorker" className="h-9 w-auto" />
           <span className="font-bold text-xl text-neutral-dark hidden sm:block" aria-hidden="true">
             FindMy<span className="text-primary">Worker</span>
           </span>
         </Link>
 
         <div className="hidden md:flex items-center gap-2">
-          {howItWorks}
-          <LanguageSwitcher className="mr-2" />
-          <Button to="/login" variant="secondary" className="px-4 text-sm">{t('header.login')}</Button>
-          <Button to="/register" className="px-4 text-sm">{t('header.register')}</Button>
+          {sections}
+          <LanguageSwitcher className="mx-2" />
+          {account.map(({ to, variant, label }) => (
+            <Button key={to} to={to} variant={variant} className="px-4 text-sm">{t(label)}</Button>
+          ))}
         </div>
 
         <button
@@ -53,12 +70,13 @@ export default function Header() {
 
       {menuOpen && (
         <div className="md:hidden border-t border-line px-4 pt-2 pb-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            {howItWorks || <span />}
+          <div className="flex items-start justify-between">
+            <nav className="flex flex-col" aria-label={t('header.sections')}>{sections}</nav>
             <LanguageSwitcher />
           </div>
-          <Button to="/login" variant="secondary" onClick={closeMenu}>{t('header.login')}</Button>
-          <Button to="/register" onClick={closeMenu}>{t('header.register')}</Button>
+          {account.map(({ to, variant, label }) => (
+            <Button key={to} to={to} variant={variant} onClick={closeMenu}>{t(label)}</Button>
+          ))}
         </div>
       )}
     </header>

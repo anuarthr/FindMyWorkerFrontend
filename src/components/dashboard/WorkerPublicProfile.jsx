@@ -7,6 +7,7 @@ import { listMyOrders } from '../../api/orders';
 import { getWorkerById } from '../../api/workers';
 import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { canChatInStatus } from '../../utils/websocket';
@@ -23,6 +24,7 @@ import { Page, PageLoading } from '../ui/Page';
 
 /** Nombre, oficio y señales de confianza del trabajador */
 const WorkerSummary = ({ worker, name, t }) => {
+  useDocumentTitle(name);
   const userData = worker.user || worker;
   const rating = parseFloat(worker.average_rating || 0);
   // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.
@@ -76,7 +78,7 @@ const WorkerPublicProfile = () => {
   // cuenta como contratación de esa búsqueda.
   const recommendationLogId = useLocation().state?.recommendationLogId ?? null;
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: openingSession } = useAuth();
   const { openChat } = useChat();
   const [worker, setWorker] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,10 @@ const WorkerPublicProfile = () => {
    * trabajador se abre su chat y, si no, se le ofrece contratar.
    */
   const handleSendMessage = useCallback(async () => {
+    if (openingSession) {
+      toast(t('serverWait.openingSession'));
+      return;
+    }
     if (user?.role !== 'CLIENT') {
       toast.error(t('workerPublicProfile.messageOnlyClients'));
       return;
@@ -123,7 +129,7 @@ const WorkerPublicProfile = () => {
     } finally {
       setMessageLoading(false);
     }
-  }, [user, id, openChat, t]);
+  }, [user, openingSession, id, openChat, t]);
 
   const handleHiringClose = (order) => {
     setIsHiringModalOpen(false);

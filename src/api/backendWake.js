@@ -49,12 +49,12 @@ const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {number} [options.attemptTimeoutMs] - Límite de cada pregunta
  * @param {number} [options.pauseMs] - Pausa entre preguntas
  * @param {number} [options.idleMs] - Sin respuestas durante este tiempo, se vuelve a preguntar
- * @returns {{isAwake: Function, noteAnswer: Function, markAsleep: Function, wait: Function}}
+ * @returns {{isAwake: Function, noteAnswer: Function, markAsleep: Function, wait: Function, waitingSince: Function, nextAnswer: Function}}
  */
 export function createBackendWake({
   origin,
   fetchImpl = (...args) => fetch(...args),
-  now = Date.now,
+  now = () => Date.now(),
   sleep = defaultSleep,
   startTimer = (callback, ms) => setTimeout(callback, ms),
   stopTimer = (timer) => clearTimeout(timer),
@@ -67,10 +67,14 @@ export function createBackendWake({
   let awake = false;
   let lastAnswerAt = 0;
   let pending = null;
+  let pendingSince = null;
+  let onAnswer = [];
 
   const noteAnswer = () => {
     awake = true;
     lastAnswerAt = now();
+    onAnswer.forEach((resolve) => resolve());
+    onAnswer = [];
   };
 
   const isAwake = () => awake && now() - lastAnswerAt < idleMs;
@@ -128,11 +132,22 @@ export function createBackendWake({
     wait: () => {
       if (isAwake()) return Promise.resolve(true);
       if (!pending) {
+        pendingSince = now();
         pending = poll().finally(() => {
           pending = null;
+          pendingSince = null;
         });
       }
       return pending;
     },
+
+    /** Cuándo empezó la espera en curso (milisegundos del reloj), o null si no se espera nada. */
+    waitingSince: () => pendingSince,
+
+    /**
+     * Lo próximo que conteste, a quien sea y tarde lo que tarde. No pregunta nada: es para quien
+     * se quedó sin respuesta en el plazo y puede seguir en cuanto la haya.
+     */
+    nextAnswer: () => new Promise((resolve) => { onAnswer.push(resolve); }),
   };
 }

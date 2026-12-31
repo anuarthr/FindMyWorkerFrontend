@@ -5,40 +5,23 @@
  */
 
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Copy, Loader2 } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import ServerWait from '../components/common/ServerWait';
+import DemoAccounts from '../components/demo/DemoAccounts';
 import AuthLayout from '../components/forms/AuthLayout';
 import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import { PasswordInput, TextInput } from '../components/ui/Field';
+import { DEMO_PASSWORD } from '../config/demoAccounts';
 import { useFormErrors } from '../hooks/useFormErrors';
+import { useLogin } from '../hooks/useLogin';
 import { isEmail } from '../utils/formErrors';
 
-/**
- * Credenciales demo cargadas en el backend (seed_demo) para que un
- * reclutador pueda probar la app sin registrarse. Mismo password para
- * todas: son cuentas marcadas como demo, que no pueden cambiar su
- * contraseña ni entrar al admin de Django. El admin demo es staff pero
- * no superusuario. Nunca pongas aquí credenciales de una cuenta real:
- * todo lo que está en este fichero se publica en el JavaScript.
- */
-const DEMO_PASSWORD = 'Demo1234!';
-const DEMO_USERS = [
-  { roleKey: 'client', email: 'demo_cliente@findmyworker.com' },
-  { roleKey: 'plumber', email: 'carlos.plomero@findmyworker.com' },
-  { roleKey: 'electrician', email: 'lucia.electricista@findmyworker.com' },
-  { roleKey: 'painter', email: 'miguel.pintor@findmyworker.com' },
-  { roleKey: 'admin', email: 'demo_admin@findmyworker.com' },
-];
-
-/**
- * Cuentas de ejemplo: cada fila entra directamente con esa cuenta
- * @param {string|null} pendingEmail - Cuenta con la que se está entrando
- */
-const DemoAccounts = ({ onEnter, pendingEmail, disabled }) => {
+/** Cuentas de ejemplo, con su correo y su contraseña a mano */
+const DemoAside = ({ onEnter, pending, disabled }) => {
   const { t } = useTranslation();
 
   const copyCredentials = async (email) => {
@@ -54,37 +37,24 @@ const DemoAccounts = ({ onEnter, pendingEmail, disabled }) => {
     <aside className="md:pt-8">
       <h2 className="text-lg font-bold text-neutral-dark">{t('auth.demoTitle')}</h2>
       <p className="text-sm text-muted mt-1">{t('auth.demoSubtitle')}</p>
-      <ul className="mt-4 border-y border-line divide-y divide-line">
-        {DEMO_USERS.map(({ roleKey, email }) => (
-          <li key={email} className="flex items-center">
-            <button
-              type="button"
-              onClick={() => onEnter(email)}
-              disabled={disabled}
-              className="group flex-1 min-w-0 min-h-14 py-2 flex items-center gap-3 text-left disabled:cursor-not-allowed"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-neutral-dark group-enabled:group-hover:text-primary transition-colors">
-                  {t(`auth.demoRole_${roleKey}`)}
-                </span>
-                <span className="block text-sm text-muted truncate">{email}</span>
-              </span>
-              {pendingEmail === email
-                ? <Loader2 size={18} className="shrink-0 animate-spin text-primary" aria-hidden="true" />
-                : <ArrowRight size={18} className="shrink-0 text-muted group-enabled:group-hover:text-primary transition-colors" aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => copyCredentials(email)}
-              aria-label={`${t('auth.demoCopy')}: ${t(`auth.demoRole_${roleKey}`)}`}
-              title={t('auth.demoCopy')}
-              className="w-11 h-11 shrink-0 flex items-center justify-center text-muted hover:text-primary transition-colors"
-            >
-              <Copy size={16} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <DemoAccounts
+        className="mt-4 border-y border-line"
+        onEnter={onEnter}
+        pending={pending}
+        disabled={disabled}
+        detail={({ email }) => <span className="block text-sm text-muted truncate">{email}</span>}
+        extra={({ key, email }) => (
+          <button
+            type="button"
+            onClick={() => copyCredentials(email)}
+            aria-label={`${t('auth.demoCopy')}: ${t(`auth.demoRole_${key}`)}`}
+            title={t('auth.demoCopy')}
+            className="w-11 h-11 shrink-0 flex items-center justify-center text-muted hover:text-primary transition-colors"
+          >
+            <Copy size={16} aria-hidden="true" />
+          </button>
+        )}
+      />
       <p className="text-sm text-muted mt-3">
         {t('auth.demoPasswordHint')} <code className="text-neutral-dark">{DEMO_PASSWORD}</code>
       </p>
@@ -98,34 +68,13 @@ const DemoAccounts = ({ onEnter, pendingEmail, disabled }) => {
  */
 const Login = () => {
   const { t } = useTranslation();
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const { enter, pending, error } = useLogin();
   const location = useLocation();
   const { errors, showErrors, clearError, formRef } = useFormErrors();
 
   // El registro manda aquí el correo recién creado para no escribirlo otra vez
   const [formData, setFormData] = useState({ email: location.state?.email || '', password: '' });
-  const [error, setError] = useState('');
-  // Correo con el que se está entrando: dice qué botón enseña la espera
-  const [pending, setPending] = useState(null);
   const loading = pending !== null;
-
-  const enter = async (email, password, source) => {
-    setError('');
-    setPending(source);
-    try {
-      const res = await login(email, password);
-      if (res.success) {
-        navigate('/dashboard');
-        return;
-      }
-      if (res.error === 'NETWORK') setError(t('errors.network'));
-      else if (res.error === 'THROTTLED') setError(t('auth.tooManyAttempts', { count: res.minutes }));
-      else setError(res.error === 'Credenciales inválidas' ? t('auth.invalidCredentials') : res.error);
-    } finally {
-      setPending(null);
-    }
-  };
 
   const handleChange = ({ target: { name, value } }) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -153,7 +102,7 @@ const Login = () => {
     <AuthLayout
       title={t('auth.loginTitle')}
       subtitle={t('auth.loginSubtitle')}
-      aside={<DemoAccounts onEnter={enterAsDemo} pendingEmail={pending} disabled={loading} />}
+      aside={<DemoAside onEnter={enterAsDemo} pending={pending} disabled={loading} />}
     >
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
         {error && <Alert>{error}</Alert>}
@@ -184,6 +133,7 @@ const Login = () => {
         <Button type="submit" className="w-full min-h-12" loading={pending === 'form'} disabled={loading}>
           {t('auth.loginBtn')}
         </Button>
+        {pending === 'form' && <ServerWait>{t('serverWait.thenEnter')}</ServerWait>}
       </form>
 
       <p className="mt-4 text-muted">

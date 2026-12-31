@@ -44,6 +44,12 @@ export const API_CONFIG = {
   TIMEOUT: 60000,
 };
 
+/** Repositorios públicos: los enlazan la portada y el pie, para quien quiera ver el código */
+export const REPOSITORIES = {
+  backend: 'https://github.com/anuarthr/FindMyWorkerBackend',
+  web: 'https://github.com/anuarthr/FindMyWorkerFrontend',
+};
+
 /**
  * Roles de usuario disponibles en el sistema
  * @constant {Object}
