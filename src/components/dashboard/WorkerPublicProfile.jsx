@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useChat } from '../../context/ChatContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { usePortfolio } from '../../hooks/usePortfolio';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import { canChatInStatus } from '../../utils/websocket';
 import HiringModal from '../modals/HiringModal';
@@ -27,6 +28,7 @@ const WorkerSummary = ({ worker, name, t }) => {
   useDocumentTitle(name);
   const userData = worker.user || worker;
   const rating = parseFloat(worker.average_rating || 0);
+  const { i18n } = useTranslation();
   // Ciudad del trabajador si la tiene en su cuenta; si no, no se muestra ninguna.
   const place = [userData.city, userData.state].filter(Boolean).join(', ');
 
@@ -44,7 +46,7 @@ const WorkerSummary = ({ worker, name, t }) => {
           {rating > 0 ? (
             <span className="inline-flex items-center gap-1">
               <Star size={16} className="text-primary fill-current" aria-hidden="true" />
-              <span className="font-semibold text-neutral-dark">{rating.toFixed(1)}</span>
+              <span className="font-semibold text-neutral-dark">{formatDecimal(rating, i18n.language)}</span>
               <span className="sr-only">{t('workerCard.outOfFive')}</span>
             </span>
           ) : (
@@ -112,9 +114,7 @@ const WorkerPublicProfile = () => {
     }
     setMessageLoading(true);
     try {
-      const data = await listMyOrders();
-      const orders = Array.isArray(data) ? data : (data?.results || data?.data || []);
-      const active = orders.find((order) =>
+      const active = (await listMyOrders()).find((order) =>
         canChatInStatus(order.status) && String(order.worker ?? order.worker_id ?? '') === String(id)
       );
       if (active) {
@@ -133,7 +133,9 @@ const WorkerPublicProfile = () => {
 
   const handleHiringClose = (order) => {
     setIsHiringModalOpen(false);
-    if (order) toast.success(t('hiringModal.sent'));
+    if (!order) return;
+    toast.success(t('hiringModal.sent'));
+    navigate(`/orders/${order.id}`);
   };
 
   if (loading) return <PageLoading />;

@@ -65,7 +65,7 @@ const Assistant = () => {
   if (status !== 'ready') {
     return (
       <Page>
-        <PageHeader title={t('assistant.title')} />
+        <PageHeader backTo={null} title={t('assistant.title')} />
         {status === 'failed' ? (
           <Alert action={<Button variant="secondary" className="px-4" onClick={reload}>{t('common.retry')}</Button>}>
             {t('assistant.loadError')}
@@ -86,6 +86,7 @@ const Assistant = () => {
   return (
     <Page width="form" className="pb-0!">
       <PageHeader
+        backTo={null}
         title={t('assistant.title')}
         subtitle={t('assistant.subtitle')}
         actions={canDiscard && messages.length > 0 && (

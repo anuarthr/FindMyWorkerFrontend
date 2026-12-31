@@ -5,6 +5,7 @@ import { createPortfolioItem } from '../../api/portfolio';
 import { useFormErrors } from '../../hooks/useFormErrors';
 import { usePhotoFile } from '../../hooks/usePhotoFile';
 import { readApiErrors } from '../../utils/formErrors';
+import { formatNumber } from '../../utils/numberFormatters';
 import { getTodayInColombia } from '../../utils/orderHelpers';
 import { formatPesos } from '../../utils/profileHelpers';
 import PhotoInput from '../forms/PhotoInput';
@@ -14,7 +15,7 @@ import { TextArea, TextInput } from '../ui/Field';
 import Modal from '../ui/Modal';
 
 const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { errors, showErrors, clearError, formRef } = useFormErrors();
   // Foto opcional: se sube como item del portafolio unido a la orden después de
   // registrar las horas, y sale en la sección de fotos que ve el cliente.
@@ -150,7 +151,7 @@ const RegisterHoursModal = ({ orderId, workerRate, onClose, onSuccess, editData 
           <div>
             <p className="text-sm font-semibold text-neutral-dark">{t('orders.calculatedPayment')}</p>
             <p className="text-sm text-muted tabular-nums">
-              {hours.toLocaleString('es-CO', { maximumFractionDigits: 1 })} h × {formatPesos(rate)}
+              {formatNumber(hours, i18n.language)} h × {formatPesos(rate)}
             </p>
           </div>
           <p className="text-xl font-bold text-neutral-dark tabular-nums">{formatPesos(hours * rate)}</p>

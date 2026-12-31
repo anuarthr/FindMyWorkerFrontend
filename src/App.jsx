@@ -34,6 +34,7 @@ const AITracesPage = lazy(() => import('./pages/admin/AITracesPage'));
 const AITracePage = lazy(() => import('./pages/admin/AITracePage'));
 const WorkerPublicProfile = lazy(() => import('./components/dashboard/WorkerPublicProfile'));
 const OrderDetail = lazy(() => import('./pages/OrderDetail'));
+const Orders = lazy(() => import('./pages/Orders'));
 
 const RouteFallback = () => <Loading className="min-h-screen" />;
 
@@ -135,6 +136,15 @@ function App() {
                   <MyPortfolio />
                 </ProtectedRoute>
               } 
+            />
+
+            <Route
+              path="/orders"
+              element={
+                <ProtectedRoute>
+                  <Orders />
+                </ProtectedRoute>
+              }
             />
 
             <Route 

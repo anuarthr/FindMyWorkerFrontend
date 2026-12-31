@@ -141,7 +141,7 @@ const EditProfile = () => {
 
   return (
     <Page width="form">
-      <PageHeader title={t('editProfile.title')} subtitle={t('editProfile.subtitle')} />
+      <PageHeader backTo={null} title={t('editProfile.title')} subtitle={t('editProfile.subtitle')} />
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <FormSheet>

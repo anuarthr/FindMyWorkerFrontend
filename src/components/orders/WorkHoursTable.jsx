@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { useWorkHours } from '../../hooks/useWorkHours';
+import { createHours, deleteHours, updateHours } from '../../api/workHours';
 import RegisterHoursModal from './RegisterHoursModal';
 import HoursList from './HoursList';
 import { WorkerActions } from './HourRow';
@@ -10,72 +10,70 @@ import ConfirmModal from '../modals/ConfirmModal';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
-import Loading from '../ui/Loading';
 import { isOrderOpen } from '../../utils/orderHelpers';
 
 /**
  * Horas de la orden vistas por el trabajador, que las registra y las corrige
  * mientras el cliente no las haya aprobado.
  *
- * @param {string} orderId
+ * @param {number} orderId
  * @param {number} workerRate - Tarifa por hora de la orden
  * @param {string} orderStatus
- * @param {Function} onHoursChanged - Se llama tras registrar, editar o borrar horas
+ * @param {Object[]} hours
+ * @param {() => Promise} onHoursChanged - Vuelve a leer la orden: con las horas cambia su cuenta
+ * @param {boolean} isRegistering - Ventana de registrar horas abierta: también se abre desde el paso que toca
+ * @param {Function} onRegister - Abre esa ventana
+ * @param {Function} onRegisterEnd - La cierra
+ * @param {React.ReactNode} children - La cuenta, al pie de las horas
  */
-const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) => {
+const WorkHoursTable = ({
+  orderId, workerRate, orderStatus, hours, onHoursChanged, isRegistering, onRegister, onRegisterEnd, children,
+}) => {
   const { t } = useTranslation();
-  const { hours, loading, registerHours, updateHours, deleteHours } = useWorkHours(orderId);
-  const [showModal, setShowModal] = useState(false);
   const [editingHour, setEditingHour] = useState(null);
   const [hourToDelete, setHourToDelete] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const validWorkerRate = parseFloat(workerRate) || 0;
   const canRegisterHours = isOrderOpen(orderStatus);
 
-  const handleEdit = useCallback((hour) => {
-    setEditingHour(hour);
-    setShowModal(true);
-  }, []);
-
-  const handleDelete = useCallback(async (hourId) => {
+  const handleDelete = async (logId) => {
+    setDeletingId(logId);
     try {
-      setDeletingId(hourId);
-      await deleteHours(hourId);
+      await deleteHours(orderId, logId);
       toast.success(t('orders.hoursDeleted'));
-      await onHoursChanged?.();
     } catch {
       toast.error(t('orders.errorDeletingHours'));
-    } finally {
-      setDeletingId(null);
     }
-  }, [deleteHours, onHoursChanged, t]);
+    // También si falla: el cliente pudo aprobarlas mientras tanto
+    await onHoursChanged();
+    setDeletingId(null);
+  };
 
-  const handleSubmit = useCallback(async (data) => {
+  // Si falla, el motivo lo enseña la ventana
+  const handleSubmit = async (data) => {
     if (editingHour) {
-      await updateHours(editingHour.id, data);
+      await updateHours(orderId, editingHour.id, data);
     } else {
-      await registerHours(data);
+      await createHours(orderId, data);
     }
     toast.success(t(editingHour ? 'orders.hoursUpdated' : 'orders.hoursSaved'));
-    await onHoursChanged?.();
-  }, [t, editingHour, updateHours, registerHours, onHoursChanged]);
+    await onHoursChanged();
+  };
 
-  const handleCloseModal = useCallback(() => {
-    setShowModal(false);
+  const handleCloseModal = () => {
     setEditingHour(null);
-  }, []);
+    onRegisterEnd();
+  };
 
   return (
     <Card
       title={t('orders.workHours')}
       description={canRegisterHours && t('orders.registerDailyHours')}
       action={canRegisterHours && (
-        <Button icon={Plus} onClick={() => setShowModal(true)}>{t('orders.registerHours')}</Button>
+        <Button variant="secondary" icon={Plus} onClick={onRegister}>{t('orders.registerHours')}</Button>
       )}
     >
-      {loading && hours.length === 0 ? (
-        <Loading />
-      ) : hours.length === 0 ? (
+      {hours.length === 0 ? (
         <EmptyState title={t('orders.noHoursRegistered')}>
           {canRegisterHours && t('orders.clickRegisterToStart')}
         </EmptyState>
@@ -86,14 +84,16 @@ const WorkHoursTable = ({ orderId, workerRate, orderStatus, onHoursChanged }) =>
             <WorkerActions
               hour={log}
               isDeletingThis={deletingId === log.id}
-              onEdit={handleEdit}
+              onEdit={setEditingHour}
               onDelete={setHourToDelete}
             />
           ) : undefined}
         />
       )}
 
-      {showModal && (
+      {children}
+
+      {(isRegistering || editingHour) && (
         <RegisterHoursModal
           orderId={orderId}
           workerRate={validWorkerRate}

@@ -3,17 +3,18 @@ import { ShieldCheck } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import api from '../../api/axios';
 import { useWorkerStats } from '../../hooks/useWorkerStats';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { formatPesos, getProfessionLabel } from '../../utils/profileHelpers';
+import OpenOrders from '../orders/OpenOrders';
 import Alert from '../ui/Alert';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
 import { PageHeader } from '../ui/Page';
 import { Stat, StatStrip } from '../ui/Stats';
-import WorkerOrders from './WorkerOrders';
 
 /** Panel del trabajador: estado de su perfil, sus cifras y sus órdenes */
 const WorkerHome = ({ user }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const { stats, loading: statsLoading, error: statsError } = useWorkerStats();
@@ -55,12 +56,6 @@ const WorkerHome = ({ user }) => {
               </span>
             ) : t('workerHome.subtitle')
           }
-          actions={(
-            <>
-              <Button variant="secondary" to="/profile/edit">{t('workerHome.edit')}</Button>
-              <Button variant="secondary" to="/worker/portfolio">{t('workerHome.myPortfolio')}</Button>
-            </>
-          )}
         />
 
         {!hasData && (
@@ -96,14 +91,14 @@ const WorkerHome = ({ user }) => {
           />
           <Stat
             label={t('workerHome.rating')}
-            value={Number(stats.average_rating) > 0 ? Number(stats.average_rating).toFixed(1) : t('workerCard.noRating')}
+            value={Number(stats.average_rating) > 0 ? formatDecimal(stats.average_rating, i18n.language) : t('workerCard.noRating')}
             hint={t('workerHome.completedJobsCount', { count: stats.completed_jobs })}
             loading={statsLoading}
           />
         </StatStrip>
       )}
 
-      {isVerified && hasData && <WorkerOrders />}
+      {isVerified && hasData && <OpenOrders isClient={false} />}
     </div>
   );
 };

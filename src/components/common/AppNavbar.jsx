@@ -1,7 +1,9 @@
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, User, Lock, ChevronDown, CircleQuestionMark } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { useAgentOn } from '../../hooks/useAgentOn';
 import { useDropdown } from '../../hooks/useDropdown';
 import { isPlatformAdmin } from '../../utils/roles';
 import ChatInbox from '../chat/ChatInbox';
@@ -65,15 +67,76 @@ const UserMenu = ({ user, onLogout, roleLabel }) => {
   );
 };
 
+const HOME = ['/dashboard', 'navbar.home'];
+
+/** A dónde puede ir cada quien, con el nombre de cada sitio */
+const sectionsFor = (user, hasAssistant) => {
+  if (isPlatformAdmin(user)) {
+    return [
+      ['/admin', 'navbar.home'],
+      ['/admin/dashboard', 'navbar.metrics'],
+      ['/admin/ai-quality', 'navbar.quality'],
+      ['/admin/ai-gateway', 'navbar.models'],
+      ['/admin/ai-traces', 'navbar.traces'],
+    ];
+  }
+  if (user?.role === 'WORKER') {
+    return [
+      HOME,
+      ['/orders', 'workerOrders.title'],
+      ['/worker/portfolio', 'workerHome.myPortfolio'],
+      ['/profile/edit', 'navbar.profile'],
+    ];
+  }
+  return [
+    HOME,
+    ['/search-workers', 'navbar.search'],
+    ...(hasAssistant ? [['/assistant', 'navbar.assistant']] : []),
+    ['/orders', 'clientOrders.title'],
+  ];
+};
+
+/** Enlaces a las secciones, con la actual marcada */
+const Sections = ({ sections, className = '' }) => {
+  const { t } = useTranslation();
+  const navRef = useRef(null);
+
+  // En el teléfono pueden no caber todas: la actual tiene que quedar a la vista
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav.querySelector('[aria-current="page"]');
+    if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+  }, [sections.length]);
+
+  return (
+    <nav ref={navRef} aria-label={t('navbar.sections')} className={className}>
+      {sections.map(([to, label]) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={to === '/admin'}
+          // El marco del foco va por dentro: la fila que se desplaza cortaría lo que se salga
+          className="flex h-12 shrink-0 items-center border-b-2 border-transparent px-3 text-sm font-semibold whitespace-nowrap text-muted -outline-offset-2 transition-colors hover:text-neutral-dark aria-[current=page]:border-primary aria-[current=page]:text-neutral-dark lg:h-16"
+        >
+          {t(label)}
+        </NavLink>
+      ))}
+    </nav>
+  );
+};
+
 /**
- * Barra superior de todas las pantallas con sesión: logo, mensajes, idioma y
- * menú de la cuenta.
+ * Barra superior de todas las pantallas con sesión: logo, secciones, mensajes, idioma y menú de
+ * la cuenta. Por debajo de 1024 px las secciones van en una segunda fila, que no se queda fija.
  */
-const AppNavbar = ({ homeHref = '/dashboard' }) => {
+const AppNavbar = () => {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const hasAssistant = useAgentOn(user?.role === 'CLIENT');
+  const sections = sectionsFor(user, hasAssistant);
+  const homeHref = sections[0][0];
   const roleLabel = isPlatformAdmin(user) ? t('common.role_ADMIN') : t(`common.role_${user?.role}`);
 
   const handleLogout = () => {
@@ -81,9 +144,9 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
     navigate('/');
   };
 
-  return (
+  const bar = (
     // Con un menú abierto pasa por encima del panel del chat (z-50), que si no lo taparía
-    <nav className="bg-surface border-b border-line sticky top-0 z-40 has-aria-expanded:z-60">
+    <header className="bg-surface border-b border-line sticky top-0 z-40 has-aria-expanded:z-60">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         <Link to={homeHref} className="flex items-center gap-2.5 min-h-11 min-w-11 hover:opacity-80 transition-opacity">
           <img src="/logo.png" alt="FindMyWorker" className="h-9 w-auto" />
@@ -92,13 +155,22 @@ const AppNavbar = ({ homeHref = '/dashboard' }) => {
           </span>
         </Link>
 
+        <Sections sections={sections} className="hidden lg:flex" />
+
         <div className="flex items-center gap-1 sm:gap-2">
           <ChatInbox />
           <LanguageSwitcher />
           <UserMenu user={user} onLogout={handleLogout} roleLabel={roleLabel} />
         </div>
       </div>
-    </nav>
+    </header>
+  );
+
+  return (
+    <>
+      {bar}
+      <Sections sections={sections} className="flex overflow-x-auto border-b border-line bg-surface px-1 sm:px-4 lg:hidden" />
+    </>
   );
 };
 

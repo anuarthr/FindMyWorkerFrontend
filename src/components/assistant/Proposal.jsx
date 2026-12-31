@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MapPin, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { formatHourlyRate, getProfessionLabel } from '../../utils/profileHelpers';
 import Alert from '../ui/Alert';
 import Button from '../ui/Button';
@@ -19,7 +20,7 @@ const ABOVE_FORM = 'scroll-mb-32';
  * @param {Function} onHire - onHire(worker, description)
  */
 const Proposal = ({ proposal, sent, onHire }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { description, notice, quality, options } = proposal;
   // Si no lo dicen las reseñas de nadie, ya lo cuenta el aviso
   const reviewsTell = options.some(({ meets }) => meets != null);
@@ -39,7 +40,7 @@ const Proposal = ({ proposal, sent, onHire }) => {
               {worker.average_rating ? (
                 <span className="inline-flex items-center gap-1">
                   <Star size={14} className="text-primary fill-current" aria-hidden="true" />
-                  <span className="font-semibold text-neutral-dark">{worker.average_rating.toFixed(1)}</span>
+                  <span className="font-semibold text-neutral-dark">{formatDecimal(worker.average_rating, i18n.language)}</span>
                   <span className="sr-only">{t('workerCard.outOfFive')}</span>
                 </span>
               ) : (
@@ -49,7 +50,7 @@ const Proposal = ({ proposal, sent, onHire }) => {
               {worker.distance_km != null && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin size={14} aria-hidden="true" />
-                  {worker.distance_km.toFixed(1)} km
+                  {formatDecimal(worker.distance_km, i18n.language)} km
                 </span>
               )}
               {worker.is_demo && <span className="font-medium text-neutral-dark">{t('workerCard.sample')}</span>}

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
 import Button from '../ui/Button';
+import { formatDecimal } from '../../utils/numberFormatters';
 import { getFullName, getAvatarUrl, getProfessionLabel, formatHourlyRate } from '../../utils/profileHelpers';
 import 'leaflet/dist/leaflet.css';
 
@@ -19,7 +20,7 @@ function RecenterMap({ lat, lng }) {
 }
 
 export default function WorkerMap({ workers = [], userLocation }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const center = userLocation ? [userLocation.lat, userLocation.lng] : [11.24079, -74.19904];
 
@@ -65,7 +66,7 @@ export default function WorkerMap({ workers = [], userLocation }) {
                       {parseFloat(worker.average_rating) > 0 ? (
                         <>
                           <Star size={14} className="text-primary fill-current" aria-hidden="true" />
-                          {parseFloat(worker.average_rating).toFixed(1)}
+                          {formatDecimal(worker.average_rating, i18n.language)}
                         </>
                       ) : t('workerCard.noRating')}
                     </span>

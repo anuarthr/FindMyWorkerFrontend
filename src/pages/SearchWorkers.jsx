@@ -102,7 +102,7 @@ const SearchWorkers = () => {
   if (isAIUnavailable) {
     return (
       <Page>
-        <PageHeader title={t('search.title')} />
+        <PageHeader backTo={null} title={t('search.title')} />
         <EmptyState
           title={t('search.aiUnavailable')}
           action={<Button to="/dashboard">{t('search.backToDashboard')}</Button>}
@@ -115,7 +115,7 @@ const SearchWorkers = () => {
 
   return (
     <Page>
-      <PageHeader title={t('search.title')} />
+      <PageHeader backTo={null} title={t('search.title')} />
 
       <div className={hasIntake ? 'grid gap-4 lg:grid-cols-[3fr_2fr] items-start' : 'max-w-2xl'}>
         {/* «Cuéntame qué pasa»: el cliente describe el problema y la IA arma la búsqueda */}
