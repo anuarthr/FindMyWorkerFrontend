@@ -1544,7 +1544,8 @@
     "verdict": {
       "better": "better, and unlikely to be chance",
       "worse": "worse, and unlikely to be chance",
-      "unproven": "the difference may be chance"
+      "unproven": "the difference may be chance",
+      "same": "the same result"
     },
     "caveats": {
       "simulated": "It is an invented day, not real usage of the application.",
@@ -1656,7 +1657,7 @@
     },
     "help_review": {
       "name": "Help: review of the answer",
-      "what": "Another model reads each written sentence next to what it cites. If one is not entirely there, the answer is not shown.",
+      "what": "Another model reads each written sentence next to what it cites. If it sees something that is not there, the answer is not shown.",
       "results": {
         "common_words": "Counting shared words",
         "no_review": "No review",

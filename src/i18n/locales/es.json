@@ -1544,7 +1544,8 @@
     "verdict": {
       "better": "mejor, y es poco probable que sea azar",
       "worse": "peor, y es poco probable que sea azar",
-      "unproven": "la diferencia puede ser azar"
+      "unproven": "la diferencia puede ser azar",
+      "same": "el mismo resultado"
     },
     "caveats": {
       "simulated": "Es un día inventado, no el uso real de la aplicación.",
@@ -1656,7 +1657,7 @@
     },
     "help_review": {
       "name": "Ayuda: revisión de la respuesta",
-      "what": "Otro modelo lee cada frase redactada junto a lo que cita. Si una no está entera ahí, la respuesta no se enseña.",
+      "what": "Otro modelo lee cada frase redactada junto a lo que cita. Si ve algo que no está ahí, la respuesta no se enseña.",
       "results": {
         "common_words": "Contar palabras en común",
         "no_review": "Sin revisar",

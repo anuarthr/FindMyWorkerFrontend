@@ -41,6 +41,13 @@ test('un acierto más alto no se da por mejor si la diferencia puede ser azar', 
   assert.equal(againstBaseline(model, { ...measured(true), comparisons: [] }), null);
 });
 
+test('un empate no es una diferencia que pueda ser azar', () => {
+  const words = plain('common_words', 4 / 11, { baseline: true });
+  const model = plain('model', 4 / 11);
+  const measured = { metric: RIGHT, results: [words, model], comparisons: [{ name: 'model', against: 'common_words', significant: false }] };
+  assert.equal(againstBaseline(model, measured), 'same');
+});
+
 test('cuando menos es mejor, una cifra más alta es peor', () => {
   const rules = plain('rules', 4, { baseline: true });
   const model = plain('model', 6);
@@ -128,7 +135,7 @@ test('todo lo que puede mandar el backend tiene su texto en los dos idiomas', ()
       for (const unit of units.split(' ')) need(texts.units[`${unit}_one`] && texts.units[`${unit}_other`], unit);
     }
     for (const note of NOTES.split(' ')) need(texts.caveats[note], note);
-    for (const verdict of ['better', 'worse', 'unproven']) need(texts.verdict[verdict], verdict);
+    for (const verdict of ['better', 'worse', 'unproven', 'same']) need(texts.verdict[verdict], verdict);
     assert.deepEqual(missing, []);
   }
 });
