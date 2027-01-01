@@ -18,7 +18,7 @@ const ReviewsList = ({ workerId, pageSize = 10 }) => {
   const { reviews, worker, loading, loadingMore, error, hasMore, loadMore } = useWorkerReviews(workerId, pageSize);
 
   if (loading) return <Loading />;
-  if (error) return <Alert title={t('reviews.errors.loadFailed')}>{error}</Alert>;
+  if (error) return <Alert>{error}</Alert>;
   if (reviews.length === 0) return <p className="text-muted">{t('reviews.noReviews')}</p>;
 
   const average = parseFloat(worker?.average_rating) || 0;

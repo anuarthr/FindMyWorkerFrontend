@@ -75,6 +75,7 @@ const sectionsFor = (user, hasAssistant) => {
     return [
       ['/admin', 'navbar.home'],
       ['/admin/dashboard', 'navbar.metrics'],
+      ['/admin/ai-evaluations', 'navbar.evaluations'],
       ['/admin/ai-quality', 'navbar.quality'],
       ['/admin/ai-gateway', 'navbar.models'],
       ['/admin/ai-traces', 'navbar.traces'],

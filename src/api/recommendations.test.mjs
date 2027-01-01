@@ -72,3 +72,16 @@ test('con ubicación pide hybrid y manda las coordenadas y el radio', async () =
     max_distance_km: 20,
   });
 });
+
+test('un 400 pasa lo que explica el servidor y, si no lo explica, el fallo entero', async (context) => {
+  const failure = (data) => Object.assign(new Error('Request failed with status code 400'), { response: { status: 400, data } });
+  context.mock.method(console, 'error', () => {});
+  const failWith = (data) => {
+    context.mock.method(globalThis.fakeApi, 'post', async () => { throw failure(data); });
+    return searchWorkers({ searchQuery: 'plomero' });
+  };
+
+  await assert.rejects(failWith({ query: ['Escribe más.'] }), (error) => error.message === 'Escribe más.' && !error.response);
+  // Con `response`, la pantalla sabe que tiene que poner su propio aviso
+  await assert.rejects(failWith({ latitude: ['x'] }), (error) => error.response.status === 400);
+});

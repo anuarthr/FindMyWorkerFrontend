@@ -280,9 +280,10 @@ api.interceptors.response.use(
       backend.noteAnswer(); // Django contestó (401, 404...): está despierto
     }
 
-    if (error.code === 'ECONNABORTED') {
-      console.error('Request timeout - la petición tardó demasiado');
-      error.message = 'La petición tardó demasiado. Por favor, intenta de nuevo.';
+    // Sin respuesta no hay explicación del servidor, y el texto de axios es técnico y en inglés:
+    // buscar y contratar enseñan este
+    if (!error.response) {
+      error.message = i18n.t(error.code === 'ECONNABORTED' ? 'errors.timeout' : 'errors.network');
     }
 
     const status = error.response?.status;

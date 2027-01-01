@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
+import i18n from '../i18n';
 
 /**
  * Hook para obtener y gestionar estadísticas del trabajador actual
@@ -37,7 +38,7 @@ export const useWorkerStats = () => {
       setStats(data);
     } catch (err) {
       console.error('Error fetching worker stats:', err);
-      setError(err.response?.data?.detail || 'Error al cargar las estadísticas');
+      setError(err.response?.data?.detail || i18n.t('workerHome.statsError'));
       
       // Mantener valores en 0 si hay error
       setStats({
