@@ -41,6 +41,13 @@ test('un acierto más alto no se da por mejor si la diferencia puede ser azar', 
   assert.equal(againstBaseline(model, { ...measured(true), comparisons: [] }), null);
 });
 
+test('un empate no es una diferencia que pueda ser azar', () => {
+  const words = plain('common_words', 4 / 11, { baseline: true });
+  const model = plain('model', 4 / 11);
+  const measured = { metric: RIGHT, results: [words, model], comparisons: [{ name: 'model', against: 'common_words', significant: false }] };
+  assert.equal(againstBaseline(model, measured), 'same');
+});
+
 test('cuando menos es mejor, una cifra más alta es peor', () => {
   const rules = plain('rules', 4, { baseline: true });
   const model = plain('model', 6);
@@ -102,6 +109,11 @@ const CONTRACT = {
   hiring_agent: ['rules', 'scenarios_completed verdicts_right', 'scenarios verdicts'],
   help_retrieval: ['words vectors hybrid', 'recall_at_5 ndcg_at_5 answered silent_without_answer', 'questions'],
   help_answers: ['search search_then_model model', 'answers_right answers_fully_supported answered silent_without_answer', 'questions'],
+  help_review: [
+    'common_words no_review model',
+    'wrong_sentences_found good_sentences_accused answers_shown_with_an_error good_answers_shown',
+    'sentences answers',
+  ],
   chat_agreements: ['rules model model_without_rules model_without_checks', 'agreements_right agreements_made_up chats_without_errors', 'chats'],
   trade_classifier: ['rules classifier', 'macro_f1', 'texts'],
   review_aspects: ['rules trained_model both', 'macro_f1 complaints_read_as_praise', 'reviews complaints'],
@@ -123,7 +135,7 @@ test('todo lo que puede mandar el backend tiene su texto en los dos idiomas', ()
       for (const unit of units.split(' ')) need(texts.units[`${unit}_one`] && texts.units[`${unit}_other`], unit);
     }
     for (const note of NOTES.split(' ')) need(texts.caveats[note], note);
-    for (const verdict of ['better', 'worse', 'unproven']) need(texts.verdict[verdict], verdict);
+    for (const verdict of ['better', 'worse', 'unproven', 'same']) need(texts.verdict[verdict], verdict);
     assert.deepEqual(missing, []);
   }
 });

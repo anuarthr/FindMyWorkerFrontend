@@ -1547,14 +1547,15 @@
     "verdict": {
       "better": "mejor, y es poco probable que sea azar",
       "worse": "peor, y es poco probable que sea azar",
-      "unproven": "la diferencia puede ser azar"
+      "unproven": "la diferencia puede ser azar",
+      "same": "el mismo resultado"
     },
     "caveats": {
       "simulated": "Es un día inventado, no el uso real de la aplicación.",
       "tuned": "Son los mismos casos con los que se ajustó: con otros puede salir peor.",
       "writtenByModel": "Los casos los escribió un modelo de lenguaje y ninguna persona los ha revisado.",
       "writtenByAuthor": "Los casos los escribió la misma persona que diseñó la regla con la que se puntúan.",
-      "gradedByModel": "Qué respuestas estaban bien lo decidió un modelo de lenguaje.",
+      "gradedByModel": "Qué estaba bien lo decidió un modelo de lenguaje.",
       "live": "El modelo contestó una sola vez, y de esa vez solo se guardó el resultado.",
       "recorded": "El modelo contestó una sola vez: se guardaron sus respuestas y se corrigen de nuevo.",
       "repeated": "Las pruebas automáticas la repiten con cada cambio.",
@@ -1571,6 +1572,10 @@
       "verdicts_other": "{{value}} respuestas",
       "questions_one": "{{value}} pregunta",
       "questions_other": "{{value}} preguntas",
+      "sentences_one": "{{value}} frase",
+      "sentences_other": "{{value}} frases",
+      "answers_one": "{{value}} respuesta redactada",
+      "answers_other": "{{value}} respuestas redactadas",
       "chats_one": "{{value}} chat",
       "chats_other": "{{value}} chats",
       "texts_one": "{{value}} texto",
@@ -1598,6 +1603,10 @@
       "silent_without_answer": "Calla cuando no la hay",
       "answers_right": "Contesta bien lo que se preguntó",
       "answers_fully_supported": "Todas sus frases están en los pasajes que cita",
+      "wrong_sentences_found": "Encuentra las frases con algo que no está en lo que citan",
+      "good_sentences_accused": "Da por malas frases que sí están en lo que citan",
+      "answers_shown_with_an_error": "Respuestas enseñadas con alguna frase que no está en lo que cita",
+      "good_answers_shown": "Respuestas bien respaldadas que sí se enseñan",
       "agreements_right": "Acuerdos que encuentra",
       "agreements_made_up": "Acuerdos que se inventa",
       "chats_without_errors": "Chats leídos sin un solo fallo",
@@ -1647,6 +1656,15 @@
         "search": "Solo los pasajes, sin redactar",
         "search_then_model": "Modelo, si la búsqueda cree que hay respuesta",
         "model": "Modelo, siempre"
+      }
+    },
+    "help_review": {
+      "name": "Ayuda: revisión de la respuesta",
+      "what": "Otro modelo lee cada frase redactada junto a lo que cita. Si ve algo que no está ahí, la respuesta no se enseña.",
+      "results": {
+        "common_words": "Contar palabras en común",
+        "no_review": "Sin revisar",
+        "model": "Modelo que revisa"
       }
     },
     "chat_agreements": {

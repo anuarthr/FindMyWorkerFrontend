@@ -30,10 +30,10 @@ export const valueKind = (result, metric) => {
 
 const baselineOf = ({ results }) => results.find((result) => result.baseline)?.name;
 
-/** Cómo quedó `name` frente a `against`: «better», «worse» o, si puede ser azar, «unproven» */
+/** Cómo quedó `name` frente a `against`: «better», «worse», «same» si empatan o «unproven» si puede ser azar */
 const verdictOf = ({ name, against, significant }, { results, metric }) => {
-  if (!significant) return 'unproven';
   const valueOf = (wanted) => results.find((result) => result.name === wanted).value;
+  if (!significant) return valueOf(name) === valueOf(against) ? 'same' : 'unproven';
   return (valueOf(name) > valueOf(against)) === metric.higher_is_better ? 'better' : 'worse';
 };
 
